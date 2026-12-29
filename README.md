@@ -5,7 +5,7 @@
 ANNN is an open-source desktop reader for EPUB and PDF books. The name comes from the Khmer
 word អាន, "to read". Your books, notes and progress stay on your computer.
 
-**[Website](https://annn-app.web.app)** · **[Download for Mac](https://github.com/cheat2001/annn/releases)**
+**[Website](https://annn-app.web.app)** · **[Download](https://github.com/cheat2001/annn/releases)**
 
 ![A book open on an oak table in ANNN](docs/screenshots/table.png)
 
@@ -42,15 +42,16 @@ the details.
 
 ## Platforms
 
-| Platform           | Status                                             |
-| ------------------ | -------------------------------------------------- |
-| macOS 15 and later | Builds and passes tests on Apple silicon           |
-| Windows            | Not tested yet                                     |
-| Linux              | Not tested yet (will need WebKitGTK 2.46 or later) |
+| Platform           | Status                                                                                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS 15 and later | Passes all tests, on Apple silicon                                                                                                                         |
+| Windows 64-bit     | Early test version. Passes the tests that can run on GitHub's machines, which have no sound, so reading aloud is untested. Nobody has tried it by hand yet |
+| Linux 64-bit       | Early test version, built on Ubuntu 24.04. Needs WebKitGTK 2.46 or later. Passes the tests, but cannot read aloud. Nobody has tried it by hand yet         |
 
-The Mac app is on the [releases page](https://github.com/cheat2001/annn/releases). It is not registered with
-Apple yet, so macOS stops it the first time: close the warning, then choose Open Anyway in System
-Settings, under Privacy & Security.
+The app is on the [releases page](https://github.com/cheat2001/annn/releases). It is not registered with
+Apple or Microsoft yet, so your system may stop it the first time. On a Mac, close the warning, then
+choose Open Anyway in System Settings, under Privacy & Security. On Windows, choose More info, then
+Run anyway.
 
 ## Development
 

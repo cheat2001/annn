@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0
+## 0.2.0 (29 December 2026)
+
+Also the first test versions for Windows and Linux.
 
 - Deep Focus: press Z, and only the book is left, by candlelight, with a quiet sound and the whole
   screen. Esc brings everything back as it was
@@ -12,7 +14,7 @@
 - A book whose file has changed opens at about the same part when the exact place is gone. Before, it
   could fail to open
 
-## 0.1.1
+## 0.1.1 (never released on its own, part of 0.2.0)
 
 - Security: on Windows, a book could connect to a server just by being opened, through a frame that
   points outside the book. Such frames are now taken out

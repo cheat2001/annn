@@ -39,7 +39,7 @@
         "url": "https://annn-app.web.app/",
         "image": "https://annn-app.web.app/og.jpg",
         "applicationCategory": "EducationalApplication",
-        "operatingSystem": "macOS",
+        "operatingSystem": "macOS, Windows, Linux",
         "softwareVersion": "0.2.0",
         "downloadUrl": "https://github.com/cheat2001/annn/releases",
         "license": "https://opensource.org/license/mit",
@@ -360,8 +360,8 @@
           <div>
             <dt>Is there a version for Windows or Linux?</dt>
             <dd>
-              Not yet. ANNN is built to run on both, and testing has started. A download
-              will come once it passes.
+              Yes, as early test versions. They pass our automatic tests, but nobody has
+              used them by hand yet. Reading aloud does not work on Linux.
             </dd>
           </div>
           <div>
@@ -383,7 +383,7 @@
         <div>
           <p>
             ANNN has no account, no tracking and no server. Your books, notes and progress
-            are files on your Mac.
+            are files on your computer.
           </p>
           <p>
             It goes online only if you set up an AI service and agree to send it text, or
@@ -408,15 +408,26 @@
               >
             </p>
             <p>
-              Windows and Linux are being tested.
-              <a href="https://github.com/cheat2001/annn">Follow along on GitHub</a>.
+              <strong>Early test versions:</strong>
+              <a
+                href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_x64-setup.exe"
+                >Windows</a
+              >
+              or
+              <a
+                href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_amd64.AppImage"
+                >Linux</a
+              >. They pass our automatic tests, but nobody has used them by hand yet.
+              <a href="https://github.com/cheat2001/annn/issues"
+                >Tell us what goes wrong</a
+              >.
             </p>
           </div>
           <div class="first">
             <h3>Opening it the first time</h3>
             <p>
-              ANNN is not registered with Apple yet, so your Mac will stop it once and say
-              it could not be checked. Only continue if you downloaded it from here.
+              ANNN is not registered with Apple or Microsoft yet, so your computer may
+              stop it once. Only continue if you downloaded it from here. On a Mac:
             </p>
             <ol>
               <li>Open the download and drag ANNN to Applications.</li>
@@ -426,6 +437,7 @@
                 Open Anyway.
               </li>
             </ol>
+            <p>On Windows, choose More info, then Run anyway.</p>
           </div>
         </section>
         <footer>

@@ -2,8 +2,8 @@
 
 Last updated: 29 December 2026
 
-**All eleven phases are built, and work on macOS.** Windows and Linux are unverified, so ANNN is not
-ready for a public release on them.
+**All eleven phases are built, and work on macOS.** On Windows and Linux the automated tests pass, but
+nobody has used ANNN there by hand, so those downloads are early test versions.
 
 ## Works today
 
@@ -54,7 +54,15 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
 | Unit (Vitest)                       | 75    |
-| Real app window, with real restarts | 36    |
+| Real app window, with real restarts | 37    |
+
+The same tests ran on GitHub's machines for version 0.2.0:
+
+| System       | App window tests                                                         |
+| ------------ | ------------------------------------------------------------------------ |
+| macOS 15     | 37 passed                                                                |
+| Windows 2025 | 35 passed. 2 for reading aloud skipped, because the machine has no sound |
+| Ubuntu 24.04 | 35 passed. 2 for reading aloud skipped, because WebKitGTK cannot speak   |
 
 The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
 Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That
@@ -110,7 +118,10 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   one that ANNN does not know, so test again when they change much.
 - Claude and OpenAI have not been tried with real keys, only against a stand-in for their APIs.
 - Because the app is unsigned, macOS may ask again for access to saved API keys after an update.
-- `.github/workflows/ci.yml` has never run. Windows and Linux are untested until it passes.
+- On Windows, reading aloud has never been heard: the voice fails on GitHub's machines, and ANNN says
+  so. On Linux it is not available.
+- A build made on someone's own computer holds that computer's folder names. Publish only what
+  GitHub builds.
 - The macOS app is signed only locally and not notarized, so macOS stops a downloaded copy until the
   reader chooses Open Anyway.
 - The bundle identifier `app.annn.reader` is provisional. Changing it later moves the data
@@ -121,7 +132,7 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   wheel only in unit tests.
 - Turning a page on the table is instant. There is no page curl, because the page never moves while
   reading. Only a candle flame and steam move, on the table beside it.
-- Not tried by hand: background sounds by ear, full screen, dropping files on the window, and
+- Not tried by hand: background sounds by ear, dropping files on the window, and
   whether the title bar sits clear of the window's buttons.
 
 ## Decisions
@@ -130,8 +141,7 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-1. Fix what CI shows on Windows and Linux. The code, a first Mac release and the website
-   (<https://annn-app.web.app>) are public.
+1. Have someone use ANNN on a real Windows and a real Linux computer, reading aloud included.
 2. Settle the bundle identifier, then sign the macOS app with an Apple certificate and notarize it.
 3. Try the assistant with real Claude and OpenAI keys, and ANNN with a screen reader.
 4. Read whole books in it, and fix what gets in the way.
