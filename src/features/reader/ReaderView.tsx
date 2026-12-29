@@ -1,5 +1,12 @@
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ErrorDetails } from '@/components/ui/ErrorDetails';
@@ -8,6 +15,10 @@ import { useAloud } from '@/features/aloud/player';
 import { AssistantActions } from '@/features/assistant/AssistantActions';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
 import { useAssistant } from '@/features/assistant/store';
+import { bookSize } from '@/features/desk/desk';
+import { BookOnDesk, DeskTop } from '@/features/desk/BookOnDesk';
+import { toggleDesk } from '@/features/desk/toggle';
+import { useRoom } from '@/features/desk/useRoom';
 import { Definition } from '@/features/dictionary/Definition';
 import { isWord } from '@/features/dictionary/words';
 import { FocusPanel } from '@/features/focus/FocusPanel';
@@ -22,12 +33,13 @@ import { SelectionMenu } from '@/features/notes/SelectionMenu';
 import { useAnnotations } from '@/features/notes/useAnnotations';
 import { useDarkTheme } from '@/hooks/useDarkTheme';
 import { t } from '@/i18n';
+import type { Pinch } from '@/services/document/pinch';
 import type { Engine, Place, Rect, TextSelection } from '@/services/document/types';
 import { platform, type HighlightColor } from '@/services/platform';
 import { useNavigation } from '@/stores/navigation';
 import { notify } from '@/stores/notices';
 import { useProviders } from '@/stores/providers';
-import { useSettings } from '@/stores/settings';
+import { useSettings, type LightPosition, type ReaderStyle } from '@/stores/settings';
 import { ContentsPanel } from './ContentsPanel';
 import { pageColors } from './page-colors';
 import { PasswordDialog } from './PasswordDialog';
@@ -39,8 +51,18 @@ import { TOOLS } from './tools';
 import { useBook } from './useBook';
 import { useReadingTime } from './useReadingTime';
 
+const clamp = (low: number, high: number) => (value: number) =>
+  Math.min(high, Math.max(low, value));
+const clampZoom = clamp(0.25, 4);
+const clampFont = clamp(12, 40);
+
 /** Explaining how to bring the controls back once per launch is enough. */
 let hinted = false;
+
+const NO_LIGHTS: LightPosition[] = [];
+
+/** In percent. Half of it lies between the text and the spine, beyond the dark of the curve. */
+const CLEAR_OF_SPINE = 10;
 
 type PanelName =
   'assistant' | 'contents' | 'search' | 'style' | 'lightPanel' | 'focus' | 'notes';
@@ -62,7 +84,9 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const host = useRef<HTMLDivElement>(null);
   const closeBook = useNavigation((state) => state.closeBook);
   const style = useSettings((state) => state.reader);
-  const pdf = useSettings((state) => state.pdf);
+  const desk = useSettings((state) => state.desk);
+  const zoomKey = desk.on ? 'deskZoom' : 'zoom';
+  const zoom = useSettings((state) => state.pdf[zoomKey]);
   const light = useSettings((state) => state.light);
   const focus = useSettings((state) => state.focus);
   const hiddenTools = useSettings((state) => state.toolbar.hidden);
@@ -71,11 +95,19 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const darkTheme = useDarkTheme();
   const colors = useMemo(() => pageColors(style, darkTheme), [style, darkTheme]);
 
+  const table = useRef<HTMLElement>(null);
+  const room = useRoom(table, desk.on);
+
   const moveGuide = useRef<(next: (y: number) => number) => void>(() => {});
   const setMoveGuide = useCallback((move: typeof moveGuide.current) => {
     moveGuide.current = move;
   }, []);
 
+  /** What the engine should look like once the book is open. */
+  const shown = useRef(style);
+  /** The size a pinch has reached, while it is shown. */
+  const [pinching, setPinching] = useState<string | null>(null);
+  const pinchEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [controls, setControls] = useState(true);
   const [help, setHelp] = useState(false);
@@ -118,6 +150,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
       }
       case 'light':
         return change('light', { on: !light.on });
+      case 'desk':
+        toggleDesk();
+        // The point of the table is that nothing else is on it.
+        if (!desk.on === controls) run('hide');
+        return;
       case 'ruler':
         return change('focus', { aid: focus.aid === 'ruler' ? 'none' : 'ruler' });
       case 'guideUp':
@@ -177,14 +214,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
         const { top } = host.current.getBoundingClientRect();
         moveGuide.current(() => y - top);
       },
-      onTap: () => {
-        if (popup) setPopup(null);
-        else if (panel) setPanel(null);
-        else setControls((shown) => !shown);
-      },
+      onTap: () => tapped(),
       onExternalLink: (url) => void platform.openLink(url).catch(notify.error),
+      onPinch: (pinch) => pinched(pinch),
     },
-    (engine: Engine) => engine.applyStyle(style, colors, pdf),
+    (engine: Engine) => engine.applyStyle(shown.current, colors, zoom),
     (wrong) =>
       new Promise((resolve) => {
         setPassword({
@@ -197,6 +231,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
         });
       }),
   );
+  const tapped = () => {
+    if (popup) setPopup(null);
+    else if (panel) setPanel(null);
+    else setControls((shown) => !shown);
+  };
   const touch = useReadingTime(bookId, engine !== null);
 
   const notes = useAnnotations(bookId, engine);
@@ -245,21 +284,75 @@ export function ReaderView({ bookId }: { bookId: number }) {
   );
 
   const resize = (direction: 1 | -1) => {
-    if (book?.format === 'pdf') {
-      const current = typeof pdf.zoom === 'number' ? pdf.zoom : 1;
-      const zoom = Math.min(
-        4,
-        Math.max(0.25, current * (direction > 0 ? 1.15 : 1 / 1.15)),
-      );
-      change('pdf', { zoom });
+    if (engine?.scale) {
+      change('pdf', { [zoomKey]: clampZoom(engine.scale * 1.15 ** direction) });
     } else {
-      change('reader', {
-        fontSize: Math.min(40, Math.max(12, style.fontSize + direction)),
-      });
+      change('reader', { fontSize: clampFont(style.fontSize + direction) });
     }
   };
 
-  useEffect(() => engine?.applyStyle(style, colors, pdf), [engine, style, colors, pdf]);
+  /**
+   * While the fingers move, the page is only stretched, which is smooth even in a long
+   * chapter. It is laid out once, at its new size, when they stop.
+   */
+  const pinched = ({ scale, x, y, done }: Pinch) => {
+    const page = host.current;
+    if (!page || !engine) return;
+    const before = engine.scale ?? style.fontSize;
+    const after = engine.scale ? clampZoom(before * scale) : clampFont(before * scale);
+    const rounded = engine.scale ? Math.round(after * 100) : Math.round(after);
+    setPinching(
+      engine.scale
+        ? t('reader.zoom', { percent: rounded })
+        : t('reader.textSize', { size: rounded }),
+    );
+    clearTimeout(pinchEnd.current);
+    if (!done) {
+      // The first event finds the page unstretched, so this is measured only once.
+      if (page.style.transform === '') {
+        const { left, top } = page.getBoundingClientRect();
+        page.style.transformOrigin = `${x - left}px ${y - top}px`;
+      }
+      page.style.transform = `scale(${after / before})`;
+      return;
+    }
+    pinchEnd.current = setTimeout(() => setPinching(null), 700);
+    page.style.transform = '';
+    if (engine.scale) {
+      if (after === zoom) return;
+      engine.holdStill?.(x, y);
+      change('pdf', { [zoomKey]: after });
+    } else {
+      change('reader', { fontSize: rounded });
+    }
+  };
+
+  const onDesk = desk.on && engine !== null;
+  const size = useMemo(
+    () => (onDesk && room && book?.format === 'epub' ? bookSize(room) : null),
+    [onDesk, room, book?.format],
+  );
+  const pageStyle = useMemo<ReaderStyle>(
+    () =>
+      size
+        ? {
+            ...style,
+            flow: 'paginated',
+            columns: size.spread ? 2 : 1,
+            width: size.spread ? Math.floor(size.width / 2) : size.width,
+            // Text keeps clear of the spine.
+            margin: Math.max(CLEAR_OF_SPINE, style.margin + 3),
+          }
+        : style,
+    [size, style],
+  );
+  shown.current = pageStyle;
+
+  // Before the page is painted, so that a pinch ends without a flash of the old size.
+  useLayoutEffect(
+    () => engine?.applyStyle(pageStyle, colors, zoom),
+    [engine, pageStyle, colors, zoom],
+  );
 
   // The AI is optional, so failing to list providers must not disturb reading.
   useEffect(() => void loadProviders().catch(console.error), [loadProviders]);
@@ -294,7 +387,8 @@ export function ReaderView({ bookId }: { bookId: number }) {
 
   const bar = `flex shrink-0 items-center gap-1 transition-opacity duration-200 ease-calm ${
     controls ? '' : 'pointer-events-none opacity-0'
-  }`;
+  } ${onDesk ? 'mx-2 my-1 rounded-panel bg-paper shadow-panel' : ''}`;
+  const lights = light.on ? light.scene.positions : NO_LIGHTS;
 
   return (
     <div
@@ -308,10 +402,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
         } as React.CSSProperties
       }
     >
+      {onDesk && <DeskTop surface={desk.surface} dark={colors.dark} onTap={tapped} />}
       <header
         data-tauri-drag-region
         inert={!controls}
-        className={`${bar} h-12 pr-3 ${platform.overlaysWindowControls ? 'pl-22' : 'pl-3'}`}
+        className={`${bar} ${onDesk ? 'h-10' : 'h-12'} pr-3 ${platform.overlaysWindowControls ? 'pl-22' : 'pl-3'}`}
       >
         <IconButton label={t('reader.back')} onClick={closeBook}>
           <ArrowLeft size={18} aria-hidden="true" />
@@ -348,14 +443,32 @@ export function ReaderView({ bookId }: { bookId: number }) {
         )}
       </header>
 
-      <main className="relative min-h-0 flex-1">
-        <div
-          ref={host}
-          className={`absolute inset-0 transition-opacity duration-200 ${
-            engine ? '' : 'opacity-0'
-          }`}
-        />
-        {engine && <ReadingGuide lineHeight={lineHeight} onReady={setMoveGuide} />}
+      <main ref={table} className="relative min-h-0 flex-1">
+        <BookOnDesk
+          size={size}
+          sheets={onDesk && book?.format === 'pdf'}
+          book={book}
+          chapter={place?.chapter ?? ''}
+          progress={place?.progress ?? 0}
+          lights={lights}
+          dark={colors.dark}
+        >
+          <div
+            ref={host}
+            className={`absolute inset-0 transition-opacity duration-200 ${
+              engine ? '' : 'opacity-0'
+            }`}
+          />
+          {engine && <ReadingGuide lineHeight={lineHeight} onReady={setMoveGuide} />}
+        </BookOnDesk>
+        {pinching && (
+          <p
+            role="status"
+            className="pointer-events-none absolute top-4 left-1/2 z-30 -translate-x-1/2 rounded-full bg-surface px-4 py-1.5 text-sm tabular-nums shadow-panel"
+          >
+            {pinching}
+          </p>
+        )}
         {!engine && !error && (
           <div role="status" className="absolute inset-0 grid place-items-center">
             <div className="flex flex-col items-center gap-5 text-ink-soft">
@@ -418,13 +531,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
       {aloud !== 'off' && aloud !== 'starting' && (
         <AloudBar
           paragraphs={book?.format === 'epub'}
-          className={controls ? '' : 'hidden'}
+          className={`${controls ? '' : 'hidden'} ${onDesk ? 'bg-paper' : ''}`}
         />
       )}
 
       <footer
         inert={!controls}
-        className={`${bar} h-11 justify-between px-3 text-xs text-ink-soft`}
+        className={`${bar} ${onDesk ? 'h-9' : 'h-11'} justify-between px-3 text-xs text-ink-soft`}
       >
         {engine && place && (
           <>

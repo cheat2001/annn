@@ -1,6 +1,6 @@
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { Book } from '@/services/platform';
-import type { ReaderStyle, Settings } from '@/stores/settings';
+import type { ReaderStyle, Zoom } from '@/stores/settings';
 import { BOOKMARK_TEXT, CONTEXT, findAnchor, sameText } from './anchors';
 import './pdf.css';
 import {
@@ -14,6 +14,7 @@ import {
   type PdfRange,
 } from './pdf-text';
 import { openPdf, pdfjs } from './pdfjs';
+import { watchPinch } from './pinch';
 import { sentencesIn } from './sentences';
 import type {
   Anchor,
@@ -258,6 +259,14 @@ export async function openPdfEngine(
   return engine;
 }
 
+interface Held {
+  x: number;
+  y: number;
+  page: number;
+  across: number;
+  down: number;
+}
+
 export class PdfEngine implements Engine {
   toc: TocEntry[] = [];
   readonly sections: Section[];
@@ -270,7 +279,9 @@ export class PdfEngine implements Engine {
   #sizes: Size[];
   #tops: number[] = [];
   #scale = 1;
-  #zoom: Settings['pdf']['zoom'] = 'width';
+  #zoom: Zoom = 'width';
+  /** A point of the window that the next zoom must not move. */
+  #still: { x: number; y: number } | null = null;
   #marks: Mark[] = [];
   #found: PdfRange | null = null;
   /** A passage to bring into view once its page has been drawn. */
@@ -321,6 +332,14 @@ export class PdfEngine implements Engine {
       passive: true,
     });
     on('wheel', () => this.events.onActivity(), { signal, passive: true });
+    watchPinch(
+      this.#scroller,
+      (pinch) => {
+        this.events.onActivity();
+        this.events.onPinch(pinch);
+      },
+      signal,
+    );
     let selecting = false;
     on('pointerdown', () => (selecting = true), { signal });
     document.addEventListener(
@@ -452,6 +471,8 @@ export class PdfEngine implements Engine {
     const { clientWidth, clientHeight } = this.#scroller;
     if (clientWidth === 0) return;
     const place = this.#tops.length > 0 ? this.#place() : null;
+    const held =
+      place && this.#held(this.#still?.x ?? clientWidth / 2, this.#still?.y ?? 0);
     const { width, height } = this.#sizes[this.#current - 1]!;
     const fitWidth = (clientWidth - PADDING * 2) / width;
     const fitPage = Math.min(fitWidth, (clientHeight - GAP * 2) / height);
@@ -469,8 +490,29 @@ export class PdfEngine implements Engine {
     const widest = Math.max(...this.#sizes.map((size) => size.width)) * this.#scale;
     this.#canvas.style.width = `${Math.max(widest + PADDING * 2, clientWidth)}px`;
     for (const view of this.#views.values()) this.#position(view);
-    if (place) this.#scrollTo(place.page, place.offset);
+    if (place && !this.#still) this.#scrollTo(place.page, place.offset);
+    if (held) this.#putBack(held, this.#still !== null);
     this.#update();
+  }
+
+  /** What is at a point of the window, in a way that survives a change of size. */
+  #held(x: number, y: number): Held {
+    const down = this.#scroller.scrollTop + y;
+    const page = this.#pageAt(down);
+    const middle = this.#canvas.clientWidth / 2;
+    return {
+      x,
+      y,
+      page,
+      across: (this.#scroller.scrollLeft + x - middle) / this.#scale,
+      down: (down - this.#tops[page - 1]!) / this.#scale,
+    };
+  }
+
+  #putBack({ x, y, page, across, down }: Held, both: boolean) {
+    const middle = this.#canvas.clientWidth / 2;
+    this.#scroller.scrollLeft = middle + across * this.#scale - x;
+    if (both) this.#scroller.scrollTop = this.#tops[page - 1]! + down * this.#scale - y;
   }
 
   #position(view: PageView) {
@@ -636,12 +678,23 @@ export class PdfEngine implements Engine {
     else if (dest) void this.goTo(`dest:${JSON.stringify(dest)}`);
   }
 
-  applyStyle(_style: ReaderStyle, colors: PageColors, pdf: Settings['pdf']) {
+  applyStyle(_style: ReaderStyle, colors: PageColors, zoom: Zoom) {
     this.#scroller.dataset.tone = colors.dark ? 'dark' : 'light';
     this.#scroller.style.setProperty('--page-color', colors.background);
-    if (pdf.zoom === this.#zoom) return;
-    this.#zoom = pdf.zoom;
-    this.#layout();
+    if (zoom !== this.#zoom) {
+      this.#zoom = zoom;
+      this.#layout();
+    }
+    this.#still = null;
+  }
+
+  get scale() {
+    return this.#scale;
+  }
+
+  holdStill(x: number, y: number) {
+    const { left, top } = this.#scroller.getBoundingClientRect();
+    this.#still = { x: x - left, y: y - top };
   }
 
   // Text

@@ -68,6 +68,7 @@ export function useBook(
       onKey: (event) => latest.current.events.onKey(event),
       onActivity: (y) => latest.current.events.onActivity(y),
       onExternalLink: (url) => latest.current.events.onExternalLink(url),
+      onPinch: (pinch) => latest.current.events.onPinch(pinch),
     };
 
     const open = async () => {

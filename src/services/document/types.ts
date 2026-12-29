@@ -1,4 +1,5 @@
-import type { ReaderStyle, Settings } from '@/stores/settings';
+import type { ReaderStyle, Zoom } from '@/stores/settings';
+import type { Pinch } from './pinch';
 
 export interface TocEntry {
   label: string;
@@ -74,6 +75,8 @@ export interface EngineEvents {
   /** Any sign of the reader, with the pointer's height in the window if it moved. */
   onActivity(y?: number): void;
   onExternalLink(url: string): void;
+  /** Two fingers on a trackpad. The position is in the window. */
+  onPinch(pinch: Pinch): void;
 }
 
 export interface Section {
@@ -106,7 +109,7 @@ export interface Engine {
   next(): void;
   previous(): void;
   back(): void;
-  applyStyle(style: ReaderStyle, colors: PageColors, pdf: Settings['pdf']): void;
+  applyStyle(style: ReaderStyle, colors: PageColors, zoom: Zoom): void;
   search(
     query: string,
     signal: AbortSignal,
@@ -133,6 +136,10 @@ export interface Engine {
   showSpoken(
     spoken: { section: number; index: number; word?: [number, number] } | null,
   ): Promise<void>;
+  /** How large pages are drawn now. Only for documents that zoom. */
+  readonly scale?: number;
+  /** Keeps this point of the window still the next time the zoom changes. */
+  holdStill?(x: number, y: number): void;
   /** Draws a small picture of a page. Only for documents with pages. */
   thumbnail?(page: number, width: number): Promise<HTMLCanvasElement>;
   destroy(): void;

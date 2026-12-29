@@ -24,6 +24,9 @@ export interface ReaderStyle {
   customPage: string;
 }
 
+/** 1 is the size a page would be on paper. */
+export type Zoom = 'width' | 'page' | number;
+
 export type LightPosition =
   | 'top'
   | 'bottom'
@@ -49,6 +52,8 @@ export interface LightScene {
   softness: number;
   /** How dark the room is away from the light. */
   darkness: number;
+  /** Falls through a window, so that its panes show on the page. */
+  window?: boolean;
 }
 
 export interface LightPreset {
@@ -73,7 +78,17 @@ export const DEFAULTS = {
     page: 'auto',
     customPage: '#e9e2d0',
   } as ReaderStyle,
-  pdf: { zoom: 'width' as 'width' | 'page' | number },
+  pdf: {
+    zoom: 'width' as Zoom,
+    /** On the table, a whole sheet shows at first. */
+    deskZoom: 'page' as Zoom,
+  },
+  desk: {
+    on: false,
+    surface: 'oak' as 'oak' | 'walnut' | 'linen',
+    /** The table turned the light on, so it goes off with it. */
+    lit: false,
+  },
   light: {
     on: false,
     /** The chosen preset, or null once it has been adjusted. */

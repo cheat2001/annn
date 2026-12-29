@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  BookOpen,
   NotebookPen,
   EyeOff,
   Headphones,
@@ -25,6 +26,7 @@ export type Tool =
   | 'search'
   | 'style'
   | 'lightPanel'
+  | 'desk'
   | 'focus'
   | 'help'
   | 'hide'
@@ -54,6 +56,7 @@ export const TOOLS: ToolButton[] = [
   { name: 'search', label: 'search.title', icon: Search, panel: true },
   { name: 'style', label: 'style.title', icon: Type, panel: true },
   { name: 'lightPanel', label: 'light.title', icon: LampDesk, panel: true },
+  { name: 'desk', label: 'desk.title', icon: BookOpen },
   { name: 'focus', label: 'focus.title', icon: Target, panel: true, required: true },
   { name: 'help', label: 'shortcuts.title', icon: Keyboard },
   { name: 'hide', label: 'reader.hide', icon: EyeOff },

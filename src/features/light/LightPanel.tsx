@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button, IconButton } from '@/components/ui/Button';
 import { TextInput } from '@/components/ui/Field';
 import { Slider } from '@/components/ui/Slider';
+import { DeskChoice } from '@/features/desk/DeskChoice';
 import { Panel } from '@/features/reader/Panel';
 import { t, type MessageKey } from '@/i18n';
 import type { PageColors } from '@/services/document/types';
@@ -74,6 +75,8 @@ export function LightPanel({ colors, onClose }: { colors: PageColors; onClose():
           />
         </label>
 
+        <DeskChoice />
+
         <fieldset>
           <legend className="mb-2 text-sm">{t('light.presets')}</legend>
           <div className="grid grid-cols-3 gap-3">
@@ -142,6 +145,16 @@ export function LightPanel({ colors, onClose }: { colors: PageColors; onClose():
             ))}
           </div>
         </fieldset>
+
+        <label className="flex items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="size-4 accent-leaf"
+            checked={scene.window ?? false}
+            onChange={(event) => adjust({ window: event.target.checked })}
+          />
+          {t('light.window')}
+        </label>
 
         <div className="space-y-4">
           {AMOUNTS.map((amount) => (

@@ -1,6 +1,12 @@
 import { platform, type Book } from '@/services/platform';
 
-const CLOTH = ['bg-cloth-1', 'bg-cloth-2', 'bg-cloth-3', 'bg-cloth-4', 'bg-cloth-5'];
+export const CLOTH = [
+  'bg-cloth-1',
+  'bg-cloth-2',
+  'bg-cloth-3',
+  'bg-cloth-4',
+  'bg-cloth-5',
+];
 
 interface Props {
   book: Book;

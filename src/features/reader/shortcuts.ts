@@ -13,6 +13,7 @@ export type Action =
   | 'aloud'
   | 'light'
   | 'lightPanel'
+  | 'desk'
   | 'focus'
   | 'ruler'
   | 'guideUp'
@@ -50,6 +51,7 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'aloud', keys: ['p'], shown: 'P' },
   { action: 'light', keys: ['l'], shown: 'L' },
   { action: 'lightPanel', keys: ['shift+l'], shown: 'Shift+L' },
+  { action: 'desk', keys: ['d'], shown: 'D' },
   { action: 'focus', keys: ['o'], shown: 'O' },
   { action: 'ruler', keys: ['r'], shown: 'R' },
   { action: 'guideUp', keys: ['ArrowUp'], shown: '↑' },

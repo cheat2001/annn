@@ -5,6 +5,7 @@ import {
   BUILT_IN,
   contrastUnder,
   layers,
+  falloff,
   lightColor,
   lighting,
   MIN_CONTRAST,
@@ -45,10 +46,14 @@ test('draws one pool per light, and copes with none', () => {
   expect(
     layers(scene, PAGE_COLORS.paper).multiply.match(/radial-gradient/g),
   ).toHaveLength(2);
+  expect(layers(scene, PAGE_COLORS.paper).multiply).toContain('data:image/svg+xml');
+  expect(layers({ ...scene, window: false }, PAGE_COLORS.paper).multiply).not.toContain(
+    'svg',
+  );
   expect(layers(scene, PAGE_COLORS.paper).screen).toBeNull();
   expect(layers(scene, PAGE_COLORS.night).screen).toContain('radial-gradient');
   const none = layers({ ...scene, positions: [] }, PAGE_COLORS.night);
-  expect(none.multiply).toMatch(/^rgb\(/);
+  expect(none.multiply).not.toContain('gradient');
   expect(none.screen).toBeNull();
 });
 
@@ -57,4 +62,12 @@ test('gets warmer from daylight to candle', () => {
   const [warmRed, , warmBlue] = lightColor(1);
   expect(coolBlue).toBeGreaterThan(coolRed);
   expect(warmRed).toBeGreaterThan(warmBlue * 2);
+});
+
+test('fades like a lamp: fastest at first, and to nothing', () => {
+  const at = [0, 0.25, 0.5, 0.75, 1].map((distance) => falloff(distance, 0.4));
+  expect(at[0]).toBe(1);
+  expect(at[4]).toBe(0);
+  expect(at).toEqual(at.toSorted((a, b) => b - a));
+  expect(at[0]! - at[2]!).toBeGreaterThan(at[2]! - at[4]!);
 });

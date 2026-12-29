@@ -6,7 +6,9 @@ The first version, tested on macOS 15 and later with Apple silicon.
 
 - A library for EPUB and PDF, with covers, collections, favorites and search
 - A reader with text and page settings, contents, search, keyboard shortcuts and full screen
-- A reading light with six presets, and your own
+- Pinching on a trackpad to change the text size or zoom
+- A reading light that falls on the page like a real lamp or window, with six presets, and your own
+- A book on a table: facing pages, or PDF sheets, on oak, walnut or linen
 - A reading ruler, spotlight, focus timer and background sounds
 - Highlights, notes and bookmarks that survive changes to a book's file
 - An offline English and Khmer dictionary, and saved words with spaced repetition

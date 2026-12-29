@@ -70,6 +70,7 @@ function PageSwatches({ darkTheme }: { darkTheme: boolean }) {
 }
 
 function EpubStyle() {
+  const desk = useSettings((state) => state.desk.on);
   const style = useSettings((state) => state.reader);
   const set = (patch: Partial<ReaderStyle>) =>
     useSettings.getState().change('reader', patch);
@@ -114,15 +115,17 @@ function EpubStyle() {
         step={0.1}
         onChange={(paragraphSpacing) => set({ paragraphSpacing })}
       />
-      <Slider
-        label={t('style.width')}
-        value={style.width}
-        display={`${style.width} px`}
-        min={420}
-        max={1100}
-        step={20}
-        onChange={(width) => set({ width })}
-      />
+      {!desk && (
+        <Slider
+          label={t('style.width')}
+          value={style.width}
+          display={`${style.width} px`}
+          min={420}
+          max={1100}
+          step={20}
+          onChange={(width) => set({ width })}
+        />
+      )}
       <Slider
         label={t('style.margin')}
         value={style.margin}
@@ -141,16 +144,19 @@ function EpubStyle() {
         }))}
         onChange={(align) => set({ align })}
       />
-      <Choice
-        legend={t('style.flow')}
-        value={style.flow}
-        options={(['paginated', 'scrolled'] as const).map((value) => ({
-          value,
-          label: t(`style.flow.${value}`),
-        }))}
-        onChange={(flow) => set({ flow })}
-      />
-      {style.flow === 'paginated' && (
+      {/* A book on the table has pages, and as many side by side as fit. */}
+      {!desk && (
+        <Choice
+          legend={t('style.flow')}
+          value={style.flow}
+          options={(['paginated', 'scrolled'] as const).map((value) => ({
+            value,
+            label: t(`style.flow.${value}`),
+          }))}
+          onChange={(flow) => set({ flow })}
+        />
+      )}
+      {!desk && style.flow === 'paginated' && (
         <label className="flex items-center gap-3 text-sm">
           <input
             type="checkbox"
@@ -166,7 +172,8 @@ function EpubStyle() {
 }
 
 export function StylePanel({ format, darkTheme, onZoom, onClose }: Props) {
-  const zoom = useSettings((state) => state.pdf.zoom);
+  const zoomKey = useSettings((state) => (state.desk.on ? 'deskZoom' : 'zoom'));
+  const zoom = useSettings((state) => state.pdf[zoomKey]);
   const change = useSettings((state) => state.change);
   return (
     <Panel title={t('style.title')} onClose={onClose}>
@@ -187,7 +194,9 @@ export function StylePanel({ format, darkTheme, onZoom, onClose }: Props) {
                 { value: 'width', label: t('style.zoom.width') },
                 { value: 'page', label: t('style.zoom.page') },
               ]}
-              onChange={(value) => value !== 'custom' && change('pdf', { zoom: value })}
+              onChange={(value) =>
+                value !== 'custom' && change('pdf', { [zoomKey]: value })
+              }
             />
             <div className="mt-3 flex items-center justify-center gap-2 text-sm tabular-nums">
               <IconButton label={t('style.zoom.out')} onClick={() => onZoom(-1)}>

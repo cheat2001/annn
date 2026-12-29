@@ -10,7 +10,7 @@ export const BUILT_IN = {
     opacity: 0.6,
     spread: 0.5,
     softness: 0.8,
-    darkness: 0.45,
+    darkness: 0.4,
   },
   warmLibrary: {
     positions: ['topRight'],
@@ -27,8 +27,9 @@ export const BUILT_IN = {
     warmth: 0.38,
     opacity: 0.5,
     spread: 0.9,
-    softness: 0.9,
-    darkness: 0.08,
+    softness: 0.35,
+    darkness: 0.24,
+    window: true,
   },
   evening: {
     positions: ['left'],
@@ -46,7 +47,7 @@ export const BUILT_IN = {
     opacity: 0.4,
     spread: 0.4,
     softness: 0.9,
-    darkness: 0.47,
+    darkness: 0.42,
   },
   daylight: {
     positions: ['top'],
@@ -66,16 +67,16 @@ export const POSITIONS: LightPosition[][] = [
   ['bottomLeft', 'bottom', 'bottomRight'],
 ];
 
-/** Slightly outside the page, as a lamp beside a book would be. */
+/** Where a lamp stands over the table: its brightest spot falls just inside the edge. */
 const ORIGIN: Record<LightPosition, string> = {
-  top: '50% -8%',
-  bottom: '50% 108%',
-  left: '-6% 50%',
-  right: '106% 50%',
-  topLeft: '-4% -6%',
-  topRight: '104% -6%',
-  bottomLeft: '-4% 106%',
-  bottomRight: '104% 106%',
+  top: '50% 2%',
+  bottom: '50% 98%',
+  left: '5% 48%',
+  right: '95% 48%',
+  topLeft: '9% 6%',
+  topRight: '91% 6%',
+  bottomLeft: '9% 94%',
+  bottomRight: '91% 94%',
 };
 
 type Rgb = [number, number, number];
@@ -108,6 +109,12 @@ export function lightColor(warmth: number): Rgb {
 /** Text keeps at least this contrast everywhere on the page: the WCAG AA level. */
 export const MIN_CONTRAST = 4.5;
 
+/** The darkest that paper grain and the curve of a page may make text, together. */
+export const SHADE = 0.92;
+
+/** The darkest speck in public/desk/grain.png, which scripts/desks.py draws. */
+export const GRAIN_DEPTH = 0.04;
+
 export interface Lighting {
   /** Colour the page is multiplied by where the light falls. */
   lit: Rgb;
@@ -120,7 +127,8 @@ export interface Lighting {
 }
 
 export function contrastUnder(colors: PageColors, light: Rgb, glow: Rgb = [0, 0, 0]) {
-  const see = (hex: string) => toHex(screen(multiply(toRgb(hex), light), glow));
+  const shaded = scale(light, SHADE);
+  const see = (hex: string) => toHex(screen(multiply(toRgb(hex), shaded), glow));
   return contrast(see(colors.background), see(colors.ink));
 }
 
@@ -133,7 +141,7 @@ export function lighting(scene: LightScene, colors: PageColors): Lighting {
   let lit = scale(mix(WHITE, color, scene.opacity), 0.72 + scene.brightness * 0.28);
   // Shadows in a warm room are warm too.
   const shadow = mix(WHITE, mix(WHITE, color, 0.75), Math.min(1, scene.darkness * 2));
-  const limit = Math.min(MIN_CONTRAST, contrast(colors.background, colors.ink));
+  const limit = Math.min(MIN_CONTRAST, contrastUnder(colors, WHITE));
 
   // A dim, strongly colored light can also cost too much; let it pale toward white.
   for (let i = 0; i < 100 && contrastUnder(colors, lit) < limit; i++) {
@@ -162,25 +170,63 @@ export interface Layers {
   limited: boolean;
 }
 
-/** Still gradients: painted when a setting changes, then only composited. */
+/**
+ * Paper lit by a small lamp a little above it: light weakens with the square of the
+ * distance, and again as it arrives at a flatter angle. `height` is the lamp's, as a part
+ * of how far its light reaches.
+ */
+export function falloff(distance: number, height: number): number {
+  const at = (r: number) => (1 + (r / height) ** 2) ** -1.5;
+  return Math.max(0, (at(distance) - at(1)) / (1 - at(1)));
+}
+
+const STEPS = [0, 0.08, 0.16, 0.25, 0.35, 0.46, 0.58, 0.72, 0.86, 1];
+
+/** Sunlight through a window: six panes, slanting away from it, with soft edges. */
+function panes(color: Rgb, alpha: number, position: LightPosition, softness: number) {
+  const fromRight = position.endsWith('ight');
+  const rects = [0, 1, 2]
+    .flatMap((row) => [0, 1].map((column) => [58 + column * 27, 4 + row * 32]))
+    .map(([x, y]) => `<rect x="${x}" y="${y}" width="24" height="29"/>`)
+    .join('');
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100" preserveAspectRatio="none">` +
+    `<filter id="b" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${(0.5 + softness * 2.4).toFixed(2)}"/></filter>` +
+    `<g filter="url(#b)" fill="${css(color)}" fill-opacity="${alpha.toFixed(3)}" transform="${fromRight ? 'translate(160 0) scale(-1 1) ' : ''}skewY(12) skewX(-16) translate(0 -14)">${rects}</g></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / 100% 100% no-repeat`;
+}
+
+/** Still images: painted when a setting changes, then only composited. */
 export function layers(scene: LightScene, colors: PageColors): Layers {
   const { lit, dim, glow, limited } = lighting(scene, colors);
-  const reach = 45 + scene.spread * 95;
-  // Softness decides how much of the reach is spent fading.
-  const core = reach * (1 - scene.softness) * 0.6;
-  const pools = (color: Rgb) =>
+  const reach = 60 + scene.spread * 80;
+  const height = 0.4 + scene.softness * 0.6;
+  const pools = (color: Rgb, middle: Rgb, strength = 1) =>
     scene.positions.map((position) => {
-      const stops = [
-        [1, core],
-        [0.72, core + (reach - core) * 0.3],
-        [0.28, core + (reach - core) * 0.65],
-        [0, reach],
-      ].map(([alpha, at]) => `${css(color, alpha)} ${at!.toFixed(1)}%`);
+      const stops = STEPS.map((at) => {
+        const amount = falloff(at, height);
+        // Close to the lamp the light looks paler, and its colour shows as it fades.
+        const shown = mix(color, middle, 0.45 * amount ** 2);
+        return `${css(shown, amount * strength)} ${(at * reach).toFixed(1)}%`;
+      });
       return `radial-gradient(circle farthest-side at ${ORIGIN[position]}, ${stops.join(', ')})`;
     });
+  const light = (color: Rgb, middle: Rgb) => {
+    if (!scene.window) return pools(color, middle);
+    const from = scene.positions[0];
+    // The rest of the sky still lights the room a little.
+    return [
+      ...(from ? [panes(color, 0.92, from, scene.softness)] : []),
+      ...pools(color, middle, 0.5),
+    ];
+  };
   return {
-    multiply: [...pools(lit), css(dim)].join(', '),
-    screen: colors.dark && scene.positions.length > 0 ? pools(glow).join(', ') : null,
+    multiply: [GRAIN, ...light(lit, WHITE), css(dim)].join(', '),
+    screen:
+      colors.dark && scene.positions.length > 0 ? light(glow, glow).join(', ') : null,
     limited,
   };
 }
+
+/** Light across paper picks out its fibres. */
+const GRAIN = 'url(/desk/grain.png) 0 0 / 128px';

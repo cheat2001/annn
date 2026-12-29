@@ -11,7 +11,12 @@ ready for a public release on them.
   search, filters, sorting, grid and list, editing details, custom covers, relocating moved files
 - **Reader:** EPUB and PDF, resume, contents, search, text and page settings, PDF zoom and
   thumbnails, password-protected PDFs, keyboard shortcuts, full screen, controls that hide
-- **Reading light:** eight positions, six amounts, six presets, saved presets
+- **Pinch to zoom:** two fingers on a trackpad, or Control and a mouse wheel, change the text size of
+  an EPUB and the zoom of a PDF
+- **Reading light:** eight positions, six amounts, six presets, saved presets. It fades as a real lamp
+  does, shows the grain of the paper, and can fall through a window
+- **Book on a table:** an EPUB as an open book with facing pages, a PDF as sheets, on oak, walnut or
+  linen, with shadows that fall away from the light
 - **Focus:** ruler, spotlight, timer, generated background sounds, customizable toolbar
 - **Notes:** highlights in four colors, notes, bookmarks, a searchable notes screen. When a book's
   file changes, each one is checked against its words, and marked for review if they are gone
@@ -41,8 +46,8 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 58    |
-| Real app window, with real restarts | 27    |
+| Unit (Vitest)                       | 65    |
+| Real app window, with real restarts | 31    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
 Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That
@@ -52,6 +57,7 @@ finds many problems, but not all: ANNN has not been tried with a screen reader.
 | ------------------------------------------- | ------------------------------------------- |
 | Opening a 2,000-page PDF                    | 0.15 to 0.25 s                              |
 | Scrolling it for 20 s                       | 17 ms a frame, with the light on or off     |
+| Scrolling a PDF on the table, light on      | 17 ms a frame, the same as the plain page   |
 | Memory while scrolling it                   | 250 to 280 MB, then steady                  |
 | Memory with 40 large pictures in a PDF      | Up to 775 MB, not freed right after closing |
 | Opening a 300 KB EPUB chapter               | 1.3 s                                       |
@@ -103,6 +109,9 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   folder, so settle it before the first public release.
 - Agreeing to send text to an AI is asked in ANNN's window and recorded in Rust. Code injected into
   the window could agree in the reader's place. No way to inject any was found.
+- Pinching was tested with the events macOS sends, not with real fingers, and Control with a mouse
+  wheel only in unit tests.
+- Turning a page on the table is instant. There is no page curl, because nothing moves while reading.
 - Not tried by hand: background sounds by ear, full screen, dropping files on the window, and
   whether the title bar sits clear of the window's buttons.
 

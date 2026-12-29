@@ -1,5 +1,6 @@
-import type { Settings, ReaderStyle } from '@/stores/settings';
+import type { Zoom, ReaderStyle } from '@/stores/settings';
 import { guard } from './epub-guard';
+import { watchPinch } from './pinch';
 import { platform, type Book } from '@/services/platform';
 import { Overlayer } from '@/vendor/foliate-js/overlayer.js';
 import {
@@ -216,6 +217,7 @@ export async function openEpub(
   const view = document.createElement('foliate-view') as View;
   view.style.cssText = 'display:block;width:100%;height:100%';
   container.append(view);
+  watchPinch(view, events.onPinch);
   await view.open(epub);
   return new EpubEngine(view, events);
 }
@@ -319,6 +321,15 @@ export class EpubEngine implements Engine {
     };
     doc.addEventListener('pointermove', pointer, { passive: true });
     doc.addEventListener('wheel', () => onActivity(), { passive: true });
+    watchPinch(doc, (pinch) => {
+      const frame = doc.defaultView?.frameElement?.getBoundingClientRect();
+      onActivity();
+      this.#events.onPinch({
+        ...pinch,
+        x: pinch.x + (frame?.left ?? 0),
+        y: pinch.y + (frame?.top ?? 0),
+      });
+    });
 
     let selecting = false;
     let hadSelection = false;
@@ -367,7 +378,7 @@ export class EpubEngine implements Engine {
     await this.#view.init({ lastLocation: location, showTextStart: true });
   }
 
-  applyStyle(style: ReaderStyle, colors: PageColors, _pdf: Settings['pdf']) {
+  applyStyle(style: ReaderStyle, colors: PageColors, _zoom: Zoom) {
     const { renderer } = this.#view;
     const attributes = {
       flow: style.flow,

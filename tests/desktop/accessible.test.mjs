@@ -95,6 +95,14 @@ for (const theme of ['Light', 'Dark']) {
     await sees('dialog');
     await check('shortcuts');
     await click('dialog button[aria-label="Close"]');
+    await browser.keys('d');
+    await sees('[data-book]');
+    await browser.keys('h');
+    await check('book on a table');
+    await browser.keys('L');
+    await check('light with a table');
+    await browser.keys('Escape');
+    await browser.keys('d');
     await reader.select('heron');
     await check('selection menu');
     assert.deepEqual(problems, []);
