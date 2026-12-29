@@ -7,6 +7,8 @@
   your books, notes and reading places stay as they are
 - While the buttons are hidden, the pages of a PDF run off the top and bottom of the window, like
   sheets on a table, instead of ending at an invisible line
+- Stopping an AI answer works from the first moment. Before, it could be missed right after asking
+- On Windows, stopping an AI tool also ends the programs it started
 
 ## 0.2.0 (29 December 2026)
 

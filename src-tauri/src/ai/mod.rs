@@ -113,20 +113,21 @@ impl Running {
     /// Runs `work` until it ends or `stop` is called with the same id. Dropping the
     /// work closes its connection or ends its process.
     pub async fn run(&self, id: u32, work: impl Future<Output = Result<Ending>>) -> Result<Ending> {
-        let stop = Arc::new(Notify::new());
-        self.table().insert(id, stop.clone());
+        let stop = self.table().entry(id).or_default().clone();
         let result = tokio::select! {
-            result = work => result,
+            // Looked at first, so that nothing is sent once the reader has said stop.
+            biased;
             () = stop.notified() => Ok(Ending::Stopped),
+            result = work => result,
         };
         self.table().remove(&id);
         result
     }
 
+    /// Also stops an answer that is about to start, because the two requests can arrive in
+    /// either order.
     pub fn stop(&self, id: u32) {
-        if let Some(stop) = self.table().get(&id) {
-            stop.notify_one();
-        }
+        self.table().entry(id).or_default().notify_one();
     }
 }
 

@@ -96,7 +96,10 @@ if (process.argv[2] === '--version') {
 }
 const [question, asked] = ${JSON.stringify([file('question.txt'), file('asked.txt')])};
 writeFileSync(question, readFileSync(0));
-if (/^wait\\r?$/m.test(readFileSync(question, 'utf8'))) await sleep(30_000);
+if (/^wait\\r?$/m.test(readFileSync(question, 'utf8'))) {
+  writeFileSync(${JSON.stringify(file('waiting.txt'))}, String(process.pid));
+  await sleep(30_000);
+}
 renameSync(question, asked);
 console.log('{"type":"stream_event","event":{"delta":{"type":"text_delta","text":"Answered by a tool"}}}');
 console.log('{"type":"result","is_error":false,"stop_reason":"end_turn"}');
@@ -259,8 +262,21 @@ test('uses a command-line tool, and names it before sending anything', async () 
   await browser.$('aside textarea').setValue('wait');
   await browser.keys('Enter');
   await reads('Thinking…');
+  await wait(
+    () => existsSync(file('waiting.txt')) && readFileSync(file('waiting.txt'), 'utf8'),
+    'the tool was not started',
+  );
   await click('button[aria-label="Stop"]');
   await reads('Stopped.');
+  // The script that starts the tool is gone, and so must be the tool itself.
+  const tool = Number(readFileSync(file('waiting.txt'), 'utf8'));
+  await wait(() => {
+    try {
+      return !process.kill(tool, 0);
+    } catch {
+      return true;
+    }
+  }, 'the tool went on after it was stopped');
 
   await browser.keys('Escape');
   await browser.keys('Escape');

@@ -201,6 +201,12 @@ async fn an_answer_can_be_stopped() {
     running.stop(7);
     assert_eq!(waiting.await.unwrap().unwrap(), Ending::Stopped);
     assert!(running.table().is_empty());
+
+    // Stopped just before it starts, it never does.
+    running.stop(8);
+    let work = async { panic!("it was asked anyway") };
+    assert_eq!(running.run(8, work).await.unwrap(), Ending::Stopped);
+    assert!(running.table().is_empty());
 }
 
 const CLAUDE: &str = r#"event: message_start

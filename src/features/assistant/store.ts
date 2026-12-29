@@ -178,7 +178,19 @@ export const useAssistant = create<AssistantState>()((set, get) => ({
   },
 
   stop() {
-    if (running) platform.stopAnswer(running).catch(notify.error);
+    if (!running) return;
+    const { exchanges } = get();
+    const last = exchanges.at(-1);
+    if (last?.state !== 'reading') {
+      platform.stopAnswer(running).catch(notify.error);
+      return;
+    }
+    // Nothing has been sent yet, so there is nobody to tell.
+    running = 0;
+    set({
+      busy: false,
+      exchanges: [...exchanges.slice(0, -1), { ...last, state: 'stopped' }],
+    });
   },
 
   open: (conversation, exchanges) => {

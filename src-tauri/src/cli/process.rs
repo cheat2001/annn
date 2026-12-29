@@ -12,6 +12,8 @@ use crate::error::{AppError, Result};
 /// Far more than any answer. A tool that prints without end is stopped here.
 const MOST_OUTPUT: usize = 16 << 20;
 const KEPT_ERRORS: usize = 4 << 10;
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 pub struct Job<'a> {
     pub program: &'a Path,
@@ -61,12 +63,18 @@ impl Drop for Family {
             let _ = rustix::process::kill_process_group(group, rustix::process::Signal::KILL);
         }
         #[cfg(windows)]
-        let _ = std::process::Command::new("taskkill")
-            .args(["/T", "/F", "/PID", &id.to_string()])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn();
+        {
+            use std::os::windows::process::CommandExt;
+            // Waits for it, because it finds the others through the first one, which must
+            // still be there.
+            let _ = std::process::Command::new("taskkill")
+                .args(["/T", "/F", "/PID", &id.to_string()])
+                .creation_flags(CREATE_NO_WINDOW)
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
         let _ = self.child.start_kill();
     }
 }
@@ -86,10 +94,7 @@ pub async fn run(job: Job<'_>, on_output: &mut (dyn FnMut(&[u8]) + Send)) -> Res
     #[cfg(unix)]
     command.process_group(0);
     #[cfg(windows)]
-    {
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        command.creation_flags(CREATE_NO_WINDOW);
-    }
+    command.creation_flags(CREATE_NO_WINDOW);
     let child = command
         .spawn()
         .map_err(|error| AppError::ai("toolFailed", error))?;
