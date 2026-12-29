@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1
+## 0.2.1 (29 December 2026)
 
 - ANNN can update itself. It asks once whether it may look for new versions when it opens, and
   Settings has a button to check at any time. Each update is verified before it is installed, and

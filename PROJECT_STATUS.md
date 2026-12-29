@@ -53,16 +53,17 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 78    |
+| Unit (Vitest)                       | 79    |
 | Real app window, with real restarts | 40    |
 
-The same tests ran on GitHub's machines for version 0.2.0:
+The same tests ran on GitHub's machines for version 0.2.1, where an installed copy also updated itself
+to a newer version on each system:
 
 | System       | App window tests                                                         |
 | ------------ | ------------------------------------------------------------------------ |
-| macOS 15     | 37 passed                                                                |
-| Windows 2025 | 35 passed. 2 for reading aloud skipped, because the machine has no sound |
-| Ubuntu 24.04 | 35 passed. 2 for reading aloud skipped, because WebKitGTK cannot speak   |
+| macOS 15     | 40 passed                                                                |
+| Windows 2025 | 38 passed. 2 for reading aloud skipped, because the machine has no sound |
+| Ubuntu 24.04 | 38 passed. 2 for reading aloud skipped, because WebKitGTK cannot speak   |
 
 The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
 Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That
@@ -122,6 +123,9 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   so. On Linux it is not available.
 - Copies from 0.2.0 and before cannot update themselves. Neither can a `.deb`: it says so, and opens the
   download page.
+- On Windows, the installer hung once during a test of the update, before it waited for the old version
+  to end. It never happened again in 58 more updates, 34 of them without that wait, so the cause is not
+  known.
 - A build made on someone's own computer holds that computer's folder names. Publish only what
   GitHub builds.
 - The macOS app is signed only locally and not notarized, so macOS stops a downloaded copy until the
