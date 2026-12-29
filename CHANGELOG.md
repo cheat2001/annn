@@ -5,6 +5,8 @@
 - ANNN can update itself. It asks once whether it may look for new versions when it opens, and
   Settings has a button to check at any time. Each update is verified before it is installed, and
   your books, notes and reading places stay as they are
+- While the buttons are hidden, the pages of a PDF run off the top and bottom of the window, like
+  sheets on a table, instead of ending at an invisible line
 
 ## 0.2.0 (29 December 2026)
 

@@ -279,6 +279,8 @@ export class PdfEngine implements Engine {
   #sizes: Size[];
   #tops: number[] = [];
   #scale = 1;
+  /** Parts of the window that bars can cover. A page starts and ends clear of them. */
+  #clear = { top: 0, bottom: 0 };
   #zoom: Zoom = 'width';
   /** A point of the window that the next zoom must not move. */
   #still: { x: number; y: number } | null = null;
@@ -468,31 +470,40 @@ export class PdfEngine implements Engine {
   }
 
   #layout() {
-    const { clientWidth, clientHeight } = this.#scroller;
+    const { clientWidth } = this.#scroller;
     if (clientWidth === 0) return;
     const place = this.#tops.length > 0 ? this.#place() : null;
     const held =
       place && this.#held(this.#still?.x ?? clientWidth / 2, this.#still?.y ?? 0);
+    const style = getComputedStyle(this.#scroller);
+    const clear = (side: string) =>
+      Number.parseFloat(style.getPropertyValue(`--clear-${side}`)) || 0;
+    this.#clear = { top: clear('top'), bottom: clear('bottom') };
     const { width, height } = this.#sizes[this.#current - 1]!;
     const fitWidth = (clientWidth - PADDING * 2) / width;
-    const fitPage = Math.min(fitWidth, (clientHeight - GAP * 2) / height);
+    const fitPage = Math.min(fitWidth, (this.#open - GAP * 2) / height);
     const scale =
       this.#zoom === 'width' ? fitWidth : this.#zoom === 'page' ? fitPage : this.#zoom;
     this.#scale = Math.max(0.1, scale);
 
-    let top = GAP;
+    let top = this.#clear.top + GAP;
     this.#tops = this.#sizes.map((size) => {
       const at = top;
       top += size.height * this.#scale + GAP;
       return at;
     });
-    this.#canvas.style.height = `${top}px`;
+    this.#canvas.style.height = `${top + this.#clear.bottom}px`;
     const widest = Math.max(...this.#sizes.map((size) => size.width)) * this.#scale;
     this.#canvas.style.width = `${Math.max(widest + PADDING * 2, clientWidth)}px`;
     for (const view of this.#views.values()) this.#position(view);
     if (place && !this.#still) this.#scrollTo(place.page, place.offset);
     if (held) this.#putBack(held, this.#still !== null);
     this.#update();
+  }
+
+  /** How much of the window no bar can cover. */
+  get #open() {
+    return this.#scroller.clientHeight - this.#clear.top - this.#clear.bottom;
   }
 
   /** What is at a point of the window, in a way that survives a change of size. */
@@ -535,7 +546,7 @@ export class PdfEngine implements Engine {
 
   /** The page at the top of the window, and how far down it the window starts. */
   #place() {
-    const y = this.#scroller.scrollTop + GAP;
+    const y = this.#scroller.scrollTop + this.#clear.top + GAP;
     const page = this.#pageAt(y);
     const height = this.#sizes[page - 1]!.height * this.#scale;
     return {
@@ -547,7 +558,8 @@ export class PdfEngine implements Engine {
   #scrollTo(page: number, offset: number) {
     const number = Math.min(Math.max(page, 1), this.pdf.numPages);
     const height = this.#sizes[number - 1]!.height * this.#scale;
-    this.#scroller.scrollTop = this.#tops[number - 1]! + height * offset - GAP;
+    this.#scroller.scrollTop =
+      this.#tops[number - 1]! + height * offset - GAP - this.#clear.top;
   }
 
   #schedule() {
@@ -660,7 +672,7 @@ export class PdfEngine implements Engine {
     if (this.#zoom === 'page') {
       this.#scrollTo(this.#current + direction, 0);
     } else {
-      this.#scroller.scrollTop += direction * (this.#scroller.clientHeight - 60);
+      this.#scroller.scrollTop += direction * (this.#open - 60);
     }
     this.#update();
   }
@@ -820,7 +832,7 @@ export class PdfEngine implements Engine {
       const box = view.boxes(this.#reveal.start, this.#reveal.start + 1)[0];
       this.#reveal = null;
       // A third of the way down leaves room to see what comes before.
-      const lead = this.#scroller.clientHeight / 3 / view.element.offsetHeight;
+      const lead = this.#open / 3 / view.element.offsetHeight;
       if (box) this.#scrollTo(number, box.top - lead);
     }
   }
@@ -839,7 +851,7 @@ export class PdfEngine implements Engine {
     const page = range?.startPage ?? this.#current;
     const { text } = await this.#text(page);
     const view = this.#views.get(page);
-    const top = this.#scroller.getBoundingClientRect().top;
+    const top = this.#scroller.getBoundingClientRect().top + this.#clear.top;
     const sheet = view?.element.getBoundingClientRect();
     const index = sentencesIn(text).findIndex(([start, end]) => {
       if (range) return end > range.start;
@@ -868,8 +880,8 @@ export class PdfEngine implements Engine {
       const visible =
         box &&
         sheet &&
-        sheet.top + box.top * sheet.height >= frame.top &&
-        sheet.top + box.bottom * sheet.height <= frame.bottom;
+        sheet.top + box.top * sheet.height >= frame.top + this.#clear.top &&
+        sheet.top + box.bottom * sheet.height <= frame.bottom - this.#clear.bottom;
       // A page that is still being drawn has no boxes yet, but may be on its way.
       if (!visible && (box || page !== before))
         await this.#go(rangeLocation({ startPage: page, start, endPage: page, end }));

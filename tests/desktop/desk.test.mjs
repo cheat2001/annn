@@ -172,6 +172,32 @@ test('lays the pages of a PDF on the table as whole sheets', async () => {
       }),
     'a whole sheet does not fit the window',
   );
+
+  // Without the bars, sheets run off the edges of the window. They stay where they are
+  // when the bars return, which then have the edges to themselves.
+  const sheet = () =>
+    browser.execute(() => {
+      const pages = [...document.querySelectorAll('.pdf-page')];
+      const at = (y) =>
+        document.elementsFromPoint(innerWidth / 2, y).some((e) => pages.includes(e));
+      return {
+        edges: [at(3), at(innerHeight - 3)],
+        tops: pages.map((page) => Math.round(page.getBoundingClientRect().top)),
+      };
+    });
+  await browser.execute(() => {
+    const scroller = document.querySelector('.pdf-scroller');
+    scroller.scrollTop = document.querySelector('.pdf-page').offsetHeight * 1.5;
+  });
+  await browser.pause(400);
+  const without = await sheet();
+  assert.deepEqual(without.edges, [true, true]);
+  await browser.keys('h');
+  await browser.pause(400);
+  const withBars = await sheet();
+  assert.deepEqual(withBars.edges, [false, false]);
+  assert.deepEqual(withBars.tops, without.tops);
+
   await browser.keys('L');
   await click('label*=Walnut');
   await sees('[data-desk="walnut"]');

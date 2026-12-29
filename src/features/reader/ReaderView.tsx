@@ -510,6 +510,8 @@ export function ReaderView({ bookId }: { bookId: number }) {
         <BookOnDesk
           size={size}
           sheets={onDesk && book?.format === 'pdf'}
+          scrolls={book?.format === 'pdf'}
+          bars={controls}
           book={book}
           chapter={place?.chapter ?? ''}
           progress={place?.progress ?? 0}

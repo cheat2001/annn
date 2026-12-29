@@ -185,6 +185,11 @@ try {
 } finally {
   if (binary) stop(binary);
   releases.close();
-  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  try {
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch (error) {
+    // Must not hide what went wrong before.
+    console.warn(`The test's folder is still in use: ${error.message}`);
+  }
 }
 process.exit(failed ? 1 : 0);

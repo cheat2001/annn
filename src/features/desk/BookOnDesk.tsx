@@ -4,11 +4,18 @@ import type { Book } from '@/services/platform';
 import type { LightPosition } from '@/stores/settings';
 import { curve, shadows, stacks, type BookSize } from './desk';
 
+/** Heights of the reader's bars, with their margins. */
+const ABOVE = 48;
+const BELOW = 44;
+
 interface Props {
   /** Null reads on the plain page, or on loose sheets. */
   size: BookSize | null;
   /** Loose sheets: each page of a PDF lies on the table by itself. */
   sheets: boolean;
+  /** Pages that scroll by reach the edges of the window while the bars are hidden. */
+  scrolls: boolean;
+  bars: boolean;
   book: Book | null;
   chapter: string;
   progress: number;
@@ -24,6 +31,8 @@ interface Props {
 export function BookOnDesk({
   size,
   sheets,
+  scrolls,
+  bars,
   book,
   chapter,
   progress,
@@ -32,6 +41,10 @@ export function BookOnDesk({
   children,
 }: Props) {
   const edges = stacks(progress);
+  // Only the opening changes with the bars. What lies in it keeps its place and size, because
+  // the page may not move when they come and go.
+  const reach = (open: boolean): CSSProperties =>
+    scrolls && open ? { top: -ABOVE, bottom: -BELOW } : { top: 0, bottom: 0 };
   const paper = 'var(--paper)';
   const edge = (direction: 'left' | 'right'): CSSProperties => ({
     [direction]: -edges[direction],
@@ -70,14 +83,22 @@ export function BookOnDesk({
         </div>
       )}
       <div
-        className={`absolute inset-0 overflow-hidden ${size ? 'bg-paper' : ''}`}
-        style={
-          sheets
-            ? ({ '--sheet-shadow': shadows(lights, 0.6) } as CSSProperties)
-            : undefined
-        }
+        className={`absolute inset-x-0 overflow-hidden ${size ? 'bg-paper' : ''}`}
+        style={reach(!bars)}
       >
-        {children}
+        <div
+          className="absolute inset-x-0"
+          style={
+            {
+              ...reach(bars),
+              '--clear-top': scrolls ? `${ABOVE}px` : undefined,
+              '--clear-bottom': scrolls ? `${BELOW}px` : undefined,
+              '--sheet-shadow': sheets ? shadows(lights, 0.6) : undefined,
+            } as CSSProperties
+          }
+        >
+          {children}
+        </div>
       </div>
       {size && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[4]">
