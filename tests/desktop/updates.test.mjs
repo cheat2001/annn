@@ -38,7 +38,9 @@ test('goes online for updates only once the reader agrees', async () => {
   assert.doesNotMatch(await reader.text('body'), /99\.0\.0/);
   await click('button[aria-label="Back to library"]');
   await click('button=See what’s new');
-  await reads('A warmer candle\n<b>x</b>');
+  // The notes are shown as they are, and never as HTML.
+  await reads('A warmer candle');
+  await reads('<b>x</b>');
   await click('button=Later');
   await browser.$('button=See what’s new').waitForExist({ reverse: true });
   assert.equal(releases.asked, 1);

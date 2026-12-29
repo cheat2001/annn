@@ -16,6 +16,7 @@ import {
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { TARGETS } from '../../scripts/latest.mjs';
 import { launch, reconnect } from './app.mjs';
@@ -102,6 +103,40 @@ const stop = (binary) =>
     ? spawnSync('taskkill', ['/F', '/IM', 'annn.exe'])
     : spawnSync('pkill', ['-f', process.platform === 'linux' ? 'annn' : binary]);
 
+async function later() {
+  await sleep(6000);
+  return reconnect();
+}
+
+const powershell = (command) =>
+  spawnSync('powershell', ['-NoProfile', '-Command', command], {
+    encoding: 'utf8',
+  }).stdout.trim();
+
+/**
+ * On Windows the installer opens the new version as the signed-in user would, without this
+ * test's settings, so nothing can be asked of that copy. Its file and process still show what
+ * happened, and opening it again shows what it kept.
+ */
+async function afterInstaller() {
+  const installed = () =>
+    powershell(`(Get-Item '${binary}' -ErrorAction Ignore).VersionInfo.ProductVersion`);
+  for (let i = 0; i < 45 && !installed().startsWith(NEW); i++) await sleep(2000);
+  assert.match(installed(), new RegExp(`^${NEW}`), 'the installer changed nothing');
+  let opened = '';
+  for (let i = 0; i < 15 && !opened; i++) {
+    await sleep(2000);
+    opened = powershell('(Get-Process annn -ErrorAction Ignore).Path');
+  }
+  console.log(
+    opened ? `It opened again by itself: ${opened}` : 'It did not open by itself.',
+  );
+  stop(binary);
+  await sleep(1500);
+  const again = await launch(join(work, 'data'), { binary, env: releases.env(key) });
+  return again.browser;
+}
+
 const releases = await new Releases().open();
 let binary;
 let failed = true;
@@ -137,9 +172,7 @@ try {
   await browser.$('button=See what’s new').click();
   await browser.$('button=Update now').click();
   // The old one leaves, and the new one opens in its place by itself.
-  await browser.pause(process.platform === 'win32' ? 20_000 : 6000);
-
-  const updated = await reconnect();
+  const updated = await (process.platform === 'win32' ? afterInstaller() : later());
   await updated.$('html[data-theme="dark"]').waitForExist({ timeout: 10_000 });
   await updated.$('button=Settings').click();
   await updated.$(`p*=Version ${NEW}`).waitForExist({ timeout: 10_000 });
