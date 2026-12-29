@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-find-tools"
+description = "Enables the find_tools command without any pre-configured scope."
+commands.allow = ["find_tools"]
+
+[[permission]]
+identifier = "deny-find-tools"
+description = "Denies the find_tools command without any pre-configured scope."
+commands.deny = ["find_tools"]

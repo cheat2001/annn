@@ -1,4 +1,5 @@
 mod ai;
+mod cli;
 mod commands;
 mod database;
 mod dictionary;
@@ -58,6 +59,7 @@ pub fn run() {
             }
             app.manage(ai::keys::Keys::new(database.dir()));
             app.manage(ai::Running::default());
+            app.manage(commands::assistant::ChosenPrograms::default());
             app.manage(database);
             let dictionary = app.path().resource_dir()?.join("dictionary.db");
             app.manage(Dictionary::new(dictionary));
@@ -75,6 +77,9 @@ pub fn run() {
             commands::app::get_settings,
             commands::app::save_setting,
             commands::assistant::list_providers,
+            commands::assistant::choose_program,
+            commands::assistant::find_tools,
+            commands::assistant::check_tool,
             commands::assistant::save_provider,
             commands::assistant::remove_provider,
             commands::assistant::allow_provider,

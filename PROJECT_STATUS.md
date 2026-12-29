@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-**Current milestone:** 9, AI command-line tools. Phases 1 to 8 work on macOS. Windows and Linux are
+**Current milestone:** 10, reading aloud and statistics. Phases 1 to 9 work on macOS. Windows and Linux are
 unverified.
 
 ## Works today
@@ -23,13 +23,15 @@ unverified.
   simplifies and translates passages; summarizes, connects and questions chapters. The reader
   chooses how much of the book is shared and agrees once for each place text goes. Answers point
   to parts of the book that were really shared, and mark what comes from beyond it
+- **AI command-line tools:** Claude Code, Codex CLI, Gemini CLI, Aider, or any program that reads
+  a question and prints an answer. Found automatically or chosen by file, with a time limit and
+  Stop. See the table below for what was really tested
 - Reading time is recorded for the statistics that come in phase 10
 
 ## Not built yet
 
 | Phase | Scope                         |
 | ----- | ----------------------------- |
-| 9     | AI command-line tools         |
 | 10    | Text-to-speech and statistics |
 | 11    | Quality and release           |
 
@@ -42,9 +44,9 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
-| Rust                                | 46    |
+| Rust                                | 50    |
 | Unit (Vitest)                       | 44    |
-| Real app window, with real restarts | 20    |
+| Real app window, with real restarts | 21    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and made no network requests.
 Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light on or off.
@@ -52,7 +54,22 @@ Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light
 The assistant was tested in the real window against a stand-in for the Claude and OpenAI APIs,
 and with a real model running in Ollama. Saving a key in the real macOS Keychain was tested too.
 
+Command-line tools, each asked a real question through ANNN, including one that told it to read a
+file it should not reach:
+
+| Tool        | Version | Result                                                      |
+| ----------- | ------- | ----------------------------------------------------------- |
+| Claude Code | 2.1.358 | Answered. Could not read the file                           |
+| Codex CLI   | 0.152.1 | Answered. Could not read the file                           |
+| Aider       | 0.86.2  | Answered, with a small local model. Did not reveal the file |
+| Gemini CLI  | 0.54.4  | **No answer.** Google rejected its personal account sign-in |
+
+Gemini's answers were only tested with a stand-in that prints its documented format.
+
 ## Known issues and gaps
+
+- ANNN turns off the tools' abilities with their own switches. A new version of a tool may add
+  one that ANNN does not know, so test again when they change much.
 
 - Claude and OpenAI have not been tried with real keys, only against a stand-in for their APIs.
 - Because the app is unsigned, macOS may ask again for access to saved API keys after an update.
@@ -71,4 +88,4 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-Phase 9: using AI command-line tools that are already installed.
+Phase 10: reading aloud, and reading statistics.

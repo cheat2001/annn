@@ -67,6 +67,11 @@ to `platform`.
 - API keys go in the operating system's credential store only, and are never sent back to
   the interface.
 - Run CLI tools with argument arrays, never a shell string. Never run commands an AI returns.
+- Books can try to steer an AI tool. In `src-tauri/src/cli`, each tool runs in an empty folder with
+  its own tools off, `@` is replaced (Claude Code and Gemini read files named after it), and the
+  text starts with ANNN's words (Aider runs a message that starts with `!`). After changing any of
+  this, run `real_tools_answer_without_reading_files` for each tool.
+- A program's path can only be saved if the reader picked it in the system's file dialog.
 - The `e2e` feature embeds a WebDriver server. Never enable it in a release build.
 
 ## Design

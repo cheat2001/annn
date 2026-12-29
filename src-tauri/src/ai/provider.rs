@@ -1,7 +1,10 @@
 use serde::{Deserialize, Serialize};
 use url::{Host, Url};
 
-use crate::error::{AppError, Result};
+use crate::{
+    cli::Tool,
+    error::{AppError, Result},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -11,6 +14,8 @@ pub enum Kind {
     /// Any server that speaks OpenAI's chat protocol.
     Compatible,
     Ollama,
+    /// A command-line tool on this computer.
+    Tool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -27,6 +32,14 @@ pub struct Settings {
     pub context_tokens: Option<u32>,
     /// Where Ollama says it really runs this model, when that is somewhere else.
     pub remote_host: String,
+    /// The rest is only for `Tool`.
+    pub tool: Option<Tool>,
+    /// The program, when ANNN should not look for it.
+    pub path: String,
+    /// What to start a custom program with.
+    pub args: Vec<String>,
+    /// How long it may take.
+    pub minutes: Option<u32>,
 }
 
 #[derive(Debug, Clone)]
@@ -82,6 +95,7 @@ impl Provider {
             Kind::Openai => return Ok("https://api.openai.com/v1".into()),
             Kind::Ollama if self.settings.base_url.trim().is_empty() => "http://127.0.0.1:11434",
             Kind::Compatible | Kind::Ollama => self.settings.base_url.trim(),
+            Kind::Tool => return Ok(String::new()),
         };
         let bad = || AppError::ai("aiAddress", address);
         let url = Url::parse(address).map_err(|_| bad())?;
@@ -111,6 +125,15 @@ impl Provider {
 
     /// Where text goes, in words the reader can check.
     pub fn destination(&self) -> String {
+        if self.kind == Kind::Tool {
+            let Settings {
+                tool, path, args, ..
+            } = &self.settings;
+            let name = tool.map(Tool::program).filter(|_| path.is_empty());
+            return [&[name.unwrap_or(path).to_owned()], args.as_slice()]
+                .concat()
+                .join(" ");
+        }
         let origin = match self.kind {
             Kind::Ollama if !self.settings.remote_host.is_empty() => {
                 self.settings.remote_host.clone()

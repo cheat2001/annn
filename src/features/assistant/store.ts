@@ -13,6 +13,7 @@ import {
 import { notify } from '@/stores/notices';
 import { useProviders } from '@/stores/providers';
 import { countTokens, gather, type Scope } from './context';
+import { placeOf } from './place';
 import { instructions, questionText, type ActionName } from './prompts';
 
 export interface Exchange {
@@ -63,6 +64,7 @@ export const CONTEXT_TOKENS: Record<Provider['kind'], number> = {
   compatible: 16_000,
   // Must match the default in ollama.rs.
   ollama: 16_384,
+  tool: 100_000,
 };
 /** Room for the instructions and the answer. */
 const RESERVE = 3_500;
@@ -114,7 +116,7 @@ export const useAssistant = create<AssistantState>()((set, get) => ({
           answer: '',
           state: 'reading',
           provider: provider.name,
-          destination: provider.local ? '' : provider.destination,
+          destination: provider.local ? '' : placeOf(provider),
           shared: null,
         },
       ],

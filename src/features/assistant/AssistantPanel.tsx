@@ -14,6 +14,7 @@ import { useSettings } from '@/stores/settings';
 import { Answer } from './Answer';
 import { ConsentDialog } from './ConsentDialog';
 import { SCOPES, type Scope } from './context';
+import { placeOf } from './place';
 import {
   BOOK_ACTIONS,
   NEEDS,
@@ -320,7 +321,7 @@ export function AssistantPanel({ engine, book, onClose }: Props) {
             ? t('assistant.local', { name: provider.name })
             : t('assistant.remote', {
                 name: provider.name,
-                destination: provider.destination,
+                destination: placeOf(provider),
               })}
         </p>
       </div>

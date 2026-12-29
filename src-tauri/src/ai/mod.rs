@@ -75,6 +75,9 @@ pub async fn ask(
     request: &Request,
     on_text: OnText<'_>,
 ) -> Result<Ending> {
+    if provider.kind == Kind::Tool {
+        return crate::cli::ask(&provider.settings, request, on_text).await;
+    }
     if provider.settings.model.is_empty() {
         return Err(AppError::ai("aiModel", "no model is chosen"));
     }
@@ -82,6 +85,7 @@ pub async fn ask(
         Kind::Anthropic => claude::ask(provider, key, request, on_text).await,
         Kind::Openai | Kind::Compatible => openai::ask(provider, key, request, on_text).await,
         Kind::Ollama => ollama::ask(provider, request, on_text).await,
+        Kind::Tool => unreachable!("asked above, because its model is optional"),
     }
 }
 
@@ -92,6 +96,8 @@ pub async fn models(provider: &Provider, key: Option<&str>) -> Result<Vec<String
         Kind::Anthropic => claude::models(provider, key).await,
         Kind::Openai | Kind::Compatible => openai::models(provider, key).await,
         Kind::Ollama => ollama::models(provider).await,
+        // None of the tools has a documented way to list them.
+        Kind::Tool => Ok(Vec::new()),
     }
 }
 

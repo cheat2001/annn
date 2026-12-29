@@ -114,7 +114,15 @@ export type WordPatch = Partial<
   Pick<Word, 'definition' | 'note' | 'status' | 'card' | 'due'>
 >;
 
-export type ProviderKind = 'anthropic' | 'openai' | 'compatible' | 'ollama';
+export type ProviderKind = 'anthropic' | 'openai' | 'compatible' | 'ollama' | 'tool';
+
+export type ToolName = 'claude' | 'codex' | 'gemini' | 'aider' | 'custom';
+
+export interface FoundTool {
+  tool: ToolName;
+  path: string;
+  version: string;
+}
 
 export interface ProviderSettings {
   baseUrl: string;
@@ -125,6 +133,12 @@ export interface ProviderSettings {
   contextTokens: number | null;
   /** Learned from Ollama when a model runs somewhere else. */
   remoteHost: string;
+  /** The rest is only for command-line tools. */
+  tool: ToolName | null;
+  /** Empty to look for the program. */
+  path: string;
+  args: string[];
+  minutes: number | null;
 }
 
 export interface NewProvider {
@@ -197,6 +211,8 @@ const ERROR_KINDS = [
   'aiOffline',
   'aiTimeout',
   'aiTooLong',
+  'toolFailed',
+  'toolMissing',
   'blockedLink',
   'badBackup',
   'badNotesFile',

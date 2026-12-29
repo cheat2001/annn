@@ -2,18 +2,20 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Field, TextInput } from '@/components/ui/Field';
 import { t } from '@/i18n';
+import { placeOf } from '@/features/assistant/place';
 import { platform, type Provider, type ProviderKind } from '@/services/platform';
 import { notify } from '@/stores/notices';
 import { useProviders } from '@/stores/providers';
 import { useSettings } from '@/stores/settings';
-import { ProviderDialog } from './ProviderDialog';
+import { ProviderDialog, type ServiceKind } from './ProviderDialog';
+import { ToolDialog } from './ToolDialog';
 
-const KINDS: ProviderKind[] = ['anthropic', 'openai', 'ollama', 'compatible'];
+const KINDS: ServiceKind[] = ['anthropic', 'openai', 'ollama', 'compatible'];
 
 /** Everything about AI. Until a provider is added here, ANNN never mentions it again. */
 export function AssistantSection() {
   const { providers, loadProviders } = useProviders();
-  const { language, keep } = useSettings((state) => state.assistant);
+  const { language, keep, provider: preferred } = useSettings((state) => state.assistant);
   const change = useSettings((state) => state.change);
   const [editing, setEditing] = useState<{
     kind: ProviderKind;
@@ -33,6 +35,14 @@ export function AssistantSection() {
     }
   };
 
+  const close = () => setEditing(null);
+  const remove = (id: number) =>
+    void attempt(async () => {
+      await platform.removeProvider(id);
+      if (preferred === id) change('assistant', { provider: null });
+      close();
+    });
+
   return (
     <section className="mt-10 border-t border-line pt-8">
       <h2 className="font-medium">{t('assistant.title')}</h2>
@@ -48,14 +58,15 @@ export function AssistantSection() {
                 <p className="truncate">
                   {provider.name}
                   <span className="ml-2 text-sm text-ink-soft">
-                    {provider.settings.model || t('provider.noModel')}
+                    {provider.settings.model ||
+                      t(provider.kind === 'tool' ? 'tool.model' : 'provider.noModel')}
                   </span>
                 </p>
                 <p className="mt-0.5 text-sm text-ink-soft">
                   {provider.local
                     ? t('provider.local')
                     : t(provider.allowed ? 'provider.allowed' : 'provider.asks', {
-                        destination: provider.destination,
+                        destination: placeOf(provider),
                       })}
                 </p>
               </div>
@@ -91,6 +102,12 @@ export function AssistantSection() {
             {t(`provider.add.${kind}`)}
           </Button>
         ))}
+        <Button
+          variant="quiet"
+          onClick={() => setEditing({ kind: 'tool', provider: null })}
+        >
+          {t('tool.add')}
+        </Button>
       </div>
 
       {providers.length > 0 && (
@@ -129,17 +146,17 @@ export function AssistantSection() {
         </div>
       )}
 
-      {editing && (
-        <ProviderDialog
-          {...editing}
-          onClose={() => setEditing(null)}
-          onRemove={(id) =>
-            void attempt(async () => {
-              await platform.removeProvider(id);
-              setEditing(null);
-            })
-          }
-        />
+      {editing?.kind === 'tool' ? (
+        <ToolDialog provider={editing.provider} onClose={close} onRemove={remove} />
+      ) : (
+        editing && (
+          <ProviderDialog
+            kind={editing.kind}
+            provider={editing.provider}
+            onClose={close}
+            onRemove={remove}
+          />
+        )
       )}
     </section>
   );

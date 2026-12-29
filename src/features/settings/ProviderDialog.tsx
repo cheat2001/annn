@@ -15,24 +15,31 @@ import {
 } from '@/services/platform';
 import { useProviders } from '@/stores/providers';
 
-const NEW: Record<ProviderKind, { name: string; settings: Partial<ProviderSettings> }> = {
+/** Services reached over the network, or a server on this computer. */
+export type ServiceKind = Exclude<ProviderKind, 'tool'>;
+
+const NEW: Record<ServiceKind, { name: string; settings: Partial<ProviderSettings> }> = {
   anthropic: { name: 'Claude', settings: { model: 'claude-opus-5-6' } },
   openai: { name: 'OpenAI', settings: {} },
   ollama: { name: 'Ollama', settings: { baseUrl: 'http://127.0.0.1:11434' } },
   compatible: { name: '', settings: {} },
 };
 
-const BLANK: ProviderSettings = {
+export const BLANK: ProviderSettings = {
   baseUrl: '',
   model: '',
   effort: '',
   temperature: null,
   contextTokens: null,
   remoteHost: '',
+  tool: null,
+  path: '',
+  args: [],
+  minutes: null,
 };
 
 interface Props {
-  kind: ProviderKind;
+  kind: ServiceKind;
   /** Null to add one. */
   provider: Provider | null;
   onRemove(id: number): void;

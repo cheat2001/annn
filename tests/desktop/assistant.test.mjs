@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, afterEach, before, test } from 'node:test';
 import { writeNovel } from './fixtures.mjs';
@@ -73,11 +73,30 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 
 const reader = new Reader({
   ANNN_E2E_AI_URL: `http://127.0.0.1:${server.address().port}`,
+  get PATH() {
+    return `${reader.file('bin')}:${process.env.PATH}`;
+  },
 });
 const { file, click, sees, wait, reads } = reader;
 const asked = () => seen.filter(({ path }) => !path.endsWith('/models'));
 
-before(() => writeNovel(file('novel.epub')));
+before(() => {
+  writeNovel(file('novel.epub'));
+  // Stands in for Claude Code, found first because its folder leads the PATH.
+  mkdirSync(file('bin'));
+  writeFileSync(
+    file('bin/claude'),
+    `#!/bin/sh
+[ "$1" = --version ] && echo '9.9.9 (Stand-in)' && exit
+cat > '${file('question.txt')}'
+grep -q '^wait$' '${file('question.txt')}' && sleep 30
+mv '${file('question.txt')}' '${file('asked.txt')}'
+echo '{"type":"stream_event","event":{"delta":{"type":"text_delta","text":"Answered by a tool"}}}'
+echo '{"type":"result","is_error":false,"stop_reason":"end_turn"}'
+`,
+    { mode: 0o755 },
+  );
+});
 afterEach(reader.quit);
 after(() => {
   reader.cleanUp();
@@ -180,6 +199,57 @@ test('keeps the key out of ANNN’s files, and remembers the choice', async () =
   await reader.browser.keys('a');
   await click('aside li button:first-child');
   await reads('A quiet evening');
+});
+
+test('uses a command-line tool, and names it before sending anything', async () => {
+  const browser = await reader.start();
+  await click('button=Settings');
+  await click('button=Use an AI tool you have');
+  await reads('9.9.9 (Stand-in)');
+  await click('button[aria-label="Use Claude Code"]');
+  await click('button=Save and check program');
+  await reads('Found: 9.9.9 (Stand-in)');
+  await click('button=Save');
+  await reads('Asks you before sending anything to Claude Code');
+
+  reader.choose('bin/claude');
+  await click('button=Use an AI tool you have');
+  await click('button[aria-label="Choose the file for Another program"]');
+  await browser.$('dialog textarea').setValue('--version');
+  await click('button=Save');
+  await reads('bin/claude --version');
+  await click('button[aria-label$="bin/claude"]');
+  await click('button=Remove');
+  await browser.$('dialog').waitForExist({ reverse: true });
+
+  await click('button=Library');
+  await reader.openBook(NOVEL);
+  await browser.keys('a');
+  await reader.pick('Claude Code');
+  const before = asked().length;
+  await click('button=Give me revision questions');
+  await reads('Claude Code on this computer, which uses Anthropic’s service');
+  assert.equal(existsSync(file('asked.txt')), false);
+  await click('button=Agree and send');
+  await reads('Answered by a tool');
+  assert.match(
+    readFileSync(file('asked.txt'), 'utf8'),
+    /^Instructions:[\s\S]*serendipity1/,
+  );
+  assert.equal(asked().length, before);
+
+  await browser.$('aside textarea').setValue('wait');
+  await browser.keys('Enter');
+  await reads('Thinking…');
+  await click('button[aria-label="Stop"]');
+  await reads('Stopped.');
+
+  await browser.keys('Escape');
+  await browser.keys('Escape');
+  await click('button=Settings');
+  await click('button[aria-label="Change Claude Code"]');
+  await click('button=Remove');
+  await browser.$('dialog').waitForExist({ reverse: true });
 });
 
 test('talks to Claude in its own protocol, and takes back permission', async () => {

@@ -375,6 +375,49 @@ export const en = {
   'provider.asks': 'Asks you before sending anything to {destination}',
   'provider.revoke': 'Stop sending',
 
+  'tool.add': 'Use an AI tool you have',
+  'tool.add.name': 'Add {name}',
+  'tool.help':
+    'ANNN can ask AI command-line tools that are installed and signed in on this computer. They use your own account there, with its limits and costs.',
+  'tool.looking': 'Looking for tools…',
+  'tool.missing': 'Not found',
+  'tool.use': 'Use',
+  'tool.use.name': 'Use {name}',
+  'tool.choose': 'Choose file…',
+  'tool.choose.name': 'Choose the file for {name}',
+  'tool.name.claude': 'Claude Code',
+  'tool.name.codex': 'Codex CLI',
+  'tool.name.gemini': 'Gemini CLI',
+  'tool.name.aider': 'Aider',
+  'tool.name.custom': 'Another program',
+  'tool.custom.help': 'Reads a question, prints an answer',
+  'tool.about.claude':
+    'Runs Claude Code in an empty folder with its tools, plugins and settings files off, so it can only answer.',
+  'tool.about.codex':
+    'Runs Codex in an empty folder with its tools and settings file off, so it can only answer. Its answer arrives all at once.',
+  'tool.about.gemini':
+    'Runs Gemini CLI in an empty folder with its tools off, so it can only answer. Google no longer accepts personal Google accounts here, so it may need an API key.',
+  'tool.about.aider':
+    'Runs Aider in an empty folder, in its “ask” mode, with your Aider settings. Choose a model under “More options” if Aider has no default.',
+  'tool.about.custom':
+    'ANNN starts the program, writes the question to its standard input, and shows what it prints. ANNN can’t limit what your program does, so choose one you trust.',
+  'tool.path': 'Program',
+  'tool.path.auto': 'Found by ANNN',
+  'tool.args': 'Arguments, one on each line',
+  'tool.check': 'Save and check program',
+  'tool.found':
+    'Found: {version}. Whether it’s signed in will show when you ask your first question.',
+  'tool.model': 'The tool’s default model',
+  'tool.minutes': 'Stop it after this many minutes',
+  'tool.place.claude': 'Claude Code on this computer, which uses Anthropic’s service',
+  'tool.place.codex': 'Codex on this computer, which uses OpenAI’s service',
+  'tool.place.gemini': 'Gemini CLI on this computer, which uses Google’s service',
+  'tool.place.aider':
+    'Aider on this computer, which uses the AI service you set up in it',
+  'tool.place.custom': 'the program {path}',
+  'consent.custom':
+    'ANNN can’t limit what this program does with the text, and text in a book could try to mislead it.',
+
   'credits.dictionary':
     'Dictionary: Open English WordNet 2026 (CC BY 4.0), CMU Pronouncing Dictionary, and Khmer from Wiktionary (CC BY-SA 4.0).',
 
@@ -548,5 +591,9 @@ export const en = {
   'error.kind.aiTimeout': 'The AI took too long to answer.',
   'error.kind.aiTooLong':
     'That was too much text for this model. Share less of the book.',
+  'error.kind.toolFailed':
+    'The tool couldn’t answer. If it needs you to sign in, open it once in a terminal.',
+  'error.kind.toolMissing':
+    'The tool’s program wasn’t found. Choose its file in Settings.',
   'error.kind.unknown': 'Something unexpected went wrong.',
 } as const;

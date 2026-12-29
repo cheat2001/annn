@@ -56,6 +56,17 @@ export class Reader {
     await element.click();
   };
 
+  /** Chooses from a menu. WebKit's driver sets the value without telling the page. */
+  pick = (option) =>
+    this.browser.execute((name) => {
+      const choice = [...document.querySelectorAll('option')].find(
+        ({ text }) => text === name,
+      );
+      const menu = choice.closest('select');
+      menu.value = choice.value;
+      menu.dispatchEvent(new Event('change', { bubbles: true }));
+    }, option);
+
   sees = (selector) => this.browser.$(selector).waitForExist({ timeout: 15_000 });
 
   /** Waits for some words to appear anywhere on screen. */

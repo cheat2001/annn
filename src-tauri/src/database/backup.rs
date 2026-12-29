@@ -111,7 +111,11 @@ fn prepare(archive: &mut ZipArchive<BufReader<File>>, dir: &Path, copy: &Path) -
     migrations::run(&mut conn)?;
 
     // Agreeing to send text somewhere is a decision for this computer, not for a file.
-    conn.execute("UPDATE providers SET allowed = 0", [])?;
+    // Neither is which program to run.
+    conn.execute(
+        "UPDATE providers SET allowed = 0, settings = json_remove(settings, '$.path', '$.args')",
+        [],
+    )?;
 
     // ANNN's own copies live in this computer's data folder now.
     let copies = conn

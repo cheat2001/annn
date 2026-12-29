@@ -1,5 +1,6 @@
 CREATE TABLE providers (
-    id          INTEGER PRIMARY KEY,
+    -- Never used twice: settings and stored keys refer to it.
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
     kind        TEXT NOT NULL,
     name        TEXT NOT NULL CHECK (length(trim(name)) > 0),
     -- JSON. Never holds a key: those are in the operating system's credential store.

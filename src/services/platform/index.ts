@@ -7,6 +7,7 @@ import {
   type AnswerEnding,
   type AssistantRequest,
   type Conversation,
+  type FoundTool,
   type NewProvider,
   type Provider,
   type DictionaryEntry,
@@ -104,6 +105,10 @@ export const platform = {
   allowProvider: (id: number, allowed: boolean) =>
     call<void>('allow_provider', { id, allowed }),
   listModels: (id: number) => call<string[]>('list_models', { id }),
+  findTools: () => call<FoundTool[]>('find_tools'),
+  /** Asks for a program in the system's file dialog. Null when cancelled. */
+  chooseProgram: () => call<string | null>('choose_program'),
+  checkTool: (id: number) => call<FoundTool>('check_tool', { id }),
   askAssistant(
     provider: number,
     question: number,

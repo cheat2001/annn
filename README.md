@@ -20,10 +20,10 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - An offline dictionary for English and Khmer, and saved words with spaced repetition
 - An optional AI assistant: Claude, OpenAI, Ollama or a compatible service. It asks before
   sending anything, and shows how much of the book it was given
+- Or AI command-line tools you already have: Claude Code, Codex CLI, Aider and others
 
 ## Planned
 
-- Using AI command-line tools you already have
 - Reading aloud, and reading statistics
 
 ## Platforms

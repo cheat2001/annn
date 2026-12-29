@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { t } from '@/i18n';
 import type { Provider } from '@/services/platform';
+import { placeOf } from './place';
 
 interface Props {
   provider: Provider;
@@ -11,7 +12,7 @@ interface Props {
 
 /** Asked once for each place text can go, before anything is sent there. */
 export function ConsentDialog({ provider, onAgree, onClose }: Props) {
-  const place = { name: provider.name, destination: provider.destination };
+  const place = { name: provider.name, destination: placeOf(provider) };
   return (
     <Dialog title={t('consent.title', place)} onClose={onClose} className="max-w-md">
       <div className="space-y-3 leading-relaxed text-ink-soft">
@@ -22,6 +23,7 @@ export function ConsentDialog({ provider, onAgree, onClose }: Props) {
           <li>{t('consent.title.sent')}</li>
         </ul>
         <p>{t('consent.after', place)}</p>
+        {provider.settings.tool === 'custom' && <p>{t('consent.custom')}</p>}
         <p>{t('consent.undo')}</p>
       </div>
       <div className="mt-6 flex justify-end gap-3">
