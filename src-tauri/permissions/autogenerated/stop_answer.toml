@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-stop-answer"
+description = "Enables the stop_answer command without any pre-configured scope."
+commands.allow = ["stop_answer"]
+
+[[permission]]
+identifier = "deny-stop-answer"
+description = "Denies the stop_answer command without any pre-configured scope."
+commands.deny = ["stop_answer"]

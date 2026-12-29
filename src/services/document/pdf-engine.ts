@@ -287,8 +287,12 @@ export class PdfEngine implements Engine {
     private readonly events: EngineEvents,
   ) {
     this.#sizes = Array.from({ length: pdf.numPages }, () => first);
+    const chapterOf = (page: number) => this.#chapterOf(page);
     this.sections = this.#sizes.map((_, index) => ({
-      title: '',
+      // Learned a moment after opening.
+      get title() {
+        return chapterOf(index + 1);
+      },
       target: placeLocation(index + 1, 0),
       text: async () => (await this.#text(index + 1)).text,
     }));

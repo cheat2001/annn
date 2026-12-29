@@ -4,6 +4,11 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   toPlatformError,
   type Annotation,
+  type AnswerEnding,
+  type AssistantRequest,
+  type Conversation,
+  type NewProvider,
+  type Provider,
   type DictionaryEntry,
   type NewWord,
   type Word,
@@ -90,6 +95,40 @@ export const platform = {
   addWord: (bookId: number, word: NewWord) => call<Word>('add_word', { bookId, word }),
   updateWord: (id: number, patch: WordPatch) => call<Word>('update_word', { id, patch }),
   removeWord: (id: number) => call<void>('remove_word', { id }),
+
+  listProviders: () => call<Provider[]>('list_providers'),
+  /** A null `key` leaves the stored one as it is. */
+  saveProvider: (id: number | null, provider: NewProvider, key: string | null) =>
+    call<Provider>('save_provider', { id, provider, key }),
+  removeProvider: (id: number) => call<void>('remove_provider', { id }),
+  allowProvider: (id: number, allowed: boolean) =>
+    call<void>('allow_provider', { id, allowed }),
+  listModels: (id: number) => call<string[]>('list_models', { id }),
+  askAssistant(
+    provider: number,
+    question: number,
+    request: AssistantRequest,
+    onText: (text: string) => void,
+  ) {
+    const channel = new Channel<string>(onText);
+    return call<AnswerEnding>('ask_assistant', {
+      provider,
+      question,
+      request,
+      onText: channel,
+    });
+  },
+  stopAnswer: (question: number) => call<void>('stop_answer', { question }),
+  listConversations: (bookId: number) =>
+    call<Conversation[]>('list_conversations', { bookId }),
+  saveConversation: (
+    id: number | null,
+    bookId: number,
+    title: string,
+    turns: readonly unknown[],
+  ) => call<number>('save_conversation', { id, bookId, title, turns }),
+  removeConversation: (id: number) => call<void>('remove_conversation', { id }),
+  clearConversations: () => call<void>('clear_conversations'),
 
   exportNotes: (format: 'markdown' | 'json' | 'words', name: string) =>
     call<boolean>('export_notes', { format, name }),

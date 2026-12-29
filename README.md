@@ -16,12 +16,14 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - A quiet reader: fonts, spacing, page colors, contents, search, and controls that hide
 - A reading light, with presets such as candlelight and morning sunlight
 - A reading ruler, spotlight, focus timer and background sounds
+- Highlights, notes and bookmarks, with backup and export
+- An offline dictionary for English and Khmer, and saved words with spaced repetition
+- An optional AI assistant: Claude, OpenAI, Ollama or a compatible service. It asks before
+  sending anything, and shows how much of the book it was given
 
 ## Planned
 
-- Highlights, notes, bookmarks, backup and export
-- A dictionary that works without AI, and a vocabulary list
-- An optional AI reading assistant, cloud or local, that asks before sending anything
+- Using AI command-line tools you already have
 - Reading aloud, and reading statistics
 
 ## Platforms
@@ -42,6 +44,7 @@ You need [Node.js](https://nodejs.org) 22 or later, [pnpm](https://pnpm.io) 10,
 
 ```sh
 pnpm install
+pnpm dictionary  # once: downloads and builds the offline dictionary
 pnpm app         # run the app with live reload
 pnpm app:build   # build an installer
 ```

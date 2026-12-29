@@ -3,6 +3,7 @@
 
 pub mod annotations;
 pub mod app;
+pub mod assistant;
 pub mod data;
 pub mod library;
 pub mod reading;

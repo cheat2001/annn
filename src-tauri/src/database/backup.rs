@@ -110,6 +110,9 @@ fn prepare(archive: &mut ZipArchive<BufReader<File>>, dir: &Path, copy: &Path) -
     }
     migrations::run(&mut conn)?;
 
+    // Agreeing to send text somewhere is a decision for this computer, not for a file.
+    conn.execute("UPDATE providers SET allowed = 0", [])?;
+
     // ANNN's own copies live in this computer's data folder now.
     let copies = conn
         .prepare("SELECT id, path FROM books WHERE managed = 1")?

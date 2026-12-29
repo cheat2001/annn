@@ -10,6 +10,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../../migrations/003_reading_sessions.sql"),
     include_str!("../../migrations/004_annotations.sql"),
     include_str!("../../migrations/005_words.sql"),
+    include_str!("../../migrations/006_assistant.sql"),
 ];
 
 pub fn run(conn: &mut Connection) -> Result<()> {

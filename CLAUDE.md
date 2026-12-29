@@ -53,6 +53,11 @@ to `platform`.
 - **Khmer has no spaces between words.** Use `Intl.Segmenter` for word selection, never
   whitespace, and test text features with Khmer.
 
+- **AI answers are text.** Providers get no tools, answers are parsed into plain blocks, never
+  HTML or links, and a reference opens only if that part of the book was really shared.
+- **Consent is per destination**, checked in Rust, and cleared when the destination changes or a
+  backup is restored. Only an Ollama model that runs on this computer counts as local.
+
 ## Security rules
 
 - Book content is hostile. The Content Security Policy is what stops book scripts, because

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
 import { usePreferences } from '@/stores/preferences';
+import { AssistantSection } from './AssistantSection';
 import { DataSection } from './DataSection';
 import { ThemePicker } from './ThemePicker';
 
@@ -45,6 +46,8 @@ export function SettingsView() {
               </span>
             </label>
           </section>
+
+          <AssistantSection />
 
           <DataSection />
 

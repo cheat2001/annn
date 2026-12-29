@@ -1,3 +1,4 @@
+mod ai;
 mod commands;
 mod database;
 mod dictionary;
@@ -55,6 +56,8 @@ pub fn run() {
                 // Set before first paint, so a dark reader never sees a white flash.
                 window.set_theme(window_theme(prefs.theme))?;
             }
+            app.manage(ai::keys::Keys::new(database.dir()));
+            app.manage(ai::Running::default());
             app.manage(database);
             let dictionary = app.path().resource_dir()?.join("dictionary.db");
             app.manage(Dictionary::new(dictionary));
@@ -71,6 +74,17 @@ pub fn run() {
             commands::app::get_app_info,
             commands::app::get_settings,
             commands::app::save_setting,
+            commands::assistant::list_providers,
+            commands::assistant::save_provider,
+            commands::assistant::remove_provider,
+            commands::assistant::allow_provider,
+            commands::assistant::list_models,
+            commands::assistant::ask_assistant,
+            commands::assistant::stop_answer,
+            commands::assistant::list_conversations,
+            commands::assistant::save_conversation,
+            commands::assistant::remove_conversation,
+            commands::assistant::clear_conversations,
             commands::data::export_notes,
             commands::data::import_notes,
             commands::data::create_backup,

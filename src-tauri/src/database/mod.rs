@@ -2,9 +2,11 @@ pub mod annotations;
 pub mod backup;
 pub mod books;
 pub mod collections;
+pub mod conversations;
 mod migrations;
 pub mod notes_file;
 pub mod preferences;
+pub mod providers;
 pub mod sessions;
 pub mod words;
 

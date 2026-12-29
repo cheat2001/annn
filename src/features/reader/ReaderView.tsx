@@ -3,6 +3,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ErrorDetails } from '@/components/ui/ErrorDetails';
+import { AssistantActions } from '@/features/assistant/AssistantActions';
+import { AssistantPanel } from '@/features/assistant/AssistantPanel';
+import { useAssistant } from '@/features/assistant/store';
 import { Definition } from '@/features/dictionary/Definition';
 import { isWord } from '@/features/dictionary/words';
 import { FocusPanel } from '@/features/focus/FocusPanel';
@@ -21,6 +24,7 @@ import type { Engine, Place, Rect, TextSelection } from '@/services/document/typ
 import { platform, type HighlightColor } from '@/services/platform';
 import { useNavigation } from '@/stores/navigation';
 import { notify } from '@/stores/notices';
+import { useProviders } from '@/stores/providers';
 import { useSettings } from '@/stores/settings';
 import { ContentsPanel } from './ContentsPanel';
 import { pageColors } from './page-colors';
@@ -36,7 +40,8 @@ import { useReadingTime } from './useReadingTime';
 /** Explaining how to bring the controls back once per launch is enough. */
 let hinted = false;
 
-type PanelName = 'contents' | 'search' | 'style' | 'lightPanel' | 'focus' | 'notes';
+type PanelName =
+  'assistant' | 'contents' | 'search' | 'style' | 'lightPanel' | 'focus' | 'notes';
 
 function placeText({ progress, page, minutesLeft }: Place): string {
   const parts = [
@@ -60,6 +65,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const focus = useSettings((state) => state.focus);
   const hiddenTools = useSettings((state) => state.toolbar.hidden);
   const change = useSettings((state) => state.change);
+  const { providers, loadProviders } = useProviders();
   const darkTheme = useDarkTheme();
   const colors = useMemo(() => pageColors(style, darkTheme), [style, darkTheme]);
 
@@ -92,6 +98,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
       case 'search':
       case 'style':
       case 'notes':
+      case 'assistant':
       case 'lightPanel':
       case 'focus':
         setControls(true);
@@ -243,6 +250,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
 
   useEffect(() => engine?.applyStyle(style, colors, pdf), [engine, style, colors, pdf]);
 
+  // The AI is optional, so failing to list providers must not disturb reading.
+  useEffect(() => void loadProviders().catch(console.error), [loadProviders]);
+  // A conversation belongs to its book, and nobody waits for its answer any more.
+  useEffect(() => () => useAssistant.getState().reset(), [bookId]);
+
   useEffect(() => {
     if (changed) notify.say(t('reader.changed'));
   }, [changed]);
@@ -350,6 +362,9 @@ export function ReaderView({ bookId }: { bookId: number }) {
           <LightPanel colors={colors} onClose={() => setPanel(null)} />
         )}
         {panel === 'focus' && <FocusPanel onClose={() => setPanel(null)} />}
+        {engine && book && panel === 'assistant' && (
+          <AssistantPanel engine={engine} book={book} onClose={() => setPanel(null)} />
+        )}
         {engine && panel === 'notes' && (
           <NotesPanel
             annotations={notes.annotations}
@@ -428,6 +443,18 @@ export function ReaderView({ bookId }: { bookId: number }) {
           }}
           onDone={closePopup}
         >
+          {providers.length > 0 && (
+            <AssistantActions
+              onAction={(action) => {
+                useAssistant
+                  .getState()
+                  .setPassage(popup.selection.anchor, action ?? undefined);
+                closePopup();
+                setControls(true);
+                setPanel('assistant');
+              }}
+            />
+          )}
           {book && isWord(popup.selection.anchor.text) && (
             <Definition
               anchor={popup.selection.anchor}

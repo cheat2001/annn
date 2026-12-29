@@ -114,6 +114,59 @@ export type WordPatch = Partial<
   Pick<Word, 'definition' | 'note' | 'status' | 'card' | 'due'>
 >;
 
+export type ProviderKind = 'anthropic' | 'openai' | 'compatible' | 'ollama';
+
+export interface ProviderSettings {
+  baseUrl: string;
+  model: string;
+  effort: string;
+  temperature: number | null;
+  /** About how much the model can read at once. Null for a sensible default. */
+  contextTokens: number | null;
+  /** Learned from Ollama when a model runs somewhere else. */
+  remoteHost: string;
+}
+
+export interface NewProvider {
+  kind: ProviderKind;
+  name: string;
+  settings: ProviderSettings;
+}
+
+export interface Provider extends NewProvider {
+  id: number;
+  /** The key itself never comes back to the interface. */
+  hasKey: boolean;
+  /** Text stays on this computer. */
+  local: boolean;
+  /** Where text goes otherwise. */
+  destination: string;
+  /** The reader agreed to send text there. */
+  allowed: boolean;
+}
+
+export interface AssistantTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+export interface AssistantRequest {
+  instructions: string;
+  /** Text from the book. */
+  context: string;
+  turns: AssistantTurn[];
+}
+
+export type AnswerEnding = 'complete' | 'length' | 'refused' | 'stopped';
+
+export interface Conversation {
+  id: number;
+  title: string;
+  /** Written and read by the assistant feature. */
+  turns: unknown;
+  updatedAt: string;
+}
+
 export interface ImportedNotes {
   added: number;
   skipped: number;
@@ -133,6 +186,17 @@ const ERROR_KINDS = [
   'differentFile',
   'badImage',
   'nameTaken',
+  'keyStore',
+  'aiAddress',
+  'aiBusy',
+  'aiFailed',
+  'aiKey',
+  'aiLimit',
+  'aiModel',
+  'aiNotAllowed',
+  'aiOffline',
+  'aiTimeout',
+  'aiTooLong',
   'blockedLink',
   'badBackup',
   'badNotesFile',

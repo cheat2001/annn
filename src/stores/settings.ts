@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { Scope } from '@/features/assistant/context';
 import { platform } from '@/services/platform';
 import { notify } from './notices';
 
@@ -98,6 +99,16 @@ export const DEFAULTS = {
     timer: 25,
     sound: 'none' as 'none' | 'rain' | 'stream' | 'fire' | 'hush',
     volume: 0.4,
+  },
+  assistant: {
+    /** The chosen provider, or null for the first one. */
+    provider: null as number | null,
+    /** How much of the book goes along with a question. */
+    scope: 'nearby' as Scope,
+    /** What passages are translated into. */
+    language: 'Khmer',
+    /** Whether conversations are kept after the book is closed. */
+    keep: false,
   },
   toolbar: { hidden: [] as string[] },
 };

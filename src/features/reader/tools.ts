@@ -5,6 +5,7 @@ import {
   Keyboard,
   LampDesk,
   Maximize,
+  MessageCircleQuestionMark,
   Search,
   Target,
   TableOfContents,
@@ -17,6 +18,7 @@ import type { Action } from './shortcuts';
 export type Tool =
   | 'contents'
   | 'notes'
+  | 'assistant'
   | 'bookmark'
   | 'search'
   | 'style'
@@ -40,6 +42,12 @@ export const TOOLS: ToolButton[] = [
   { name: 'contents', label: 'reader.contents', icon: TableOfContents, panel: true },
   { name: 'notes', label: 'notes.title', icon: NotebookPen, panel: true },
   { name: 'bookmark', label: 'bookmark.add', icon: Bookmark },
+  {
+    name: 'assistant',
+    label: 'assistant.title',
+    icon: MessageCircleQuestionMark,
+    panel: true,
+  },
   { name: 'search', label: 'search.title', icon: Search, panel: true },
   { name: 'style', label: 'style.title', icon: Type, panel: true },
   { name: 'lightPanel', label: 'light.title', icon: LampDesk, panel: true },

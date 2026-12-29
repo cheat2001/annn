@@ -34,9 +34,23 @@ pub enum AppError {
     BadNotesFile(String),
     #[error("that name is already used")]
     NameTaken,
+    #[error("the reader has not agreed to send text to {0}")]
+    NotAllowed(String),
+    #[error("the credential store is not available: {0}")]
+    KeyStore(#[from] keyring::Error),
+    /// Something an AI provider or tool reported. `kind` is one the interface explains.
+    #[error("{message}")]
+    Ai { kind: &'static str, message: String },
 }
 
 impl AppError {
+    pub fn ai(kind: &'static str, message: impl ToString) -> Self {
+        Self::Ai {
+            kind,
+            message: message.to_string(),
+        }
+    }
+
     fn kind(&self) -> &'static str {
         match self {
             Self::Io(error) if error.kind() == std::io::ErrorKind::NotFound => "fileMissing",
@@ -54,6 +68,9 @@ impl AppError {
             Self::BadBackup(_) => "badBackup",
             Self::BadNotesFile(_) => "badNotesFile",
             Self::NameTaken => "nameTaken",
+            Self::NotAllowed(_) => "aiNotAllowed",
+            Self::KeyStore(_) => "keyStore",
+            Self::Ai { kind, .. } => kind,
         }
     }
 }

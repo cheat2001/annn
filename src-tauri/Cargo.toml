@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "A peaceful world of reading."
 license = "MIT"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.94.1"
 
 [lib]
 name = "annn_lib"
@@ -18,8 +18,11 @@ e2e = ["dep:tauri-plugin-wdio-webdriver"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+anthropic = { version = "0.5", default-features = false, features = ["rustls"] }
 image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+keyring = { version = "3.6", default-features = false, features = ["apple-native", "crypto-rust", "sync-secret-service", "windows-native"] }
 percent-encoding = "2"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "system-proxy"] }
 roxmltree = "0.21"
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
@@ -30,9 +33,12 @@ tauri-plugin-wdio-webdriver = { version = "2", optional = true }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 thiserror = "2"
+tokio = { version = "1", features = ["macros", "sync", "time"] }
+url = "2"
 zip = { version = "9", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+tokio = { version = "1", features = ["io-util", "net", "rt-multi-thread"] }
 tempfile = "3"
 
 # Stripping can misalign a Mach-O file's string table (it depends on file size), and
