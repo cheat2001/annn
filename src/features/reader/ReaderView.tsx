@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ErrorDetails } from '@/components/ui/ErrorDetails';
+import { AloudBar } from '@/features/aloud/AloudBar';
+import { useAloud } from '@/features/aloud/player';
 import { AssistantActions } from '@/features/assistant/AssistantActions';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
 import { useAssistant } from '@/features/assistant/store';
@@ -105,6 +107,15 @@ export function ReaderView({ bookId }: { bookId: number }) {
         return setPanel((open) => (open === action ? null : action));
       case 'bookmark':
         return void toggleBookmark();
+      case 'aloud': {
+        const aloud = useAloud.getState();
+        if (aloud.status !== 'off') return aloud.toggle();
+        if (!engine) return;
+        // A selection says where to begin.
+        const from = popup && 'selection' in popup ? popup.selection.anchor : undefined;
+        closePopup();
+        return void aloud.readFrom(engine, from?.location);
+      }
       case 'light':
         return change('light', { on: !light.on });
       case 'ruler':
@@ -255,6 +266,15 @@ export function ReaderView({ bookId }: { bookId: number }) {
   // A conversation belongs to its book, and nobody waits for its answer any more.
   useEffect(() => () => useAssistant.getState().reset(), [bookId]);
 
+  const aloud = useAloud((state) => state.status);
+  useEffect(() => () => useAloud.getState().stop(), [bookId]);
+  // Listening is reading too, though nothing is touched.
+  useEffect(() => {
+    if (aloud !== 'playing') return;
+    const timer = setInterval(touch, 30_000);
+    return () => clearInterval(timer);
+  }, [aloud, touch]);
+
   useEffect(() => {
     if (changed) notify.say(t('reader.changed'));
   }, [changed]);
@@ -395,6 +415,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
         )}
       </main>
 
+      {aloud !== 'off' && aloud !== 'starting' && (
+        <AloudBar
+          paragraphs={book?.format === 'epub'}
+          className={controls ? '' : 'hidden'}
+        />
+      )}
+
       <footer
         inert={!controls}
         className={`${bar} h-11 justify-between px-3 text-xs text-ink-soft`}
@@ -440,6 +467,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
             if (!made) return;
             engine?.clearSelection();
             setPopup({ markId: made.id, near: popup.selection.rect });
+          }}
+          onSpeak={() => {
+            // The selection stays, to show what is being read.
+            setPopup(null);
+            void useAloud.getState().readText(popup.selection.anchor.text);
           }}
           onDone={closePopup}
         >

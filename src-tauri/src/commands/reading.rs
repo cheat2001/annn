@@ -2,7 +2,10 @@ use tauri::{AppHandle, State};
 use tauri_plugin_opener::OpenerExt;
 
 use crate::{
-    database::{Database, sessions},
+    database::{
+        Database,
+        sessions::{self, Session},
+    },
     error::{AppError, Result},
 };
 
@@ -14,6 +17,16 @@ pub fn start_session(database: State<'_, Database>, book_id: i64, day: String) -
 #[tauri::command(async)]
 pub fn extend_session(database: State<'_, Database>, id: i64, seconds: u32) -> Result<()> {
     database.with(|conn| sessions::extend(conn, id, seconds))
+}
+
+#[tauri::command(async)]
+pub fn list_sessions(database: State<'_, Database>) -> Result<Vec<Session>> {
+    database.with(|conn| sessions::list(conn))
+}
+
+#[tauri::command(async)]
+pub fn clear_sessions(database: State<'_, Database>) -> Result<()> {
+    database.with(|conn| sessions::clear(conn))
 }
 
 /// Opens a link from a book in the reader's browser. Only web and mail links:

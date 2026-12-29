@@ -2,6 +2,7 @@ import {
   Bookmark,
   NotebookPen,
   EyeOff,
+  Headphones,
   Keyboard,
   LampDesk,
   Maximize,
@@ -20,6 +21,7 @@ export type Tool =
   | 'notes'
   | 'assistant'
   | 'bookmark'
+  | 'aloud'
   | 'search'
   | 'style'
   | 'lightPanel'
@@ -48,6 +50,7 @@ export const TOOLS: ToolButton[] = [
     icon: MessageCircleQuestionMark,
     panel: true,
   },
+  { name: 'aloud', label: 'aloud.title', icon: Headphones },
   { name: 'search', label: 'search.title', icon: Search, panel: true },
   { name: 'style', label: 'style.title', icon: Type, panel: true },
   { name: 'lightPanel', label: 'light.title', icon: LampDesk, panel: true },

@@ -58,6 +58,8 @@ to `platform`.
 - **Consent is per destination**, checked in Rust, and cleared when the destination changes or a
   backup is restored. Only an Ollama model that runs on this computer counts as local.
 
+- **Only voices on the device** (`localService`) read aloud. Others send the text to a server.
+
 ## Security rules
 
 - Book content is hostile. The Content Security Policy is what stops book scripts, because

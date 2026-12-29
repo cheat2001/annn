@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { Mark } from '@/components/brand/Mark';
+import { HistoryView } from '@/features/history/HistoryView';
 import { LibraryView } from '@/features/library/LibraryView';
 import { NotesView } from '@/features/notes/NotesView';
 import { SettingsView } from '@/features/settings/SettingsView';
@@ -12,6 +13,7 @@ const VIEWS: Record<View, ComponentType> = {
   library: LibraryView,
   notes: NotesView,
   words: WordsView,
+  history: HistoryView,
   settings: SettingsView,
 };
 

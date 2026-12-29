@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-**Current milestone:** 10, reading aloud and statistics. Phases 1 to 9 work on macOS. Windows and Linux are
+**Current milestone:** 11, quality and release. Phases 1 to 10 work on macOS. Windows and Linux are
 unverified.
 
 ## Works today
@@ -26,14 +26,16 @@ unverified.
 - **AI command-line tools:** Claude Code, Codex CLI, Gemini CLI, Aider, or any program that reads
   a question and prints an answer. Found automatically or chosen by file, with a time limit and
   Stop. See the table below for what was really tested
-- Reading time is recorded for the statistics that come in phase 10
+- **Reading aloud:** a selection, paragraph, chapter or the whole book, with the system's own voices.
+  Pause, skip, speed, a voice for each language, and the sentence and word marked on the page
+- **Reading history:** time by day and by book, days in a row, usual time of day. Recording and
+  patterns can each be turned off, and the history deleted
 
 ## Not built yet
 
-| Phase | Scope                         |
-| ----- | ----------------------------- |
-| 10    | Text-to-speech and statistics |
-| 11    | Quality and release           |
+| Phase | Scope               |
+| ----- | ------------------- |
+| 11    | Quality and release |
 
 Two changes from the original roadmap: backup and export moved up to phase 6, when there are
 notes worth losing, and reading sessions are recorded from phase 3 so statistics have history.
@@ -44,9 +46,9 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
-| Rust                                | 50    |
-| Unit (Vitest)                       | 44    |
-| Real app window, with real restarts | 21    |
+| Rust                                | 51    |
+| Unit (Vitest)                       | 56    |
+| Real app window, with real restarts | 25    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and made no network requests.
 Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light on or off.
@@ -68,6 +70,12 @@ Gemini's answers were only tested with a stand-in that prints its documented for
 
 ## Known issues and gaps
 
+- Reading aloud depends on the voices a system has. macOS has no Khmer voice, so ANNN says so and
+  skips Khmer text. Online voices are never used, because they send the text away. Linux may have
+  no voices at all.
+- In PDFs, page headers and numbers are read aloud too, and a sentence that crosses a page is
+  read in two parts.
+
 - ANNN turns off the tools' abilities with their own switches. A new version of a tool may add
   one that ANNN does not know, so test again when they change much.
 
@@ -88,4 +96,4 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-Phase 10: reading aloud, and reading statistics.
+Phase 11: security, accessibility and performance review, installers and release documents.

@@ -110,6 +110,18 @@ export const DEFAULTS = {
     /** Whether conversations are kept after the book is closed. */
     keep: false,
   },
+  aloud: {
+    /** 1 is the voice's own speed. */
+    rate: 1,
+    until: 'chapter' as 'paragraph' | 'chapter' | 'book',
+    /** The chosen voice for each language. */
+    voices: {} as Record<string, string>,
+  },
+  history: {
+    /** Whether reading time is kept at all. */
+    record: true,
+    insights: true,
+  },
   toolbar: { hidden: [] as string[] },
 };
 

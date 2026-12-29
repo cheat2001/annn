@@ -10,6 +10,7 @@ export type Action =
   | 'notes'
   | 'bookmark'
   | 'assistant'
+  | 'aloud'
   | 'light'
   | 'lightPanel'
   | 'focus'
@@ -46,6 +47,7 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'notes', keys: ['n'], shown: 'N' },
   { action: 'bookmark', keys: ['b'], shown: 'B' },
   { action: 'assistant', keys: ['a'], shown: 'A' },
+  { action: 'aloud', keys: ['p'], shown: 'P' },
   { action: 'light', keys: ['l'], shown: 'L' },
   { action: 'lightPanel', keys: ['shift+l'], shown: 'Shift+L' },
   { action: 'focus', keys: ['o'], shown: 'O' },

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type View = 'library' | 'notes' | 'words' | 'settings';
+export type View = 'library' | 'notes' | 'words' | 'history' | 'settings';
 
 interface NavigationState {
   view: View;

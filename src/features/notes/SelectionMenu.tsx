@@ -1,4 +1,4 @@
-import { Copy, NotebookPen } from 'lucide-react';
+import { Copy, Headphones, NotebookPen } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { IconButton } from '@/components/ui/Button';
 import { Popover } from '@/components/ui/Popover';
@@ -12,13 +12,14 @@ interface Props {
   selection: TextSelection;
   onHighlight(color: HighlightColor): void;
   onNote(): void;
+  onSpeak(): void;
   onDone(): void;
   /** Further actions, on their own row. */
   children?: ReactNode;
 }
 
 export function SelectionMenu(props: Props) {
-  const { selection, onHighlight, onNote, onDone, children } = props;
+  const { selection, onHighlight, onNote, onSpeak, onDone, children } = props;
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(selection.anchor.text);
@@ -36,6 +37,9 @@ export function SelectionMenu(props: Props) {
           <ColorButtons onPick={onHighlight} />
           <IconButton label={t('mark.note')} onClick={onNote}>
             <NotebookPen size={18} aria-hidden="true" />
+          </IconButton>
+          <IconButton label={t('mark.speak')} onClick={onSpeak}>
+            <Headphones size={18} aria-hidden="true" />
           </IconButton>
           <IconButton label={t('mark.copy')} onClick={() => void copy()}>
             <Copy size={18} aria-hidden="true" />

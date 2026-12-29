@@ -48,6 +48,8 @@ fn main() {
             "set_collection_member",
             "start_session",
             "extend_session",
+            "list_sessions",
+            "clear_sessions",
             "open_link",
             "look_up",
             "list_words",

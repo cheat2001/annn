@@ -10,6 +10,7 @@ import {
 import { collapse, compare, isCFI } from '@/vendor/foliate-js/epubcfi.js';
 import { BOOKMARK_TEXT, CONTEXT, findAnchor, sameText } from './anchors';
 import { fontFaces, readerCss } from './reader-css';
+import { sentencesIn } from './sentences';
 import type {
   Anchor,
   Engine,
@@ -18,6 +19,7 @@ import type {
   PageColors,
   Rect,
   Section,
+  Sentence,
   TocEntry,
 } from './types';
 
@@ -68,6 +70,65 @@ export function rangeAt(root: Node, start: number, end: number): Range {
       break;
     }
   }
+  return range;
+}
+
+interface Spoken {
+  doc: Document;
+  sentences: { sentence: Sentence; nodes: TextRun[]; start: number }[];
+}
+type TextRun = { node: Text; start: number };
+
+/** The book's own statement of what language some text is in. */
+function languageAt(element: Element | null): string {
+  const holder = element?.closest('[*|lang]');
+  return holder?.getAttribute('lang') ?? holder?.getAttribute('xml:lang') ?? '';
+}
+
+/** Splits a chapter for reading aloud, remembering where each sentence is. */
+function splitChapter(doc: Document): Spoken {
+  const spoken: Spoken = { doc, sentences: [] };
+  let runs: TextRun[] = [];
+  let text = '';
+  let block: Element | null = null;
+  let paragraph = 0;
+  const close = () => {
+    for (const [start, end] of sentencesIn(text)) {
+      const run = runs.findLast((run) => run.start <= start)!;
+      const lang = languageAt(run.node.parentElement);
+      const sentence = { text: text.slice(start, end), lang, paragraph };
+      spoken.sentences.push({ sentence, nodes: runs, start });
+    }
+    paragraph++;
+    runs = [];
+    text = '';
+  };
+  for (const { node } of textNodes(doc.body ?? doc.documentElement).nodes) {
+    const parent = node.parentElement;
+    // Small readings above letters would be said twice.
+    if (parent?.closest('rt, rp, [hidden], [aria-hidden="true"]')) continue;
+    const own = parent?.closest(BLOCKS) ?? null;
+    if (own !== block) close();
+    block = own;
+    runs.push({ node, start: text.length });
+    // One for one, so that offsets still fit the document.
+    text += node.data.replace(/\s/g, ' ');
+  }
+  close();
+  return spoken;
+}
+
+function spokenRange(
+  { doc, sentences }: Spoken,
+  index: number,
+  [from, to]: [number, number] = [0, sentences[index]!.sentence.text.length],
+): Range {
+  const { nodes, start } = sentences[index]!;
+  const range = doc.createRange();
+  const first = nodes.findLast((run) => run.start <= start + from)!;
+  const last = nodes.findLast((run) => run.start < start + to)!;
+  range.setStart(first.node, start + from - first.start);
+  range.setEnd(last.node, start + to - last.start);
   return range;
 }
 
@@ -166,6 +227,7 @@ export class EpubEngine implements Engine {
   #fonts = fontFaces(location.origin);
   #section = 0;
   #here: Relocation | null = null;
+  #spoken: Spoken | null = null;
 
   constructor(view: View, events: EngineEvents) {
     this.#view = view;
@@ -413,6 +475,84 @@ export class EpubEngine implements Engine {
       // Does nothing for chapters that are not loaded.
       this.#view.addAnnotation({ value: location, color }).catch(() => {});
     }
+  }
+
+  async #chapterToSpeak(section: number): Promise<Spoken> {
+    const { renderer } = this.#view;
+    const open = () => renderer.getContents().find(({ index }) => index === section)?.doc;
+    if (!open()) await renderer.goTo({ index: section });
+    const doc = open();
+    if (!doc) throw new Error(`Chapter ${section} did not open`);
+    if (this.#spoken?.doc !== doc) this.#spoken = splitChapter(doc);
+    return this.#spoken;
+  }
+
+  async sentences(section: number) {
+    const { sentences } = await this.#chapterToSpeak(section);
+    const { language } = this.#view.book.metadata ?? {};
+    const own = (Array.isArray(language) ? language[0] : language) ?? '';
+    return sentences.map(({ sentence }) => ({
+      ...sentence,
+      lang: sentence.lang || own,
+    }));
+  }
+
+  async speakFrom(location?: string) {
+    const target = location ? this.#view.resolveCFI(location) : null;
+    const section = target?.index ?? this.#section;
+    const spoken = await this.#chapterToSpeak(section);
+    const range = target ? target.anchor(spoken.doc) : this.#here?.range;
+    if (!(range instanceof spoken.doc.defaultView!.Range)) return { section, index: 0 };
+    const index = spoken.sentences.findIndex((_, index) => {
+      const sentence = spokenRange(spoken, index);
+      return target
+        ? sentence.comparePoint(range.startContainer, range.startOffset) <= 0
+        : // One that began on the page before was already read.
+          range.compareBoundaryPoints(range.START_TO_START, sentence) <= 0;
+    });
+    // Only the end of a long sentence is on screen.
+    return { section, index: index < 0 ? spoken.sentences.length : index };
+  }
+
+  async showSpoken(
+    place: { section: number; index: number; word?: [number, number] } | null,
+  ) {
+    // Drawn by the browser over the text, so the book's own document is not touched.
+    type Painter = Window & typeof globalThis;
+    const painter = (doc: Document) => doc.defaultView as Painter | null;
+    if (!place) {
+      for (const { doc } of this.#view.renderer.getContents()) {
+        painter(doc)?.CSS.highlights?.delete('annn-spoken');
+        painter(doc)?.CSS.highlights?.delete('annn-word');
+      }
+      this.#spoken = null;
+      return;
+    }
+    const spoken = await this.#chapterToSpeak(place.section);
+    if (!spoken.sentences[place.index]) return;
+    const range = spokenRange(spoken, place.index, place.word);
+    const view = painter(spoken.doc);
+    if (view?.CSS.highlights) {
+      const marks = view.CSS.highlights;
+      marks.set(place.word ? 'annn-word' : 'annn-spoken', new view.Highlight(range));
+      if (!place.word) marks.delete('annn-word');
+    }
+    const start = range.cloneRange();
+    start.setEnd(
+      range.startContainer,
+      Math.min(range.startOffset + 1, range.endOffset || 1),
+    );
+    const frame = view?.frameElement?.getBoundingClientRect();
+    const rect = start.getBoundingClientRect();
+    const page = this.#view.getBoundingClientRect();
+    const left = rect.left + (frame?.left ?? 0);
+    const top = rect.top + (frame?.top ?? 0);
+    const visible =
+      left >= page.left - 1 &&
+      left < page.right &&
+      top >= page.top - 1 &&
+      top + rect.height <= page.bottom + 1;
+    if (!visible) await this.#view.renderer.scrollToAnchor?.(range);
   }
 
   destroy() {

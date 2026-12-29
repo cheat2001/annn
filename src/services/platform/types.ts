@@ -114,6 +114,17 @@ export type WordPatch = Partial<
   Pick<Word, 'definition' | 'note' | 'status' | 'card' | 'due'>
 >;
 
+export interface ReadingSession {
+  id: number;
+  /** Null once the book has been removed. */
+  bookId: number | null;
+  title: string;
+  /** The reader's own calendar day, as YYYY-MM-DD. */
+  day: string;
+  startedAt: string;
+  seconds: number;
+}
+
 export type ProviderKind = 'anthropic' | 'openai' | 'compatible' | 'ollama' | 'tool';
 
 export type ToolName = 'claude' | 'codex' | 'gemini' | 'aider' | 'custom';

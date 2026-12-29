@@ -57,6 +57,8 @@ export function readerCss(style: ReaderStyle, colors: PageColors): string {
       a:any-link { color: inherit !important; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
       pre { white-space: pre-wrap !important; }
       img, svg, video { max-width: 100% !important; }
+      ::highlight(annn-spoken) { background-color: rgb(224 162 60 / ${colors.dark ? 0.2 : 0.26}); }
+      ::highlight(annn-word) { background-color: rgb(224 162 60 / ${colors.dark ? 0.42 : 0.6}); }
       ::selection { background: rgb(224 162 60 / 0.38); }
     }`;
 }

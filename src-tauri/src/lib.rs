@@ -112,6 +112,8 @@ pub fn run() {
             commands::library::set_collection_member,
             commands::reading::start_session,
             commands::reading::extend_session,
+            commands::reading::list_sessions,
+            commands::reading::clear_sessions,
             commands::reading::open_link,
             commands::words::look_up,
             commands::words::list_words,

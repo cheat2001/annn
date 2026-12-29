@@ -4,6 +4,7 @@ export const en = {
 
   'nav.label': 'Main',
   'nav.library': 'Library',
+  'nav.history': 'History',
   'nav.settings': 'Settings',
 
   'welcome.meaning': 'Say “aan”. In Khmer, it means to read.',
@@ -418,6 +419,58 @@ export const en = {
   'consent.custom':
     'ANNN can’t limit what this program does with the text, and text in a book could try to mislead it.',
 
+  'aloud.title': 'Read aloud',
+  'aloud.play': 'Play',
+  'aloud.pause': 'Pause',
+  'aloud.previous': 'Previous sentence',
+  'aloud.next': 'Next sentence',
+  'aloud.stop': 'Stop reading aloud',
+  'aloud.rate': 'Speed',
+  'aloud.voice': 'Voice',
+  'aloud.until': 'Stop after',
+  'aloud.until.paragraph': 'Stop after paragraph',
+  'aloud.until.chapter': 'Stop after chapter',
+  'aloud.until.book': 'Read to the end',
+  'aloud.none':
+    'No voices were found on this computer. You can add some in your system’s speech settings.',
+  'aloud.noVoice':
+    'This computer has no {language} voice, so that text is skipped. You may be able to add one in your system’s speech settings.',
+  'aloud.empty': 'There is no text to read aloud here.',
+  'aloud.failed': 'The voice stopped working. Try another one.',
+  'mark.speak': 'Read this aloud',
+
+  'history.title': 'Reading history',
+  'history.empty': 'Time you spend reading will show up here. It stays on this computer.',
+  'history.off': 'Reading time isn’t being recorded.',
+  'history.today': 'Today',
+  'history.week': 'Last 7 days',
+  'history.all': 'All time',
+  'history.month': 'Last 30 days',
+  'history.chart': 'Reading time by day',
+  'history.table': 'Show as a table',
+  'history.past': 'What you read',
+  'history.gone': 'No longer in your library',
+  'history.more': 'Show earlier days',
+  'history.row': 'You’ve read {count} days in a row.',
+  'history.usual.morning': 'You mostly read in the morning.',
+  'history.usual.afternoon': 'You mostly read in the afternoon.',
+  'history.usual.evening': 'You mostly read in the evening.',
+  'history.usual.night': 'You mostly read at night.',
+  'history.record': 'Record reading time',
+  'history.record.help':
+    'Counts only while a book is open and you’re active, or listening to it.',
+  'history.insights': 'Point out patterns',
+  'history.insights.help': 'Such as days in a row, and when you usually read.',
+  'history.clear': 'Delete reading history',
+  'history.clear.title': 'Delete your reading history?',
+  'history.clear.help':
+    'This removes every recorded reading time. Your books, notes and place in each book stay.',
+  'history.clear.agree': 'Delete history',
+  'time.moment': 'under 1 min',
+  'time.minutes': '{minutes} min',
+  'time.hours': '{hours} h',
+  'time.both': '{hours} h {minutes} min',
+
   'credits.dictionary':
     'Dictionary: Open English WordNet 2026 (CC BY 4.0), CMU Pronouncing Dictionary, and Khmer from Wiktionary (CC BY-SA 4.0).',
 
@@ -503,6 +556,7 @@ export const en = {
 
   'shortcuts.notes': 'Notes',
   'shortcuts.assistant': 'AI assistant',
+  'shortcuts.aloud': 'Read aloud, or pause',
   'shortcuts.bookmark': 'Add or remove a bookmark',
   'shortcuts.light': 'Reading light on or off',
   'shortcuts.lightPanel': 'Reading light settings',

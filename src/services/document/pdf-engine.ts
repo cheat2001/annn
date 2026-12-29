@@ -14,6 +14,7 @@ import {
   type PdfRange,
 } from './pdf-text';
 import { openPdf, pdfjs } from './pdfjs';
+import { sentencesIn } from './sentences';
 import type {
   Anchor,
   Engine,
@@ -274,6 +275,12 @@ export class PdfEngine implements Engine {
   #found: PdfRange | null = null;
   /** A passage to bring into view once its page has been drawn. */
   #reveal: PdfRange | null = null;
+  #spoken: {
+    page: number;
+    start: number;
+    end: number;
+    word?: readonly [number, number];
+  } | null = null;
   #current = 1;
   #chapters: { page: number; label: string }[] = [];
   #history: string[] = [];
@@ -743,6 +750,17 @@ export class PdfEngine implements Engine {
     });
     const found = this.#found && onPage(this.#found);
     if (found) marks.push({ id: 0, color: 'rgb(224 162 60 / 0.6)', ...found });
+    if (this.#spoken?.page === number) {
+      const { start, end, word } = this.#spoken;
+      marks.push({ id: 0, color: 'rgb(224 162 60 / 0.35)', start, end });
+      if (word)
+        marks.push({
+          id: 0,
+          color: 'rgb(224 162 60 / 0.6)',
+          start: word[0],
+          end: word[1],
+        });
+    }
     view.showMarks(marks);
 
     if (this.#reveal?.startPage === number) {
@@ -751,6 +769,61 @@ export class PdfEngine implements Engine {
       // A third of the way down leaves room to see what comes before.
       const lead = this.#scroller.clientHeight / 3 / view.element.offsetHeight;
       if (box) this.#scrollTo(number, box.top - lead);
+    }
+  }
+
+  async sentences(section: number) {
+    const { text } = await this.#text(section + 1);
+    return sentencesIn(text).map(([start, end]) => ({
+      text: text.slice(start, end),
+      lang: '',
+      paragraph: 0,
+    }));
+  }
+
+  async speakFrom(location?: string) {
+    const range = location ? parseRange(location) : null;
+    const page = range?.startPage ?? this.#current;
+    const { text } = await this.#text(page);
+    const view = this.#views.get(page);
+    const top = this.#scroller.getBoundingClientRect().top;
+    const sheet = view?.element.getBoundingClientRect();
+    const index = sentencesIn(text).findIndex(([start, end]) => {
+      if (range) return end > range.start;
+      const [box] = view?.boxes(start, start + 1) ?? [];
+      return !box || !sheet || sheet.top + box.top * sheet.height >= top - 1;
+    });
+    return { section: page - 1, index: Math.max(0, index) };
+  }
+
+  async showSpoken(
+    place: { section: number; index: number; word?: [number, number] } | null,
+  ) {
+    const before = this.#spoken?.page;
+    this.#spoken = null;
+    if (place) {
+      const page = place.section + 1;
+      const { text } = await this.#text(page);
+      const [start, end] = sentencesIn(text)[place.index] ?? [0, 0];
+      const word =
+        place.word && ([start + place.word[0], start + place.word[1]] as const);
+      this.#spoken = { page, start, end, word };
+      const view = this.#views.get(page);
+      const [box] = view?.boxes(word?.[0] ?? start, (word?.[0] ?? start) + 1) ?? [];
+      const sheet = view?.element.getBoundingClientRect();
+      const frame = this.#scroller.getBoundingClientRect();
+      const visible =
+        box &&
+        sheet &&
+        sheet.top + box.top * sheet.height >= frame.top &&
+        sheet.top + box.bottom * sheet.height <= frame.bottom;
+      // A page that is still being drawn has no boxes yet, but may be on its way.
+      if (!visible && (box || page !== before))
+        await this.#go(rangeLocation({ startPage: page, start, endPage: page, end }));
+    }
+    for (const page of new Set([before, this.#spoken?.page])) {
+      const view = page && this.#views.get(page);
+      if (view) this.onDrawn(view);
     }
   }
 

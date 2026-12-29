@@ -34,6 +34,8 @@ export interface Relocation {
 export interface Renderer extends HTMLElement {
   setStyles?(styles: string | [string, string]): void;
   getContents(): { doc: Document; index: number; overlayer?: unknown }[];
+  goTo(target: { index: number }): Promise<void>;
+  scrollToAnchor?(anchor: Range): Promise<void>;
   destroy(): void;
 }
 

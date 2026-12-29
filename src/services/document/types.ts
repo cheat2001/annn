@@ -83,6 +83,15 @@ export interface Section {
   target: string;
 }
 
+/** A sentence to be read aloud. */
+export interface Sentence {
+  text: string;
+  /** As the book says, or empty. */
+  lang: string;
+  /** Sentences of one paragraph share a number. */
+  paragraph: number;
+}
+
 /** What the reader needs from any kind of document. */
 export interface Engine {
   readonly toc: TocEntry[];
@@ -116,6 +125,14 @@ export interface Engine {
   anchorHere(): Promise<Anchor | null>;
   /** Whether a location is on screen now. */
   shows(location: string): boolean;
+  /** Opens a section, if it is not open, and splits it for reading aloud. */
+  sentences(section: number): Promise<Sentence[]>;
+  /** The sentence at a location, or the first one on screen. */
+  speakFrom(location?: string): Promise<{ section: number; index: number }>;
+  /** Marks what is being said and keeps it on screen. Null clears it. */
+  showSpoken(
+    spoken: { section: number; index: number; word?: [number, number] } | null,
+  ): Promise<void>;
   /** Draws a small picture of a page. Only for documents with pages. */
   thumbnail?(page: number, width: number): Promise<HTMLCanvasElement>;
   destroy(): void;

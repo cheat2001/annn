@@ -10,6 +10,7 @@ import {
   type FoundTool,
   type NewProvider,
   type Provider,
+  type ReadingSession,
   type DictionaryEntry,
   type NewWord,
   type Word,
@@ -96,6 +97,9 @@ export const platform = {
   addWord: (bookId: number, word: NewWord) => call<Word>('add_word', { bookId, word }),
   updateWord: (id: number, patch: WordPatch) => call<Word>('update_word', { id, patch }),
   removeWord: (id: number) => call<void>('remove_word', { id }),
+
+  listSessions: () => call<ReadingSession[]>('list_sessions'),
+  clearSessions: () => call<void>('clear_sessions'),
 
   listProviders: () => call<Provider[]>('list_providers'),
   /** A null `key` leaves the stored one as it is. */

@@ -21,10 +21,8 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - An optional AI assistant: Claude, OpenAI, Ollama or a compatible service. It asks before
   sending anything, and shows how much of the book it was given
 - Or AI command-line tools you already have: Claude Code, Codex CLI, Aider and others
-
-## Planned
-
-- Reading aloud, and reading statistics
+- Reading aloud with your system's voices, marking each word on the page
+- Reading history that only you can see
 
 ## Platforms
 

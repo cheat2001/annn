@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { platform } from '@/services/platform';
+import { useSettings } from '@/stores/settings';
 
 const TICK = 15;
 /** Someone who has not touched anything for this long has probably stopped reading. */
@@ -26,6 +27,7 @@ export function useReadingTime(bookId: number, ready: boolean): () => void {
     let session: Promise<number> | null = null;
     let day = '';
     const timer = setInterval(() => {
+      if (!useSettings.getState().history.record) return;
       if (document.hidden || Date.now() - lastActive.current > AWAY) return;
       // Reading past midnight belongs to the new day.
       if (!session || day !== localDay()) {
