@@ -51,6 +51,8 @@ fn main() {
             "list_sessions",
             "clear_sessions",
             "open_link",
+            "find_update",
+            "install_update",
             "look_up",
             "list_words",
             "find_word",

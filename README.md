@@ -32,12 +32,13 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - Or AI command-line tools you already have: Claude Code, Codex CLI, Aider and others
 - Reading aloud with your system's voices, marking each word on the page
 - Reading history that only you can see
+- Updates inside the app, if you want them
 
 ## Privacy
 
 ANNN has no account, no tracking and no server of its own. It uses the network only when you set up
-an AI service or tool and agree to send it text, or when you open a web link, which goes to your
-browser. Backups are ordinary files that you choose where to keep. [SECURITY.md](SECURITY.md) has
+an AI service or tool and agree to send it text, when you let it look for new versions on GitHub, or
+when you open a web link, which goes to your browser. Backups are ordinary files that you choose where to keep. [SECURITY.md](SECURITY.md) has
 the details.
 
 ## Platforms
@@ -73,6 +74,8 @@ pnpm test                                      # unit tests
 pnpm test:rust                                 # Rust tests
 pnpm test:desktop:build && pnpm test:desktop   # tests in the real app window
 ```
+
+`pnpm test:update` installs a copy and lets it update itself. It takes two builds.
 
 Built with Tauri 2, Rust, SQLite, React, TypeScript, Vite and Tailwind CSS.
 

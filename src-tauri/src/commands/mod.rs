@@ -8,4 +8,5 @@ pub mod data;
 pub mod library;
 pub mod picked;
 pub mod reading;
+pub mod updates;
 pub mod words;

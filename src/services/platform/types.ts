@@ -198,6 +198,13 @@ export interface ImportedNotes {
   missingBooks: string[];
 }
 
+/** A newer ANNN than this one. */
+export interface NewVersion {
+  version: string;
+  /** What changed, as plain text. */
+  notes: string;
+}
+
 const ERROR_KINDS = [
   'io',
   'fileMissing',
@@ -227,6 +234,10 @@ const ERROR_KINDS = [
   'blockedLink',
   'badBackup',
   'badNotesFile',
+  'updateOffline',
+  'updateRefused',
+  'updateNotPossible',
+  'updateFailed',
   'unknown',
 ] as const;
 

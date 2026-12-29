@@ -59,6 +59,15 @@ to `platform`.
 - **Consent is per destination**, checked in Rust, and cleared when the destination changes or a
   backup is restored. Only an Ollama model that runs on this computer counts as local.
 
+- **Updates** come from `latest.json` on the newest GitHub release. ANNN looks only once the reader
+  agrees, and speaks of it only in the library and Settings, never in a book. The signing key is in
+  `~/.tauri/annn.key` and the repository's secrets, and only tags use it. If it is lost, no copy can
+  update again. Never print it, and never change `pubkey` in `tauri.conf.json`.
+- **To release:** set the version in `package.json`, `tauri.conf.json` and `Cargo.toml`, write the
+  changelog, push, wait for CI, then push a tag `v<version>`. CI prepares a signed draft. Check its
+  files, write its notes and publish it as the latest. Never publish a build made on your own
+  computer: it holds folder names.
+
 - **Only voices on the device** (`localService`) read aloud. Others send the text to a server.
 
 ## Security rules
@@ -119,6 +128,7 @@ pnpm dictionary                               # once; the Rust checks need its f
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 pnpm test:rust
 pnpm test:desktop:build && pnpm test:desktop  # the real app window
+pnpm test:update                              # after changing how ANNN updates itself
 ```
 
 Never call a feature or platform supported until its tests have passed there.

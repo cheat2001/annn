@@ -1,6 +1,7 @@
 import { Licenses } from './Licenses';
 import { useEffect, useState } from 'react';
 import { Word } from '@/components/brand/Word';
+import { UpdatesSection } from '@/features/updates/UpdatesSection';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
 import { usePreferences } from '@/stores/preferences';
@@ -52,6 +53,8 @@ export function SettingsView() {
           <AssistantSection />
 
           <DataSection />
+
+          <UpdatesSection />
 
           <section className="mt-10 border-t border-line pt-8">
             <h2 className="font-medium">{t('settings.about')}</h2>

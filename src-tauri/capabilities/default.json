@@ -59,6 +59,8 @@
     "allow-list-sessions",
     "allow-clear-sessions",
     "allow-open-link",
+    "allow-find-update",
+    "allow-install-update",
     "allow-look-up",
     "allow-list-words",
     "allow-find-word",

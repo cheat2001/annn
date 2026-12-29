@@ -64,6 +64,15 @@ async function connect() {
   }
 }
 
+/** Connects to the app that took the place of one this file started. */
+export async function reconnect() {
+  await sleep(1000);
+  await untilReady({ exitCode: null });
+  const browser = await connect();
+  await untilRendered(browser);
+  return browser;
+}
+
 /** Starts the real app and connects to the WebDriver server its `e2e` build embeds. */
 export async function launch(dataDir, { binary = DEFAULT_BINARY, env = {} } = {}) {
   const child = spawn(binary, {

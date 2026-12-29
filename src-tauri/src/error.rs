@@ -38,6 +38,10 @@ pub enum AppError {
     NotAllowed(String),
     #[error("the credential store is not available: {0}")]
     KeyStore(#[from] keyring::Error),
+    #[error("{0}")]
+    Update(#[from] tauri_plugin_updater::Error),
+    #[error("this copy of ANNN was not installed by an installer")]
+    NotInstalled,
     /// Something an AI provider or tool reported. `kind` is one the interface explains.
     #[error("{message}")]
     Ai { kind: &'static str, message: String },
@@ -70,8 +74,24 @@ impl AppError {
             Self::NameTaken => "nameTaken",
             Self::NotAllowed(_) => "aiNotAllowed",
             Self::KeyStore(_) => "keyStore",
+            Self::Update(error) => update_kind(error),
+            Self::NotInstalled => "updateNotPossible",
             Self::Ai { kind, .. } => kind,
         }
+    }
+}
+
+fn update_kind(error: &tauri_plugin_updater::Error) -> &'static str {
+    use tauri_plugin_updater::Error;
+    match error {
+        Error::Reqwest(_) | Error::Network(_) | Error::ReleaseNotFound => "updateOffline",
+        Error::Minisign(_)
+        | Error::Base64(_)
+        | Error::SignatureUtf8(_)
+        | Error::SignedVersionMismatch { .. }
+        | Error::MissingSignedVersion => "updateRefused",
+        Error::TargetNotFound(_) | Error::TargetsNotFound(_) => "updateNotPossible",
+        _ => "updateFailed",
     }
 }
 

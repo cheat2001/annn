@@ -1,6 +1,6 @@
 [package]
 name = "annn"
-version = "0.2.0"
+version = "0.2.1"
 description = "A peaceful world of reading."
 license = "MIT"
 edition = "2024"
@@ -38,6 +38,7 @@ tokio = { version = "1", features = ["io-util", "macros", "process", "sync", "ti
 url = "2"
 which = "8"
 zip = { version = "9", default-features = false, features = ["deflate"] }
+tauri-plugin-updater = "2"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["net", "rt-multi-thread"] }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Select, TextInput } from '@/components/ui/Field';
+import { UpdateNotice } from '@/features/updates/UpdateNotice';
 import { t } from '@/i18n';
 import { platform, type Book, type Collection } from '@/services/platform';
 import { useLibrary } from '@/stores/library';
@@ -108,6 +109,7 @@ export function LibraryView() {
       </div>
 
       <ImportStatus />
+      {books.length > 0 && <UpdateNotice />}
 
       {books.length === 0 ? (
         !importing?.running && <Empty onAdd={() => void chooseAndImport()} />

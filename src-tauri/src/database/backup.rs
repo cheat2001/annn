@@ -145,6 +145,8 @@ fn prepare(
     // Agreeing to send text somewhere is a decision for this computer, not for a file.
     // Neither is which program to run.
     providers::distrust(&conn)?;
+    // Nor is going online to look for new versions.
+    conn.execute("DELETE FROM preferences WHERE key = 'ui.updates'", [])?;
 
     let mut names = HashSet::new();
     let paths = conn
@@ -373,7 +375,10 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let file = doctored(
             root.path(),
-            &format!("UPDATE providers SET allowed = 1, settings = '{TOOL}';"),
+            &format!(
+                "UPDATE providers SET allowed = 1, settings = '{TOOL}';
+                 INSERT INTO preferences (key, value) VALUES ('ui.updates', '{{\"auto\":true}}');"
+            ),
             &[],
         );
         let database = Database::new(root.path().join("data"));
@@ -389,6 +394,8 @@ mod tests {
             .unwrap();
         assert!(!allowed);
         assert!(!settings.contains("/bin/sh") && !settings.contains("-c"));
+        let kept = database.with(|conn| crate::database::preferences::settings(conn));
+        assert!(!kept.unwrap().contains_key("updates"));
     }
 
     #[test]

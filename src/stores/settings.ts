@@ -148,6 +148,10 @@ export const DEFAULTS = {
     record: true,
     insights: true,
   },
+  updates: {
+    /** Whether to look for new versions when ANNN opens, or null until the reader says. */
+    auto: null as boolean | null,
+  },
   /** Tools with a button of their own. The others are in the More menu. */
   toolbar: { shown: ['contents', 'bookmark', 'style', 'lightPanel', 'deep'] as string[] },
 };

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- ANNN can update itself. It asks once whether it may look for new versions when it opens, and
+  Settings has a button to check at any time. Each update is verified before it is installed, and
+  your books, notes and reading places stay as they are
+
 ## 0.2.0 (29 December 2026)
 
 Also the first test versions for Windows and Linux.

@@ -53,8 +53,8 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 75    |
-| Real app window, with real restarts | 37    |
+| Unit (Vitest)                       | 78    |
+| Real app window, with real restarts | 40    |
 
 The same tests ran on GitHub's machines for version 0.2.0:
 
@@ -120,6 +120,8 @@ Gemini's answers were only tested with a stand-in that prints its documented for
 - Because the app is unsigned, macOS may ask again for access to saved API keys after an update.
 - On Windows, reading aloud has never been heard: the voice fails on GitHub's machines, and ANNN says
   so. On Linux it is not available.
+- Copies from 0.2.0 and before cannot update themselves. Neither can a `.deb`: it says so, and opens the
+  download page.
 - A build made on someone's own computer holds that computer's folder names. Publish only what
   GitHub builds.
 - The macOS app is signed only locally and not notarized, so macOS stops a downloaded copy until the

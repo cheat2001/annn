@@ -1,6 +1,6 @@
 {
   "name": "annn",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "A peaceful world of reading. Local-first EPUB and PDF reader.",
   "license": "MIT",
@@ -24,6 +24,7 @@
     "test:rust": "pnpm dictionary && cargo test --manifest-path src-tauri/Cargo.toml",
     "test:desktop:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "test:desktop": "node --test --test-concurrency=2 \"tests/desktop/*.test.mjs\"",
+    "test:update": "node tests/desktop/real-update.mjs",
     "website": "vite build --config website/vite.config.ts",
     "assets": "node scripts/pdf-assets.mjs && node scripts/licenses.mjs && pnpm dictionary",
     "dictionary": "node --disable-warning=ExperimentalWarning scripts/dictionary.mjs"

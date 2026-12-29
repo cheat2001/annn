@@ -627,6 +627,27 @@ export const en = {
   'settings.copy': 'Keep a copy of books I add',
   'settings.copy.help':
     'ANNN normally reads books from where you keep them. With this on, it also stores its own copy in the folder above, so moving or deleting the original won’t matter.',
+  'updates.title': 'Updates',
+  'updates.auto': 'Look for new versions when ANNN opens',
+  'updates.auto.help':
+    'ANNN asks GitHub, where its versions are published. GitHub sees your internet address, but nothing about you or your books.',
+  'updates.check': 'Check for updates',
+  'updates.checking': 'Checking…',
+  'updates.current': 'You have the newest version.',
+  'updates.ready': 'ANNN {version} is ready',
+  'updates.see': 'See what’s new',
+  'updates.ask': 'Should ANNN look for new versions when it opens?',
+  'updates.ask.yes': 'Yes, look for them',
+  'updates.ask.no': 'No',
+  'updates.dialog': 'What’s new in ANNN {version}',
+  'updates.keeps':
+    'Your books, notes and reading places stay as they are. ANNN closes and opens again by itself.',
+  'updates.install': 'Update now',
+  'updates.later': 'Later',
+  'updates.downloading': 'Downloading, {percent}%',
+  'updates.installing': 'Installing…',
+  'updates.website': 'Open the download page',
+
   'settings.about': 'About',
   'settings.about.version': 'Version {version}. Open source under the MIT license.',
 
@@ -684,5 +705,13 @@ export const en = {
     'Nothing was saved, because you didn’t agree to run that program.',
   'error.kind.toolMissing':
     'The tool’s program wasn’t found. Choose its file in Settings.',
+  'error.kind.updateOffline':
+    'ANNN couldn’t reach GitHub. Check your connection and try again.',
+  'error.kind.updateRefused':
+    'The download isn’t a genuine ANNN update, so it was thrown away. Nothing was changed.',
+  'error.kind.updateNotPossible':
+    'This copy of ANNN can’t update itself. You can download the new version instead.',
+  'error.kind.updateFailed':
+    'The update couldn’t be installed. You can download the new version instead.',
   'error.kind.unknown': 'Something unexpected went wrong.',
 } as const;

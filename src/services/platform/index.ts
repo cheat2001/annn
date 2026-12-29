@@ -9,6 +9,7 @@ import {
   type Conversation,
   type FoundTool,
   type NewProvider,
+  type NewVersion,
   type Provider,
   type ReadingSession,
   type DictionaryEntry,
@@ -60,6 +61,14 @@ export const platform = {
   saveSetting: (key: string, value: unknown) =>
     call<void>('save_setting', { key, value }),
   getAppInfo: () => call<AppInfo>('get_app_info'),
+
+  /** Asks GitHub, so only when the reader agreed or asked. */
+  findUpdate: () => call<NewVersion | null>('find_update'),
+  /** Ends with the new version starting in place of this one. */
+  installUpdate(onProgress: (part: number) => void) {
+    const channel = new Channel<number>(onProgress);
+    return call<void>('install_update', { onProgress: channel });
+  },
 
   chooseBooks: () => call<string[]>('choose_books'),
   importBooks(paths: string[], onEvent: (event: ImportEvent) => void) {

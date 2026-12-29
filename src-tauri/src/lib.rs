@@ -58,6 +58,7 @@ pub fn run() {
 
     builder
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_opener::Builder::new()
                 .open_js_links_on_click(false)
@@ -81,6 +82,7 @@ pub fn run() {
             app.manage(ai::Running::default());
             app.manage(picked::Books::default());
             app.manage(picked::Programs::default());
+            app.manage(commands::updates::Found::default());
             app.manage(database);
             let dictionary = app.path().resource_dir()?.join("dictionary.db");
             app.manage(Dictionary::new(dictionary));
@@ -141,6 +143,8 @@ pub fn run() {
             commands::reading::list_sessions,
             commands::reading::clear_sessions,
             commands::reading::open_link,
+            commands::updates::find_update,
+            commands::updates::install_update,
             commands::words::look_up,
             commands::words::list_words,
             commands::words::find_word,

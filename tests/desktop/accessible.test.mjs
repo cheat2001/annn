@@ -4,13 +4,16 @@ import { createRequire } from 'node:module';
 import { after, afterEach, before, test } from 'node:test';
 import { writeNovel, writePdf } from './fixtures.mjs';
 import { Reader } from './reader.mjs';
+import { Releases } from './updates.mjs';
 
 const NOVEL = 'The Lamp by the River';
 const axe = readFileSync(
   createRequire(import.meta.url).resolve('axe-core/axe.min.js'),
   'utf8',
 );
-const reader = new Reader();
+const releases = await new Releases().open();
+releases.publish({ version: '99.0.0', notes: 'New', signature: '', file: '' });
+const reader = new Reader(releases.env({ public: '' }));
 const { file, click, sees } = reader;
 
 before(() => {
@@ -18,7 +21,10 @@ before(() => {
   writePdf(file('atlas.pdf'), { title: 'A Small Atlas', pages: 12 });
 });
 afterEach(reader.quit);
-after(reader.cleanUp);
+after(() => {
+  releases.close();
+  reader.cleanUp();
+});
 
 const problems = [];
 
@@ -60,6 +66,10 @@ for (const theme of ['Light', 'Dark']) {
     await check('welcome');
     await reader.addFirstBooks('novel.epub', 'atlas.pdf');
     await check('library');
+    await click('button=Yes, look for them');
+    await click('button=See what’s new');
+    await check('update dialog');
+    await click('button=Later');
     await click('button[aria-label="List"]');
     await check('library list');
     await click('button[aria-label="Covers"]');

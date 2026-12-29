@@ -19,6 +19,9 @@ ANNN is in early development, so only the newest version gets fixes.
   turned off. ANNN never runs anything an AI answers.
 - **API keys.** They are kept in the system's credential store and never shown again.
 
+- **Updates.** ANNN looks for new versions only if you agree or ask. It installs one only if it was
+  signed with ANNN's own key, for the version it claims to be. The key is not in this repository.
+
 ## What it does not protect against
 
 - Other programs running as you, which can read your library and books.
