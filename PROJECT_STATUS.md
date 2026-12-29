@@ -107,7 +107,8 @@ Gemini's answers were only tested with a stand-in that prints its documented for
 - Claude and OpenAI have not been tried with real keys, only against a stand-in for their APIs.
 - Because the app is unsigned, macOS may ask again for access to saved API keys after an update.
 - `.github/workflows/ci.yml` has never run. Windows and Linux are untested until it passes.
-- The macOS app is not signed or notarized, so macOS will warn anyone who downloads it.
+- The macOS app is signed only locally and not notarized, so macOS stops a downloaded copy until the
+  reader chooses Open Anyway.
 - The bundle identifier `app.annn.reader` is provisional. Changing it later moves the data
   folder, so settle it before the first public release.
 - Agreeing to send text to an AI is asked in ANNN's window and recorded in Rust. Code injected into
@@ -124,7 +125,8 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-1. Put the repository on GitHub and let CI run, then fix what Windows and Linux show.
-2. Settle the bundle identifier, and sign and notarize the macOS app.
+1. Fix what CI shows on Windows and Linux. The code, a first Mac release and the website
+   (<https://annn-25fc4.web.app>) are public.
+2. Settle the bundle identifier, then sign the macOS app with an Apple certificate and notarize it.
 3. Try the assistant with real Claude and OpenAI keys, and ANNN with a screen reader.
 4. Read whole books in it, and fix what gets in the way.

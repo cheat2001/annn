@@ -9,3 +9,4 @@ src-tauri/resources/
 .DS_Store
 .env*
 .claude/settings.local.json
+.firebase/

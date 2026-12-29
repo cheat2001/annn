@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0 (29 December 2026)
 
 The first version, tested on macOS 15 and later with Apple silicon.
 

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ANNN (អាន): the reading app that feels like a real book</title>
+    <meta
+      name="description"
+      content="A free, open-source app for reading EPUB and PDF books on your Mac. A reading light, a book on a table, and a dictionary for English and Khmer that works offline."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="ANNN (អាន): the reading app that feels like a real book"
+    />
+    <meta
+      property="og:description"
+      content="A free, open-source app for reading EPUB and PDF books on your Mac, with a reading light and an offline English and Khmer dictionary."
+    />
+    <meta property="og:url" content="https://annn-25fc4.web.app/" />
+    <meta property="og:image" content="https://annn-25fc4.web.app/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://annn-25fc4.web.app/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+  <body>
+    <a class="skip" href="#features">Skip to the features</a>
+
+    <main>
+      <div class="top">
+        <header class="bar-top">
+          <a class="brand" href="/">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <g
+                fill="none"
+                stroke="currentColor"
+                stroke-width="4.5"
+                stroke-linecap="round"
+              >
+                <path d="M10 54V31a22 22 0 0 1 44 0v23" />
+                <path d="M20 54V31a12 12 0 0 1 24 0v23" />
+              </g>
+              <path class="word-lamp" d="M28 56V32a4 4 0 0 1 8 0v24Z" />
+            </svg>
+            ANNN
+          </a>
+          <nav aria-label="Main">
+            <a href="#features">Features</a>
+            <a href="#privacy">Privacy</a>
+            <a href="https://github.com/cheat2001/annn">GitHub</a>
+          </nav>
+        </header>
+
+        <div class="intro">
+          <div>
+            <h1>The reading app that feels like a real book</h1>
+            <p>
+              ANNN is a free app for your Mac. Open your EPUB and PDF books on a wooden
+              table, under a warm lamp, with nothing around to distract you.
+            </p>
+            <p class="act">
+              <a class="button" href="#download">Download for Mac</a>
+              <a class="quiet" href="https://github.com/cheat2001/annn"
+                >See the code on GitHub</a
+              >
+            </p>
+            <p class="small">
+              Free and open source. For macOS 15 or later, on Apple silicon.
+            </p>
+          </div>
+          <div class="name">
+            <!-- The same strokes as src/components/brand/Word.tsx. -->
+            <svg class="word" viewBox="14 0 412 262" role="img" aria-label="អាន">
+              <defs>
+                <radialGradient
+                  id="lit"
+                  gradientUnits="userSpaceOnUse"
+                  cx="208"
+                  cy="150"
+                  r="215"
+                >
+                  <stop offset="0" stop-color="#f0b658" />
+                  <stop offset="0.42" stop-color="#ead2a2" />
+                  <stop offset="1" stop-color="#c3d0c8" />
+                </radialGradient>
+                <radialGradient
+                  id="halo"
+                  gradientUnits="userSpaceOnUse"
+                  cx="208"
+                  cy="158"
+                  r="190"
+                >
+                  <stop offset="0" stop-color="#f0b658" stop-opacity="0.4" />
+                  <stop offset="0.35" stop-color="#f0b658" stop-opacity="0.15" />
+                  <stop offset="0.7" stop-color="#f0b658" stop-opacity="0.03" />
+                  <stop offset="1" stop-color="#f0b658" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <circle cx="208" cy="158" r="190" fill="url(#halo)" />
+              <path class="word-lamp" d="M196 208V122a12 12 0 0 1 24 0v86Z" />
+              <g class="lit-strokes">
+                <g id="word-strokes">
+                  <path
+                    pathLength="1"
+                    stroke-width="17"
+                    d="M113 35C100 50 86 44 77 31L46 68 72 94V200"
+                  />
+                  <path
+                    pathLength="1"
+                    stroke-width="12"
+                    d="M72 197C44 188 30 172 38 154C44 141 58 140 72 149"
+                  />
+                  <path pathLength="1" stroke-width="10" d="M72 124H162" />
+                  <path
+                    pathLength="1"
+                    stroke-width="12"
+                    d="M162 197C134 188 120 172 128 154C134 141 148 140 162 149"
+                  />
+                  <path
+                    pathLength="1"
+                    stroke-width="17"
+                    d="M162 200V94L136 68C150 38 172 24 196 24C232 24 254 52 254 92V200"
+                  />
+                  <path
+                    pathLength="1"
+                    stroke-width="15"
+                    d="M381 74C367 70 359 86 368 95C379 105 402 98 402 78V68C402 41 384 24 358 24C332 24 314 40 314 63C314 118 402 104 402 158C402 184 386 200 366 200C344 200 338 170 314 168"
+                  />
+                  <path pathLength="1" stroke-width="17" d="M314 140V200" />
+                </g>
+              </g>
+            </svg>
+            <p>អាន, say “aan”, is Khmer for “to read”.</p>
+          </div>
+        </div>
+      </div>
+      <section class="show" aria-label="What the app looks like">
+        <fieldset class="lights">
+          <legend>Choose a reading light to see it in the app</legend>
+          <div>
+            <label><input type="radio" name="light" value="lamp" checked /> Lamp</label>
+            <label><input type="radio" name="light" value="candle" /> Candle</label>
+            <label
+              ><input type="radio" name="light" value="window" /> Morning window</label
+            >
+            <label><input type="radio" name="light" value="night" /> Night</label>
+          </div>
+        </fieldset>
+        <div class="stage">
+          <figure class="window lamp">
+            <div class="bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>ANNN</span>
+            </div>
+            <img
+              src="./pictures/lamp.webp"
+              width="1800"
+              height="1101"
+              alt="The ANNN app: an open book on an oak table, lit by a green lamp, with a cup of tea and a pencil beside it."
+            />
+          </figure>
+          <figure class="window candle">
+            <div class="bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>ANNN</span>
+            </div>
+            <img
+              src="./pictures/candle.webp"
+              width="1800"
+              height="1101"
+              alt="The same book in ANNN by candlelight, on a dark walnut table."
+            />
+          </figure>
+          <figure class="window sun">
+            <div class="bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>ANNN</span>
+            </div>
+            <img
+              src="./pictures/window.webp"
+              width="1800"
+              height="1101"
+              alt="The same book in ANNN on linen, with morning sun falling through a window."
+            />
+          </figure>
+          <figure class="window night">
+            <div class="bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>ANNN</span>
+            </div>
+            <img
+              src="./pictures/night.webp"
+              width="1800"
+              height="1101"
+              alt="The same book in ANNN with dark pages for reading at night."
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section class="split" id="features">
+        <div class="split-text">
+          <h2>Look up any word, in English or Khmer</h2>
+          <p>
+            Select a word and its meaning opens beside it. The dictionary is inside the
+            app, so it works without internet.
+          </p>
+          <p>Save the words you want to remember, and practice them with flashcards.</p>
+        </div>
+        <figure class="window">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ANNN</span></div>
+          <img
+            src="./pictures/dictionary.webp"
+            width="1800"
+            height="1190"
+            alt="The Khmer word សៀវភៅ selected in ANNN, with its meaning, “book”, in a small panel below it."
+          />
+        </figure>
+      </section>
+
+      <section class="split turned">
+        <div class="split-text">
+          <h2>Menus that keep the mood</h2>
+          <p>
+            Contents, notes and settings take the color of your page and its light.
+            Opening one by candlelight never flashes white in your eyes.
+          </p>
+        </div>
+        <figure class="window">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ANNN</span></div>
+          <img
+            src="./pictures/panel.webp"
+            width="1800"
+            height="1101"
+            alt="The table of contents open in ANNN by candlelight, in the same warm color as the page."
+          />
+        </figure>
+      </section>
+
+      <section class="also">
+        <h2>Everything else you need to read</h2>
+        <dl>
+          <div>
+            <dt>Your library</dt>
+            <dd>
+              Covers, collections, favorites and search. Your files stay where you keep
+              them.
+            </dd>
+          </div>
+          <div>
+            <dt>Highlights and notes</dt>
+            <dd>
+              Four colors, notes and bookmarks, in one place you can search and export.
+            </dd>
+          </div>
+          <div>
+            <dt>Focus tools</dt>
+            <dd>A reading ruler, a spotlight, a timer and quiet background sounds.</dd>
+          </div>
+          <div>
+            <dt>Reading aloud</dt>
+            <dd>Your Mac’s own voices, with each word marked as it is spoken.</dd>
+          </div>
+          <div>
+            <dt>Your own look</dt>
+            <dd>Fonts, spacing, margins and page colors. Pinch to change the size.</dd>
+          </div>
+          <div>
+            <dt>AI, if you want it</dt>
+            <dd>
+              Claude, OpenAI, a model on your own computer, or a command-line tool you
+              have. Off until you set it up.
+            </dd>
+          </div>
+        </dl>
+        <figure class="window">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>ANNN</span></div>
+          <img
+            src="./pictures/library.webp"
+            width="1600"
+            height="1086"
+            loading="lazy"
+            alt="The ANNN library: a row of cloth-colored book covers with a search box above."
+          />
+          <figcaption>The library, with sample books.</figcaption>
+        </figure>
+      </section>
+
+      <section class="private" id="privacy">
+        <h2>What you read stays on your computer</h2>
+        <div>
+          <p>
+            ANNN has no account, no tracking and no server. Your books, notes and progress
+            are files on your Mac.
+          </p>
+          <p>
+            It goes online only if you set up an AI service and agree to send it text, or
+            open a web link. This website has no analytics and no cookies either.
+          </p>
+        </div>
+      </section>
+
+      <div class="bottom" id="download">
+        <section class="download">
+          <div>
+            <h2>Get ANNN</h2>
+            <p>
+              Version 0.1.0, an early version. You need macOS 15 or later and a Mac with
+              Apple silicon (M1 or newer).
+            </p>
+            <p class="act">
+              <a
+                class="button"
+                href="https://github.com/cheat2001/annn/releases/download/v0.1.0/ANNN_0.1.0_aarch64.dmg"
+                >Download for Mac (19 MB)</a
+              >
+            </p>
+            <p>
+              Windows and Linux are not ready yet.
+              <a href="https://github.com/cheat2001/annn">Follow along on GitHub</a>.
+            </p>
+          </div>
+          <div class="first">
+            <h3>Opening it the first time</h3>
+            <p>
+              ANNN is not registered with Apple yet, so your Mac will stop it once and say
+              it could not be checked. Only continue if you downloaded it from here.
+            </p>
+            <ol>
+              <li>Open the download and drag ANNN to Applications.</li>
+              <li>Open ANNN, and close the warning.</li>
+              <li>
+                Go to System Settings, then Privacy &amp; Security. Scroll down and choose
+                Open Anyway.
+              </li>
+            </ol>
+          </div>
+        </section>
+        <footer>
+          <p>ANNN is free software under the MIT license.</p>
+          <p>
+            <a href="https://github.com/cheat2001/annn">Source code</a>
+            <a href="https://github.com/cheat2001/annn/issues">Report a problem</a>
+            <a href="https://github.com/cheat2001/annn/blob/main/SECURITY.md">Security</a>
+          </p>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

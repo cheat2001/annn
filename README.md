@@ -5,6 +5,8 @@
 ANNN is an open-source desktop reader for EPUB and PDF books. The name comes from the Khmer
 word អាន, "to read". Your books, notes and progress stay on your computer.
 
+**[Website](https://annn-25fc4.web.app)** · **[Download for Mac](https://github.com/cheat2001/annn/releases)**
+
 ![A book open on an oak table in ANNN](docs/screenshots/table.png)
 
 | The library, with sample books               | Looking up a word                                  |
@@ -45,7 +47,9 @@ the details.
 | Windows            | Not tested yet                                     |
 | Linux              | Not tested yet (will need WebKitGTK 2.46 or later) |
 
-There are no installers to download yet, so ANNN has to be built from source.
+The Mac app is on the [releases page](https://github.com/cheat2001/annn/releases). It is not registered with
+Apple yet, so macOS stops it the first time: close the warning, then choose Open Anyway in System
+Settings, under Privacy & Security.
 
 ## Development
 
