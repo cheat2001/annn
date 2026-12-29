@@ -47,6 +47,23 @@ async function quit(child) {
   await exited;
 }
 
+/** The server answers a moment before the window exists, and refuses until then. */
+async function connect() {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await remote({
+        hostname: '127.0.0.1',
+        port: PORT,
+        logLevel: 'error',
+        capabilities: {},
+      });
+    } catch (error) {
+      if (attempt === 20 || !/No window could be found/.test(String(error))) throw error;
+      await sleep(500);
+    }
+  }
+}
+
 /** Starts the real app and connects to the WebDriver server its `e2e` build embeds. */
 export async function launch(dataDir, { binary = DEFAULT_BINARY, env = {} } = {}) {
   const child = spawn(binary, {
@@ -60,12 +77,7 @@ export async function launch(dataDir, { binary = DEFAULT_BINARY, env = {} } = {}
   });
   try {
     await untilReady(child);
-    const browser = await remote({
-      hostname: '127.0.0.1',
-      port: PORT,
-      logLevel: 'error',
-      capabilities: {},
-    });
+    const browser = await connect();
     await untilRendered(browser);
     return { browser, quit: () => quit(child) };
   } catch (error) {

@@ -44,7 +44,11 @@ export class Reader {
   /** On other systems nobody can look at the window, so a failure says what was on it. */
   #explain = async (error) => {
     const shown = await this.browser
-      .execute(() => document.body.innerText.slice(0, 700))
+      .execute(() => {
+        // The technical message of an error is folded away.
+        for (const details of document.querySelectorAll('details')) details.open = true;
+        return document.body.innerText.slice(0, 700);
+      })
       .catch(() => 'nothing: the window did not answer');
     error.message += `\nOn screen: ${shown.replace(/\s+/g, ' ')}`;
     throw error;

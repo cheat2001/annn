@@ -56,6 +56,17 @@ fn reply(status: StatusCode, mime: &str, body: Vec<u8>) -> Response<Vec<u8>> {
     response
 }
 
+/// Part or all of a book. The file can change between two readings, and a browser that kept
+/// parts of the old one would mix them with the new. Older versions of WebKit do keep them.
+fn book(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {
+    let mut response = reply(status, "application/octet-stream", body);
+    response.headers_mut().insert(
+        header::CACHE_CONTROL,
+        header::HeaderValue::from_static("no-store"),
+    );
+    response
+}
+
 fn respond(database: &Database, request: &Request<Vec<u8>>) -> Result<Response<Vec<u8>>> {
     let path = percent_decode_str(request.uri().path()).decode_utf8_lossy();
     let mut parts = path.trim_matches('/').split('/');
@@ -80,7 +91,7 @@ fn respond(database: &Database, request: &Request<Vec<u8>>) -> Result<Response<V
             let Some(range) = range else {
                 let mut body = Vec::with_capacity(size as usize);
                 file.read_to_end(&mut body)?;
-                return Ok(reply(StatusCode::OK, "application/octet-stream", body));
+                return Ok(book(StatusCode::OK, body));
             };
             let Some((start, end)) = parse_range(range, size) else {
                 return Ok(reply(
@@ -92,11 +103,7 @@ fn respond(database: &Database, request: &Request<Vec<u8>>) -> Result<Response<V
             file.seek(SeekFrom::Start(start))?;
             let mut body = Vec::new();
             file.take(end - start + 1).read_to_end(&mut body)?;
-            let mut response = reply(
-                StatusCode::PARTIAL_CONTENT,
-                "application/octet-stream",
-                body,
-            );
+            let mut response = book(StatusCode::PARTIAL_CONTENT, body);
             if let Ok(value) = format!("bytes {start}-{end}/{size}").parse() {
                 response.headers_mut().insert(header::CONTENT_RANGE, value);
             }
@@ -159,6 +166,10 @@ mod tests {
         let part = get(format!("annn://localhost/book%2F{id}"), Some("bytes=1-3")).unwrap();
         assert_eq!(part.status(), StatusCode::PARTIAL_CONTENT);
         assert_eq!(part.body(), b"PDF");
+        let whole = get(format!("annn://localhost/book/{id}"), None).unwrap();
+        for response in [part, whole] {
+            assert_eq!(response.headers()[header::CACHE_CONTROL], "no-store");
+        }
         std::fs::write(&path, "no longer a book").unwrap();
         assert!(get(format!("annn://localhost/book/{id}"), None).is_err());
         assert!(get("annn://localhost/book/999".into(), None).is_err());
