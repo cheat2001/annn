@@ -35,8 +35,10 @@
     *,
     *::before,
     *::after {
-      transition-duration: 0.01ms !important;
-      animation-duration: 0.01ms !important;
+      /* Not a very short duration: that delays every change by a frame, sizes included, and
+         whatever is measured right after a change is then still the old size. */
+      transition: none !important;
+      animation: none !important;
     }
   }
 }

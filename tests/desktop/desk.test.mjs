@@ -73,18 +73,6 @@ test('pinching zooms a PDF around the fingers', async () => {
     );
   const [x, y] = [420, 330];
   const before = await under(x, y);
-  await browser.execute(() => {
-    const scroller = document.querySelector('.pdf-scroller');
-    const steps = (window.steps = []);
-    const until = performance.now() + 1500;
-    const note = () => {
-      const { scrollLeft, scrollTop, scrollWidth, clientWidth, clientHeight } = scroller;
-      const now = [scrollLeft, scrollTop, scrollWidth, clientWidth, clientHeight].join();
-      if (steps.at(-1) !== now) steps.push(now);
-      if (performance.now() < until) requestAnimationFrame(note);
-    };
-    note();
-  });
   await browser.execute(
     `(${PINCH})(document.querySelector('.pdf-canvas'), ${x}, ${y}, [1.2, 1.4]);`,
   );
@@ -92,40 +80,15 @@ test('pinching zooms a PDF around the fingers', async () => {
     async () => Math.abs((await under(x, y)).width / before.width - 1.4) < 0.02,
     'the page did not grow',
   );
-  const stays = async (from) => {
-    let now;
-    await wait(async () => {
-      now = (await under(x, y)).part;
-      return now.every((value, i) => Math.abs(value - from[i]) < 0.01);
-    }, 'the page moved under the fingers').catch(async (error) => {
-      const steps = await browser.execute(() => window.steps.join(' | '));
-      error.message += `\n${from} to ${now}, scrolled ${steps}`;
-      throw error;
-    });
-  };
-  await stays(before.part);
-
-  // A browser with wide scroll bars may refuse to scroll sideways at first.
-  await browser.execute(() => {
-    const scroller = document.querySelector('.pdf-scroller');
-    const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft');
-    let refused = 0;
-    Object.defineProperty(scroller, 'scrollLeft', {
-      get,
-      set(value) {
-        if (refused++ >= 3) set.call(this, value);
-      },
-    });
-  });
-  const second = await under(x, y);
-  await browser.execute(
-    `(${PINCH})(document.querySelector('.pdf-canvas'), ${x}, ${y}, [0.9, 0.8]);`,
+  // Measured at once, because the page may not jump even for a frame. With reduced motion, as on
+  // GitHub's machines, a rule that made every change a tiny transition once broke this.
+  const { part } = await under(x, y);
+  part.forEach((value, i) =>
+    assert.ok(
+      Math.abs(value - before.part[i]) < 0.01,
+      `moved: ${before.part} to ${part}`,
+    ),
   );
-  await wait(
-    async () => Math.abs((await under(x, y)).width / second.width - 0.8) < 0.02,
-    'the page did not shrink',
-  );
-  await stays(second.part);
 });
 
 test('lays an EPUB on the table, keeps its place, and comes back', async () => {

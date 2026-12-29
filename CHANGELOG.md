@@ -8,7 +8,8 @@
   ANNN says so only once you turn the page
 - A shorter toolbar: five buttons, and a More menu with all the others. Which ones have a button can
   be chosen in the Focus panel
-- Zooming a PDF with two fingers keeps the page under them where scroll bars are always visible
+- With “reduce motion” turned on, zooming a PDF with two fingers keeps the page under them
+- A book opens after its file has changed, on macOS 15 too
 
 ## 0.1.1
 

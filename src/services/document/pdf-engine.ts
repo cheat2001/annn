@@ -282,8 +282,6 @@ export class PdfEngine implements Engine {
   #zoom: Zoom = 'width';
   /** A point of the window that the next zoom must not move. */
   #still: { x: number; y: number } | null = null;
-  /** A point that is still on its way back to where it was. */
-  #returning: { held: Held; both: boolean; frame: number } | null = null;
   #marks: Mark[] = [];
   #found: PdfRange | null = null;
   /** A passage to bring into view once its page has been drawn. */
@@ -333,15 +331,7 @@ export class PdfEngine implements Engine {
       signal,
       passive: true,
     });
-    on(
-      'wheel',
-      () => {
-        // The reader's own scrolling comes first.
-        this.#settled();
-        this.events.onActivity();
-      },
-      { signal, passive: true },
-    );
+    on('wheel', () => this.events.onActivity(), { signal, passive: true });
     watchPinch(
       this.#scroller,
       (pinch) => {
@@ -481,10 +471,8 @@ export class PdfEngine implements Engine {
     const { clientWidth, clientHeight } = this.#scroller;
     if (clientWidth === 0) return;
     const place = this.#tops.length > 0 ? this.#place() : null;
-    const both = this.#still !== null || (this.#returning?.both ?? false);
     const held =
-      (!this.#still && this.#returning?.held) ||
-      (place && this.#held(this.#still?.x ?? clientWidth / 2, this.#still?.y ?? 0));
+      place && this.#held(this.#still?.x ?? clientWidth / 2, this.#still?.y ?? 0);
     const { width, height } = this.#sizes[this.#current - 1]!;
     const fitWidth = (clientWidth - PADDING * 2) / width;
     const fitPage = Math.min(fitWidth, (clientHeight - GAP * 2) / height);
@@ -503,7 +491,7 @@ export class PdfEngine implements Engine {
     this.#canvas.style.width = `${Math.max(widest + PADDING * 2, clientWidth)}px`;
     for (const view of this.#views.values()) this.#position(view);
     if (place && !this.#still) this.#scrollTo(place.page, place.offset);
-    if (held) this.#putBack(held, both);
+    if (held) this.#putBack(held, this.#still !== null);
     this.#update();
   }
 
@@ -521,26 +509,10 @@ export class PdfEngine implements Engine {
     };
   }
 
-  #putBack(held: Held, both: boolean, tries = 20) {
-    this.#settled();
-    const { x, y, page, across, down } = held;
-    const { clientWidth } = this.#canvas;
-    const left = clientWidth / 2 + across * this.#scale - x;
-    this.#scroller.scrollLeft = left;
+  #putBack({ x, y, page, across, down }: Held, both: boolean) {
+    const middle = this.#canvas.clientWidth / 2;
+    this.#scroller.scrollLeft = middle + across * this.#scale - x;
     if (both) this.#scroller.scrollTop = this.#tops[page - 1]! + down * this.#scale - y;
-
-    // With scroll bars that take up room, a browser can need a frame or two before it lets a
-    // page that has just grown scroll sideways, and until then it stays at the edge.
-    const room = Math.max(0, clientWidth - this.#scroller.clientWidth);
-    const reachable = Math.min(Math.max(left, 0), room);
-    if (tries === 0 || Math.abs(this.#scroller.scrollLeft - reachable) <= 1) return;
-    const frame = requestAnimationFrame(() => this.#putBack(held, both, tries - 1));
-    this.#returning = { held, both, frame };
-  }
-
-  #settled() {
-    if (this.#returning) cancelAnimationFrame(this.#returning.frame);
-    this.#returning = null;
   }
 
   #position(view: PageView) {
@@ -924,7 +896,6 @@ export class PdfEngine implements Engine {
   destroy() {
     this.#stop.abort();
     this.#resize.disconnect();
-    this.#settled();
     cancelAnimationFrame(this.#frame);
     for (const view of this.#views.values()) view.destroy();
     this.#views.clear();
