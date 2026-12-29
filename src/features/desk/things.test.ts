@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { BUILT_IN } from '@/features/light/lighting';
-import { things } from './things';
+import type { LightPosition } from '@/stores/settings';
+import { ROOM, things } from './things';
 
 const names = (scene: Parameters<typeof things>[0]) =>
   things(scene).map(({ name }) => name);
@@ -32,5 +33,39 @@ test('always has one candle in Deep Focus, to tell the time', () => {
     expect(candles).toHaveLength(1);
     // A tall one needs room above it.
     expect(candles[0]!.y).toBeGreaterThanOrEqual(40);
+  }
+});
+
+test('nothing stands on anything else, wherever the light comes from', () => {
+  const all: LightPosition[] = [
+    'top',
+    'bottom',
+    'left',
+    'right',
+    'topLeft',
+    'topRight',
+    'bottomLeft',
+    'bottomRight',
+  ];
+  for (let chosen = 0; chosen < 2 ** all.length; chosen++) {
+    const positions = all.filter((_, i) => chosen & (1 << i));
+    for (const preset of [BUILT_IN.warmLibrary, BUILT_IN.candlelight, BUILT_IN.morning])
+      for (const timed of [false, true]) {
+        const laid = things({ ...preset, positions }, timed);
+        const candles = laid.filter(({ name }) => name === 'candle');
+        if (timed) expect(candles.length, positions.join()).toBeGreaterThan(0);
+        for (const side of ['left', 'right']) {
+          const here = laid.filter((thing) => thing.side === side);
+          here.sort((a, b) => a.y - b.y);
+          here.slice(1).forEach((thing, i) => {
+            const names = `${here[i]!.name} and ${thing.name}: ${positions.join()}`;
+            expect(thing.y - here[i]!.y, names).toBeGreaterThanOrEqual(ROOM);
+          });
+          if (timed)
+            expect(
+              candles.filter((candle) => candle.side === side).length,
+            ).toBeLessThanOrEqual(1);
+        }
+      }
   }
 });

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2
+
+- In Deep Focus with light from several directions, candles no longer stand on each other. There is
+  one on each side, and nothing else on the table overlaps either
+
 ## 0.2.1 (29 December 2026)
 
 - ANNN can update itself. It asks once whether it may look for new versions when it opens, and

@@ -17,6 +17,12 @@ const heightOf = (light: LightPosition) =>
 /** Warmer than this, the light can only be a flame. */
 const FLAME = 0.85;
 
+/** Heights with room for a tall candle and its flame. */
+const HIGH = 40;
+const LOW = 84;
+/** Things on one side stand on each other when their middles are closer than this. */
+export const ROOM = 30;
+
 /**
  * What stands on the table. The light comes from something that can be seen, unless it is
  * overhead or outside, and the rest keeps to the other side, out of its way. In Deep Focus
@@ -25,22 +31,41 @@ const FLAME = 0.85;
 export function things(scene: LightScene | null, timed = false): Thing[] {
   const laid = lay(scene);
   if (!timed) return laid;
-  // A tall candle needs room above it.
-  const tall = (y: number) => Math.max(y, 40);
-  if (laid.some(({ name }) => name === 'candle'))
-    return laid.map((thing) =>
-      thing.name === 'candle' ? { ...thing, y: tall(thing.y) } : thing,
+  const candles = laid.filter(({ name }) => name === 'candle');
+  if (candles.length > 0) {
+    // They all tell the same time, so one on each side is enough, and leaves room for it.
+    const middle = ({ y }: Thing) => Math.abs(y - 48);
+    const kept = (['left', 'right'] as const).flatMap((side) =>
+      candles
+        .filter((candle) => candle.side === side)
+        .sort((a, b) => middle(a) - middle(b))
+        .slice(0, 1),
     );
+    return [
+      ...kept.map((candle) => ({ ...candle, y: Math.max(candle.y, HIGH) })),
+      ...laid.filter(({ name }) => name !== 'candle'),
+    ];
+  }
   const candle = { name: 'candle', flipX: false, flipY: false } as const;
   if (laid.some(({ name }) => name === 'cup'))
     return laid.map((thing) =>
-      thing.name === 'cup' ? { ...candle, side: thing.side, y: tall(thing.y) } : thing,
+      thing.name === 'cup'
+        ? { ...candle, side: thing.side, y: LOW }
+        : thing.name === 'pencil'
+          ? { ...thing, y: 33 }
+          : thing,
     );
-  // Lamps on both sides: it stands at the far end from one of them.
-  const lamp = laid[0];
+  // Lamps on both sides: it stands where they leave the most room, and takes the place of
+  // one if there is none.
+  const space = (side: Thing['side'], y: number) =>
+    Math.min(...laid.map((lamp) => (lamp.side === side ? Math.abs(lamp.y - y) : 100)));
+  const [best] = (['right', 'left'] as const)
+    .flatMap((side) => [LOW, HIGH].map((y) => ({ side, y, space: space(side, y) })))
+    .sort((a, b) => b.space - a.space);
+  const { side, y } = best!;
   return [
-    ...laid,
-    { ...candle, side: lamp?.side ?? 'right', y: lamp && lamp.y > 50 ? 40 : 84 },
+    ...laid.filter((lamp) => lamp.side !== side || Math.abs(lamp.y - y) >= ROOM),
+    { ...candle, side, y },
   ];
 }
 
