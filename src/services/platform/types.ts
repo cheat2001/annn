@@ -76,6 +76,44 @@ export interface Annotation extends NewAnnotation {
   createdAt: string;
 }
 
+export interface DictionaryEntry {
+  word: string;
+  language: 'en' | 'km';
+  romanization: string;
+  ipa: string;
+  groups: {
+    part: string;
+    senses: { definition: string; examples: string[]; synonyms: string[] }[];
+  }[];
+  /** Khmer words for an English one. */
+  translations: { word: string; romanization: string }[];
+}
+
+export interface NewWord {
+  word: string;
+  definition: string;
+  example: string;
+  bookTitle: string;
+  chapter: string;
+  location: string;
+}
+
+export interface Word extends NewWord {
+  id: number;
+  /** Null once the book has left the library. */
+  bookId: number | null;
+  note: string;
+  status: 'new' | 'learning' | 'known';
+  /** The review schedule, as the review feature stores it. */
+  card: string;
+  due: string;
+  createdAt: string;
+}
+
+export type WordPatch = Partial<
+  Pick<Word, 'definition' | 'note' | 'status' | 'card' | 'due'>
+>;
+
 export interface ImportedNotes {
   added: number;
   skipped: number;

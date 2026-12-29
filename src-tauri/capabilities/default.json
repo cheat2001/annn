@@ -42,6 +42,12 @@
     "allow-set-collection-member",
     "allow-start-session",
     "allow-extend-session",
-    "allow-open-link"
+    "allow-open-link",
+    "allow-look-up",
+    "allow-list-words",
+    "allow-find-word",
+    "allow-add-word",
+    "allow-update-word",
+    "allow-remove-word"
   ]
 }

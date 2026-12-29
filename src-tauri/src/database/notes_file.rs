@@ -5,7 +5,10 @@ use std::fmt::Write;
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
-use super::annotations::{self, NewAnnotation};
+use super::{
+    annotations::{self, NewAnnotation},
+    words::{self, NewWord},
+};
 use crate::error::{AppError, Result};
 
 const VERSION: u32 = 1;
@@ -16,6 +19,8 @@ struct NotesFile {
     /// The format's version, which also identifies the file as ANNN's.
     annn_notes: u32,
     books: Vec<BookNotes>,
+    #[serde(default)]
+    words: Vec<NewWord>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -56,6 +61,10 @@ pub fn json(conn: &Connection) -> Result<String> {
     Ok(serde_json::to_string_pretty(&NotesFile {
         annn_notes: VERSION,
         books: collect(conn)?,
+        words: words::list(conn)?
+            .into_iter()
+            .map(|word| word.content)
+            .collect(),
     })?)
 }
 
@@ -140,6 +149,12 @@ pub fn import(conn: &mut Connection, json: &str) -> Result<Imported> {
                 annotations::add(&tx, id, note, "unchecked")?;
                 result.added += 1;
             }
+        }
+    }
+    for word in &file.words {
+        match words::add(&tx, None, word)? {
+            (_, true) => result.added += 1,
+            (_, false) => result.skipped += 1,
         }
     }
     tx.commit()?;

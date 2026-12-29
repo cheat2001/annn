@@ -21,10 +21,11 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "test:rust": "pnpm dictionary && cargo test --manifest-path src-tauri/Cargo.toml",
     "test:desktop:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "test:desktop": "node --test --test-concurrency=2 \"tests/desktop/*.test.mjs\"",
-    "assets": "node scripts/pdf-assets.mjs"
+    "assets": "node scripts/pdf-assets.mjs && pnpm dictionary",
+    "dictionary": "node --disable-warning=ExperimentalWarning scripts/dictionary.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
@@ -35,6 +36,7 @@
     "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "ts-fsrs": "^6.0.1",
     "zustand": "^5.1.1"
   },
   "devDependencies": {

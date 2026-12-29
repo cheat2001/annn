@@ -71,19 +71,49 @@ export function rangeAt(root: Node, start: number, end: number): Range {
   return range;
 }
 
+const BLOCKS = 'p, div, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, blockquote, section';
+
+/**
+ * Up to `CONTEXT` characters before or after a point, with a line break between
+ * paragraphs, which the document's own text would run together.
+ */
+function textBeside(node: Node, offset: number, direction: 1 | -1): string {
+  const doc = node.ownerDocument!;
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+  const edge = doc.createRange();
+  edge.setStart(node, offset);
+  let out = '';
+  let block: Element | null = null;
+  const take = (text: Text, part: string) => {
+    const own = text.parentElement?.closest(BLOCKS) ?? null;
+    const gap = out && own !== block ? '\n' : '';
+    block = own;
+    out = direction > 0 ? out + gap + part : part + gap + out;
+  };
+  if (node instanceof doc.defaultView!.Text) {
+    walker.currentNode = node;
+    const part = direction > 0 ? node.data.slice(offset) : node.data.slice(0, offset);
+    take(node, part);
+  } else {
+    // The point is between elements: start from the text nearest to it.
+    while (walker.nextNode() && edge.comparePoint(walker.currentNode, 0) < 0);
+    if (direction > 0)
+      take(walker.currentNode as Text, (walker.currentNode as Text).data);
+  }
+  while (
+    out.length < CONTEXT &&
+    (direction > 0 ? walker.nextNode() : walker.previousNode())
+  )
+    take(walker.currentNode as Text, (walker.currentNode as Text).data);
+  return direction > 0 ? out.slice(0, CONTEXT) : out.slice(-CONTEXT);
+}
+
 function anchorFor(range: Range, location: string): Anchor {
-  const doc = range.startContainer.ownerDocument!;
-  const before = doc.createRange();
-  before.selectNodeContents(doc.body);
-  before.setEnd(range.startContainer, range.startOffset);
-  const after = doc.createRange();
-  after.selectNodeContents(doc.body);
-  after.setStart(range.endContainer, range.endOffset);
   return {
     location,
     text: range.toString(),
-    before: before.toString().slice(-CONTEXT),
-    after: after.toString().slice(0, CONTEXT),
+    before: textBeside(range.startContainer, range.startOffset, -1),
+    after: textBeside(range.endContainer, range.endOffset, 1),
   };
 }
 

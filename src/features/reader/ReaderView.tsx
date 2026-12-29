@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { Button, IconButton } from '@/components/ui/Button';
 import { ErrorDetails } from '@/components/ui/ErrorDetails';
+import { Definition } from '@/features/dictionary/Definition';
+import { isWord } from '@/features/dictionary/words';
 import { FocusPanel } from '@/features/focus/FocusPanel';
 import { ReadingGuide } from '@/features/focus/ReadingGuide';
 import { Soundscape } from '@/features/focus/sounds';
@@ -425,7 +427,14 @@ export function ReaderView({ bookId }: { bookId: number }) {
             setPopup({ markId: made.id, near: popup.selection.rect });
           }}
           onDone={closePopup}
-        />
+        >
+          {book && isWord(popup.selection.anchor.text) && (
+            <Definition
+              anchor={popup.selection.anchor}
+              source={{ bookId, bookTitle: book.title, chapter: here.chapter }}
+            />
+          )}
+        </SelectionMenu>
       )}
       {marked && popup && 'markId' in popup && (
         <MarkEditor

@@ -41,6 +41,8 @@ to `platform`.
 
 ## Decisions
 
+- **The dictionary is a built file.** `pnpm dictionary` makes it from pinned open sources (see
+  `data/README.md`); Rust checks need it, so run `pnpm dictionary` once after cloning.
 - **EPUB: foliate-js**, vendored at a pinned commit, because EPUB.js is unmaintained.
   Do not install the npm package `foliate-js`: a third party published it.
 - **PDF: PDF.js 6.** It needs Safari 18, so the minimum is macOS 15 and WebKitGTK 2.46.
@@ -85,6 +87,7 @@ Run before calling anything done, and check exit codes rather than piped output:
 
 ```sh
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
+pnpm dictionary                               # once; the Rust checks need its file
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 pnpm test:rust
 pnpm test:desktop:build && pnpm test:desktop  # the real app window

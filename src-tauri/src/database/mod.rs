@@ -6,6 +6,7 @@ mod migrations;
 pub mod notes_file;
 pub mod preferences;
 pub mod sessions;
+pub mod words;
 
 use std::{
     fs,

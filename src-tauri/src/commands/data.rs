@@ -8,6 +8,7 @@ use crate::{
     database::{
         Database, backup,
         notes_file::{self, Imported},
+        words,
     },
     error::{AppError, Result},
 };
@@ -47,6 +48,7 @@ pub fn export_notes(
     {
         "markdown" => ("md", notes_file::markdown),
         "json" => ("json", notes_file::json),
+        "words" => ("csv", words::csv),
         _ => return Err(AppError::NotFound("format")),
     };
     let Some(target) = choose_target(&app, &name, extension) else {

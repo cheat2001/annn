@@ -1,5 +1,6 @@
 mod commands;
 mod database;
+mod dictionary;
 mod error;
 mod library;
 mod protocol;
@@ -7,6 +8,8 @@ mod protocol;
 use std::path::PathBuf;
 
 use tauri::{App, Manager, Theme as WindowTheme};
+
+use dictionary::Dictionary;
 
 use database::{Database, preferences::Theme};
 
@@ -53,6 +56,8 @@ pub fn run() {
                 window.set_theme(window_theme(prefs.theme))?;
             }
             app.manage(database);
+            let dictionary = app.path().resource_dir()?.join("dictionary.db");
+            app.manage(Dictionary::new(dictionary));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -89,6 +94,12 @@ pub fn run() {
             commands::reading::start_session,
             commands::reading::extend_session,
             commands::reading::open_link,
+            commands::words::look_up,
+            commands::words::list_words,
+            commands::words::find_word,
+            commands::words::add_word,
+            commands::words::update_word,
+            commands::words::remove_word,
         ])
         .run(tauri::generate_context!())
         .expect("ANNN could not start its window");

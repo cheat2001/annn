@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-find-word"
+description = "Enables the find_word command without any pre-configured scope."
+commands.allow = ["find_word"]
+
+[[permission]]
+identifier = "deny-find-word"
+description = "Denies the find_word command without any pre-configured scope."
+commands.deny = ["find_word"]

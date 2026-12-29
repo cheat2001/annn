@@ -35,6 +35,12 @@ fn main() {
             "start_session",
             "extend_session",
             "open_link",
+            "look_up",
+            "list_words",
+            "find_word",
+            "add_word",
+            "update_word",
+            "remove_word",
         ]),
     ))
     .expect("failed to run tauri-build");

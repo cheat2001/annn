@@ -55,6 +55,9 @@
     ],
     "macOS": {
       "minimumSystemVersion": "15.0"
+    },
+    "resources": {
+      "resources/dictionary.db": "dictionary.db"
     }
   }
 }

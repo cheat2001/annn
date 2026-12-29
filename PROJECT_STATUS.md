@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-**Current milestone:** 7, Dictionary and vocabulary. Phases 1 to 6 work on macOS. Windows and Linux are
+**Current milestone:** 8, AI assistant. Phases 1 to 7 work on macOS. Windows and Linux are
 unverified.
 
 ## Works today
@@ -16,6 +16,9 @@ unverified.
 - **Notes:** highlights in four colors, notes, bookmarks, a searchable notes screen. When a book's
   file changes, each one is checked against its words, and marked for review if they are gone
 - **Data:** backup, restore, integrity check, Markdown and JSON export, JSON import
+- **Dictionary:** offline English definitions with pronunciation, examples and synonyms; Khmer to
+  English and English to Khmer from Wiktionary. Other languages are not covered
+- **Words:** saved words with their sentence, spaced repetition reviews, CSV export
 - Reading time is recorded for the statistics that come in phase 10
 
 ## Not built yet
@@ -37,9 +40,9 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
-| Rust                                | 31    |
-| Unit (Vitest)                       | 28    |
-| Real app window, with real restarts | 15    |
+| Rust                                | 35    |
+| Unit (Vitest)                       | 36    |
+| Real app window, with real restarts | 17    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and made no network requests.
 Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light on or off.
@@ -60,4 +63,4 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-Phase 7: an offline dictionary, saved words and review sessions.
+Phase 8: the AI provider architecture, then the reading assistant.

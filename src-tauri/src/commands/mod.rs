@@ -6,3 +6,4 @@ pub mod app;
 pub mod data;
 pub mod library;
 pub mod reading;
+pub mod words;

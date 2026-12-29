@@ -4,6 +4,10 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   toPlatformError,
   type Annotation,
+  type DictionaryEntry,
+  type NewWord,
+  type Word,
+  type WordPatch,
   type HighlightColor,
   type ImportedNotes,
   type NewAnnotation,
@@ -80,7 +84,14 @@ export const platform = {
     call<Annotation>('settle_annotation', { id, location }),
   removeAnnotation: (id: number) => call<void>('remove_annotation', { id }),
 
-  exportNotes: (format: 'markdown' | 'json', name: string) =>
+  lookUp: (text: string) => call<DictionaryEntry[]>('look_up', { text }),
+  listWords: () => call<Word[]>('list_words'),
+  findWord: (word: string) => call<Word | null>('find_word', { word }),
+  addWord: (bookId: number, word: NewWord) => call<Word>('add_word', { bookId, word }),
+  updateWord: (id: number, patch: WordPatch) => call<Word>('update_word', { id, patch }),
+  removeWord: (id: number) => call<void>('remove_word', { id }),
+
+  exportNotes: (format: 'markdown' | 'json' | 'words', name: string) =>
     call<boolean>('export_notes', { format, name }),
   importNotes: () => call<ImportedNotes | null>('import_notes'),
   createBackup: (name: string) => call<boolean>('create_backup', { name }),

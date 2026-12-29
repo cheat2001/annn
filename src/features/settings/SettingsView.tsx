@@ -53,6 +53,9 @@ export function SettingsView() {
             <p className="mt-2 text-sm text-ink-soft select-text">
               {t('settings.about.version', { version: info.version })}
             </p>
+            <p className="mt-2 text-sm leading-relaxed text-ink-soft select-text">
+              {t('credits.dictionary')}
+            </p>
           </section>
         </>
       )}
