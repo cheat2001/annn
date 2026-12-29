@@ -57,6 +57,11 @@
       "minimumSystemVersion": "15.0",
       "signingIdentity": "-"
     },
+    "windows": {
+      "nsis": {
+        "installerHooks": "./windows/hooks.nsh"
+      }
+    },
     "resources": {
       "resources/dictionary.db": "dictionary.db"
     }
