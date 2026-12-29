@@ -54,7 +54,8 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "15.0"
+      "minimumSystemVersion": "15.0",
+      "signingIdentity": "-"
     },
     "resources": {
       "resources/dictionary.db": "dictionary.db"
