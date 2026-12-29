@@ -67,3 +67,114 @@
     opacity: 0;
   }
 }
+
+/*
+ * A candle and a cup on the table. Only transforms and opacity change, which the graphics
+ * processor does alone, so nothing is laid out or drawn again while someone reads.
+ */
+.desk-flame {
+  aspect-ratio: 7 / 11;
+}
+.desk-flame,
+.desk-flame > img {
+  /* The wick, where the flame is held. */
+  transform-origin: 50% 88%;
+}
+.desk-shine {
+  left: 50%;
+  top: 60%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 190 96 / 0.3),
+    rgb(255 160 60 / 0.12) 45%,
+    transparent
+  );
+}
+.desk-steam {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-alive='true'] .desk-flame {
+    animation: flame-sway 7.3s ease-in-out var(--late) infinite;
+  }
+  [data-alive='true'] .desk-flame > img {
+    animation: flame-lick 2.9s ease-in-out var(--late) infinite;
+  }
+  [data-alive='true'] .desk-shine {
+    animation: flame-shine 2.9s ease-in-out var(--late) infinite;
+  }
+  [data-alive='true'] .desk-steam {
+    animation: steam-rise 9.3s linear var(--late) infinite;
+  }
+}
+@keyframes flame-sway {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  22% {
+    transform: rotate(1.4deg) skewX(-1.5deg);
+  }
+  41% {
+    transform: rotate(-0.4deg);
+  }
+  63% {
+    transform: rotate(2.6deg) skewX(-2.5deg);
+  }
+  82% {
+    transform: rotate(-2.4deg) skewX(2deg);
+  }
+}
+@keyframes flame-lick {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  18% {
+    transform: scale(0.97, 1.06);
+  }
+  37% {
+    transform: scale(1.03, 0.95);
+  }
+  58% {
+    transform: scale(0.98, 1.03);
+  }
+  79% {
+    transform: scale(1.02, 0.97);
+  }
+}
+@keyframes flame-shine {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  18% {
+    opacity: 1;
+  }
+  37% {
+    opacity: 0.7;
+  }
+  58% {
+    opacity: 0.94;
+  }
+  79% {
+    opacity: 0.78;
+  }
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 22%) scale(0.6, 0.7);
+  }
+  25% {
+    opacity: 0.6;
+  }
+  60% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9%, -48%) scale(1.35, 1.15) rotate(5deg);
+  }
+}

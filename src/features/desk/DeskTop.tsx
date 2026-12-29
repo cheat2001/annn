@@ -18,6 +18,45 @@ const GLOW = {
     'radial-gradient(closest-side, rgb(255 236 190 / 0.95), rgb(255 190 96 / 0.6) 7%, rgb(255 160 60 / 0.3) 24%, rgb(255 140 40 / 0.1) 55%, transparent)',
 };
 
+/** Sizes and places are in percent of the picture of the candle or cup under them. */
+const FLAME = { width: '30%', left: '35%', bottom: '49%' };
+const WISPS = [
+  { width: '34%', left: '34%', bottom: '46%' },
+  { width: '26%', left: '26%', bottom: '50%' },
+  { width: '30%', left: '46%', bottom: '44%' },
+];
+
+function Flame({ late }: { late: number }) {
+  // Started at different moments, so that two candles never move as one.
+  const style = { '--late': `${late}s` } as React.CSSProperties;
+  return (
+    <span className="desk-flame absolute" style={{ ...FLAME, ...style }}>
+      <span className="desk-shine absolute aspect-square w-[420%] rounded-full" />
+      <img
+        src="/desk/flame.webp"
+        alt=""
+        data-thing="flame"
+        draggable={false}
+        className="relative w-full max-w-none"
+      />
+    </span>
+  );
+}
+
+function Steam() {
+  return WISPS.map((place, i) => (
+    <img
+      key={place.left}
+      src="/desk/steam.webp"
+      alt=""
+      data-thing="steam"
+      draggable={false}
+      className="desk-steam absolute max-w-none"
+      style={{ ...place, '--late': `${i * -3.1}s` } as React.CSSProperties}
+    />
+  ));
+}
+
 function Lying({ name, side, y, flipX, flipY }: Thing) {
   const { width, from } = PLACE[name];
   const at = { [side]: `${from}%`, top: `${y}%` };
@@ -49,6 +88,14 @@ function Lying({ name, side, y, flipX, flipY }: Thing) {
         }}
       />
       {name === 'candle' && glow}
+      {(name === 'candle' || name === 'cup') && (
+        <span
+          className="absolute aspect-square"
+          style={{ ...at, width: `${width}%`, transform: middle }}
+        >
+          {name === 'candle' ? <Flame late={side === 'left' ? 0 : -3.7} /> : <Steam />}
+        </span>
+      )}
     </>
   );
 }
@@ -60,20 +107,27 @@ interface Props {
   scene: LightScene | null;
   /** Whether anything lies on the table besides the book. */
   laid: boolean;
+  /** Whether flames and steam move. */
+  alive: boolean;
   onTap(): void;
 }
 
-/** The table itself, behind everything in the reader. Nothing on it ever moves. */
+/**
+ * The table itself, behind everything in the reader. Only a flame and some steam move on it,
+ * never the light that falls on the page.
+ */
 export const DeskTop = memo(function DeskTop({
   surface,
   dark,
   scene,
   laid,
+  alive,
   onTap,
 }: Props) {
   return (
     <div
       data-desk={surface}
+      data-alive={alive}
       aria-hidden="true"
       onClick={onTap}
       className="absolute inset-0 isolate -z-10 overflow-hidden bg-cover bg-center"

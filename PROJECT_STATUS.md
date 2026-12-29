@@ -115,7 +115,8 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   the window could agree in the reader's place. No way to inject any was found.
 - Pinching was tested with the events macOS sends, not with real fingers, and Control with a mouse
   wheel only in unit tests.
-- Turning a page on the table is instant. There is no page curl, because nothing moves while reading.
+- Turning a page on the table is instant. There is no page curl, because the page never moves while
+  reading. Only a candle flame and steam move, on the table beside it.
 - Not tried by hand: background sounds by ear, full screen, dropping files on the window, and
   whether the title bar sits clear of the window's buttons.
 

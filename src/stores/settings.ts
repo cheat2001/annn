@@ -88,6 +88,8 @@ export const DEFAULTS = {
     surface: 'oak' as 'oak' | 'walnut' | 'linen',
     /** A lamp or candle, a cup and a pencil. */
     things: true,
+    /** The flame and the steam move. The light on the page never does. */
+    alive: true,
     /** The table turned the light on, so it goes off with it. */
     lit: false,
   },

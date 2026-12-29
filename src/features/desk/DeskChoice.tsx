@@ -29,6 +29,17 @@ export function DeskChoice() {
           {t('desk.things')}
         </label>
       )}
+      {desk.on && desk.things && (
+        <label className="flex items-center gap-3 text-sm">
+          <input
+            type="checkbox"
+            className="size-4 accent-leaf"
+            checked={desk.alive}
+            onChange={(event) => change('desk', { alive: event.target.checked })}
+          />
+          {t('desk.alive')}
+        </label>
+      )}
       {desk.on && (
         <fieldset>
           <legend className="sr-only">{t('desk.surface')}</legend>

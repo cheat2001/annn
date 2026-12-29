@@ -192,6 +192,37 @@ test('lays the pages of a PDF on the table as whole sheets', async () => {
   );
 });
 
+test('a candle flame and steam move, but never the page, and can be stopped', async () => {
+  const browser = await reader.start('alive');
+  await click('label*=Light');
+  await reader.addFirstBooks('novel.epub');
+  await reader.openBook(NOVEL);
+  await browser.keys('d');
+  await sees('[data-desk]');
+  await browser.keys('L');
+  await click('span=Candlelight');
+  await sees('img[data-thing="flame"]');
+  await sees('img[data-thing="steam"]:first-child');
+  /** Whether what moves is on the table, and nothing else is. */
+  const moving = () =>
+    browser.execute(() => {
+      const endless = document
+        .getAnimations()
+        .filter((a) => a.effect.getTiming().iterations === Infinity);
+      return {
+        count: endless.length,
+        onTable: endless.every((a) => a.effect.target.closest('[data-desk]')),
+        still: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      };
+    });
+  const { count, onTable, still } = await moving();
+  assert.equal(onTable, true, 'something besides the table moves');
+  assert.equal(count > 0, !still);
+  await click('label*=Let candle flames');
+  await wait(async () => (await moving()).count === 0, 'the movement did not stop');
+  await sees('img[data-thing="flame"]');
+});
+
 test('panels keep the color of the page and its light', async () => {
   const browser = await reader.start('mood');
   await click('label*=Light');

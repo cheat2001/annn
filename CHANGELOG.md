@@ -2,6 +2,9 @@
 
 ## 0.1.1
 
+- Candle flames flicker and steam rises from the cup when a book lies on the table. The light on
+  the page stays still, and the reading light settings can stop the movement
+- A redrawn candle, lit by its own flame
 - PDF books open on macOS 15. In 0.1.0 they needed a newer macOS
 - Where the system cannot speak, as on Linux, ANNN says so plainly
 

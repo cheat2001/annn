@@ -507,6 +507,7 @@ export const en = {
   'desk.walnut': 'Walnut',
   'desk.linen': 'Linen',
   'desk.things': 'Show a lamp, a cup and a pencil',
+  'desk.alive': 'Let candle flames and steam move',
   'desk.help':
     'An EPUB opens as a book with facing pages. The pages of a PDF lie on the table as sheets.',
 

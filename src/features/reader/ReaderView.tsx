@@ -422,6 +422,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
           dark={colors.dark}
           scene={scene}
           laid={desk.things}
+          alive={desk.alive}
           onTap={tapTable}
         />
       )}

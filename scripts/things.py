@@ -1,5 +1,5 @@
 """Draws the things that lie on the table in public/desk: a lamp, a candle, a cup and a pencil,
-seen from above. Each is a small landscape of heights, lit from the top left; the app flips the
+seen from above, and the flame and steam that move over them. Each is a small landscape of heights, lit from the top left; the app flips the
 picture so that its shadow falls away from the reader's own light. Run only to change them:
 
     python3 scripts/things.py        (needs numpy and Pillow)
@@ -68,23 +68,37 @@ class Scene:
             lit = np.minimum(lit, np.clip(0.5 + clear * softness, 0, 1))
         return smooth(0, 1, lit)
 
-    def save(self, name, shade=0.62, softness=3.2, own_light=False):
+    def save(self, name, shade=0.62, softness=3.2, flame=None):
+        """`flame` is the height of the candle's own light, which stands in the middle."""
         dy, dx = np.gradient(self.z, 1 / self.unit)
         normal = np.stack([-dx, -dy, np.ones_like(dx)], -1)
         normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
-        # A flame lights itself, and would drown any other shadow.
-        lit = np.full_like(self.z, 0.75) if own_light else self.shadow(softness)
+        toward, lit = LIGHT, None
+        if flame:
+            # Every part faces the flame from its own side, and the far ones get less of it.
+            toward = np.stack([-self.x, -self.y, flame - self.z], -1)
+            far = np.linalg.norm(toward, axis=-1)
+            toward /= np.maximum(far, 1e-3)[..., None]
+            lit = np.minimum(1.7 / (1 + (far / 1.5) ** 2), 0.95)
+        else:
+            lit = self.shadow(softness)
         open_ = np.clip(1 - (self.blur(self.z, 0.22) - self.z) * 0.9, 0.35, 1)
-        facing = np.clip(normal @ LIGHT, 0, 1)
-        half = LIGHT + np.array([0, 0, 1])
-        half /= np.linalg.norm(half)
-        shine = np.clip(normal @ half, 0, 1)
-        light = (0.34 * open_ + 0.86 * facing * lit)[..., None]
+        facing = np.clip((normal * toward).sum(-1), 0, 1)
+        half = toward + np.array([0, 0, 1])
+        half /= np.linalg.norm(half, axis=-1, keepdims=True)
+        shine = np.clip((normal * half).sum(-1), 0, 1)
+        # Beside a flame even the sides that face away are lit by the wax and the brass.
+        room = 0.34 * open_ + (0.26 if flame else 0)
+        light = (room + 0.86 * facing * lit)[..., None]
         pixels = self.color * light
         # A tight glint from the lamp, and a broad one from the room.
         glint = shine**90 * 0.9 * lit + shine**14 * 0.16
         pixels += (glint * self.gloss)[..., None] + self.glow
-        ground = np.clip(1 - (0.2 + 0.8 * lit) * np.clip(1 - self.blur(self.z, 0.3) * 0.45, 0, 1), 0, 1)
+        if flame:
+            # Only the table right beside the dish is out of the flame's reach.
+            ground = np.clip(self.blur(self.solid * 1.0, 0.12), 0, 1)
+        else:
+            ground = np.clip(1 - (0.2 + 0.8 * lit) * np.clip(1 - self.blur(self.z, 0.3) * 0.45, 0, 1), 0, 1)
         alpha = np.where(self.solid, 1, ground * shade)
         # Fade at the border of the picture, so that no shadow is cut off.
         h, w = alpha.shape
@@ -92,13 +106,18 @@ class Scene:
         edge = np.minimum(edge, np.minimum(np.arange(w), np.arange(w)[::-1])[None, :]) / self.unit
         alpha = np.where(self.solid, alpha, alpha * smooth(0, 0.35, edge))
         pixels = np.where(self.solid[..., None], np.clip(pixels, 0, 1), 0)
-        flat = np.concatenate([pixels * alpha[..., None], alpha[..., None]], -1)
-        flat = flat.reshape(h // OVER, OVER, w // OVER, OVER, 4).mean((1, 3))
-        a = flat[..., 3:]
-        out = np.concatenate([np.where(a > 0, flat[..., :3] / np.maximum(a, 1e-4), 0), a], -1)
-        image = Image.fromarray((np.clip(out, 0, 1) * 255).round().astype(np.uint8))
-        image.save(OUT / f"{name}.webp", quality=86, alpha_quality=90, method=6)
-        print(name, image.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
+        write(name, pixels, alpha)
+
+
+def write(name, pixels, alpha):
+    h, w = alpha.shape
+    flat = np.concatenate([pixels * alpha[..., None], alpha[..., None]], -1)
+    flat = flat.reshape(h // OVER, OVER, w // OVER, OVER, 4).mean((1, 3))
+    a = flat[..., 3:]
+    out = np.concatenate([np.where(a > 0, flat[..., :3] / np.maximum(a, 1e-4), 0), a], -1)
+    image = Image.fromarray((np.clip(out, 0, 1) * 255).round().astype(np.uint8))
+    image.save(OUT / f"{name}.webp", quality=94, alpha_quality=96, method=6)
+    print(name, image.size, (OUT / f"{name}.webp").stat().st_size // 1024, "KB")
 
 
 def cup():
@@ -168,29 +187,67 @@ def lamp():
 
 
 def candle():
-    s = Scene(4.2, 4.2, 124)
+    s = Scene(4.2, 4.2, 150)
     r = np.hypot(s.x, s.y)
-    brass, wax = rgb("#a97c3a"), rgb("#f2dfb8")
-    dish = 0.08 + 0.3 * smooth(0.95, 1.4, r) - 0.25 * smooth(1.42, 1.5, r)
-    s.add(r < 1.48, dish, brass, 0.8)
-    s.add(r < 0.6, np.full_like(r, 0.42), brass, 0.8)
-    wave = 0.46 + 0.02 * np.sin(np.arctan2(s.y, s.x) * 3)
-    body = 1.2 - 0.12 * smooth(0.3, 0.12, r) + 0.05 * smooth(0.3, 0.36, r) - 0.2 * smooth(0.4, 0.47, r)
-    s.add(r < wave, body, wax, 0.3)
-    # Wax near the flame is lit from inside.
-    s.glow += (smooth(0.5, 0.0, r) * 0.55)[..., None] * rgb("#ffb347")
-    s.glow += (smooth(1.5, 0.45, r) * (r > wave) * (r < 1.48) * 0.22)[..., None] * rgb("#ffb347")
-    # The flame leans up the picture, as it does when seen from a chair.
-    rise = np.clip((0.14 - s.y) / 1.0, 0, 1)
-    side = 0.2 * np.sqrt(np.clip(rise * 4, 0, 1)) * (1 - rise) ** 0.75 + 1e-3
-    flame = smooth(1.15, 0.55, np.abs(s.x) / side) * (s.y < 0.14) * (s.y > -0.86)
-    core = smooth(0.9, 0.1, np.abs(s.x) / side) * smooth(1.0, 0.25, rise) * flame
-    s.color = s.color * (1 - flame[..., None])
-    s.gloss *= 1 - flame
-    s.glow = s.glow * (1 - flame[..., None]) + flame[..., None] * rgb("#ff9d2e") * 1.0
-    s.glow += core[..., None] * np.array([0.1, 0.36, 0.62], np.float32)
-    s.save("candle", shade=0.6, own_light=True)
+    turn = np.arctan2(s.y, s.x)
+    brass, wax = rgb("#94652c"), rgb("#d9b67c")
+    dish = 0.08 + 0.34 * smooth(0.8, 1.42, r) - 0.2 * smooth(1.42, 1.54, r)
+    s.add(r < 1.48, dish, brass, 0.26)
+    s.add(r < 0.66, 0.3 - 0.16 * smooth(0.54, 0.68, r), brass, 0.26)
+    # Soft wax: a pool around the wick, a rounded lip, and one place where it ran over.
+    edge = 0.5 + 0.014 * np.sin(turn * 3 + 0.6) + 0.045 * np.exp(-(((turn - 0.9) / 0.28) ** 2))
+    near = r / edge
+    body = 1.16 - 0.1 * smooth(0.72, 0.5, near) - 0.2 * np.clip((near - 0.74) / 0.26, 0, 1) ** 2
+    s.add(near < 1, body, wax, 0.25)
+    pool = smooth(0.7, 0.6, near)
+    s.gloss = np.where(near < 1, 0.04 + 0.1 * pool, s.gloss)
+    # Wax glows from inside, most of all near the flame.
+    s.glow += (smooth(1.5, 0.0, near) * 0.3)[..., None] * rgb("#ffa545")
+    wick = smooth(0.05, 0.032, np.hypot(s.x, (s.y + 0.02) * 0.6))[..., None]
+    s.color = s.color * (1 - wick) + rgb("#2b1a10") * wick
+    s.glow *= 1 - wick
+    s.save("candle", shade=0.5, flame=1.75)
 
 
-for draw in (cup, pencil, lamp, candle):
+def flame():
+    """Leans up the picture, as it does when seen from a chair. Its foot is at the wick."""
+    s = Scene(1.4, 2.2, 190)
+    foot, top = 0.86, -0.92
+    rise = (foot - s.y) / (foot - top)
+    inside = np.clip(rise, 1e-4, 1)
+    # Round below, widest at a third of the way up, and drawn out to a point.
+    half = 0.285 * (inside / 0.3) ** 0.5 * np.clip((1 - inside) / 0.7, 0, 1) ** 1.15
+    away = np.abs(s.x) / np.maximum(half, 1e-3)
+    within = (rise > 0) & (rise < 1)
+    shape = smooth(1.12, 0.72, away) * within
+    # Hot and pale in the middle, amber at the rim and the tip, thin and blue at the foot.
+    heat = np.clip(1 - away**2 * 0.8, 0, 1) * smooth(1.0, 0.35, rise)
+    color = rgb("#ff8f1f") + (rgb("#ffd36b") - rgb("#ff8f1f")) * smooth(0.05, 0.5, heat)[..., None]
+    color = color + (rgb("#fff6dc") - color) * smooth(0.45, 0.95, heat)[..., None]
+    blue = (smooth(0.17, 0.02, rise) * 0.7)[..., None]
+    color = color * (1 - blue) + rgb("#6f8fd6") * blue
+    alpha = shape * (0.55 + 0.45 * smooth(0.02, 0.22, rise)) * smooth(1.0, 0.82, rise)
+    # The air around it shines a little.
+    halo = 0.34 * np.exp(-((s.x / 0.3) ** 2) - ((s.y + 0.02) / 0.52) ** 2)
+    border = np.minimum(0.7 - np.abs(s.x), 1.1 - np.abs(s.y))
+    halo *= smooth(0, 0.3, border)
+    whole = alpha + halo * (1 - alpha)
+    mixed = color * alpha[..., None] + rgb("#ffb65c") * (halo * (1 - alpha))[..., None]
+    write("flame", mixed / np.maximum(whole, 1e-4)[..., None], whole)
+
+
+def steam():
+    """One wisp, thin and folded. The app lets a few of them rise, one after another."""
+    s = Scene(1.6, 2.6, 110)
+    up = (1.3 - s.y) / 2.6
+    fade = smooth(0.0, 0.3, up) * smooth(1.0, 0.5, up)
+    wisp = np.zeros_like(s.x)
+    for bend, turn, wide, strong in ((0.2, 0.0, 0.2, 0.55), (0.15, 1.3, 0.09, 0.5), (0.24, 2.6, 0.07, 0.4)):
+        middle = bend * np.sin(up * 5.2 + turn) * (0.35 + up)
+        wisp += strong * np.exp(-(((s.x - middle) / (wide * (0.6 + up))) ** 2))
+    alpha = np.clip(wisp, 0, 1) * fade * smooth(0, 0.3, 0.8 - np.abs(s.x)) * 0.8
+    write("steam", np.broadcast_to(rgb("#fffaf2"), s.color.shape), alpha)
+
+
+for draw in (cup, pencil, lamp, candle, flame, steam):
     draw()
