@@ -6,3 +6,4 @@ src-tauri/icons
 src/vendor
 public/pdfjs
 data/khmer.json
+website/public/google*.html
