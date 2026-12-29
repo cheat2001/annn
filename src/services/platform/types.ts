@@ -54,6 +54,34 @@ export type ImportEvent =
   | { type: 'finished'; outcome: 'added' | 'alreadyThere' }
   | { type: 'failed'; name: string; error: { kind: string; message: string } };
 
+export type HighlightColor = 'amber' | 'green' | 'blue' | 'rose';
+
+export interface NewAnnotation {
+  kind: 'highlight' | 'bookmark';
+  color: HighlightColor;
+  location: string;
+  text: string;
+  before: string;
+  after: string;
+  chapter: string;
+  progress: number;
+  note: string;
+}
+
+export interface Annotation extends NewAnnotation {
+  id: number;
+  bookId: number;
+  /** `unchecked` after the file changed; `lost` when its words could not be found. */
+  state: 'ok' | 'unchecked' | 'lost';
+  createdAt: string;
+}
+
+export interface ImportedNotes {
+  added: number;
+  skipped: number;
+  missingBooks: string[];
+}
+
 const ERROR_KINDS = [
   'io',
   'fileMissing',
@@ -68,6 +96,8 @@ const ERROR_KINDS = [
   'badImage',
   'nameTaken',
   'blockedLink',
+  'badBackup',
+  'badNotesFile',
   'unknown',
 ] as const;
 

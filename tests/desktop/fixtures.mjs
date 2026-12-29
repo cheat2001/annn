@@ -86,7 +86,8 @@ const sentences = [
   'It is a curious thing, she thought, that a story can wait for you.',
 ];
 
-export function writeNovel(path) {
+/** `preface` goes before everything in the first chapter, as in a new edition. */
+export function writeNovel(path, { preface = '', cut = '' } = {}) {
   const paragraphs = (chapter) =>
     Array.from({ length: 40 }, (_, p) => {
       const text = sentences
@@ -98,7 +99,13 @@ export function writeNovel(path) {
     title: 'The Lamp by the River',
     author: 'A. Reader',
     chapters: [
-      { title: 'Evening', body: `<h1>Evening</h1>${paragraphs(1)}` },
+      {
+        title: 'Evening',
+        body: `<h1>Evening</h1>${preface}<p>Only the heron saw the boat leave.</p><p>A green door stood open.</p>${paragraphs(1)}`.replace(
+          cut,
+          '',
+        ),
+      },
       { title: 'Night', body: `<h1>Night</h1>${paragraphs(2)}` },
       {
         title: 'ព្រឹក',

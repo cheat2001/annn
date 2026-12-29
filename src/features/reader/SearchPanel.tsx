@@ -7,8 +7,14 @@ import { Panel } from './Panel';
 
 const MAX_HITS = 300;
 
-export function SearchPanel({ engine, onClose }: { engine: Engine; onClose(): void }) {
-  const [query, setQuery] = useState('');
+interface Props {
+  engine: Engine;
+  initial?: string;
+  onClose(): void;
+}
+
+export function SearchPanel({ engine, initial = '', onClose }: Props) {
+  const [query, setQuery] = useState(initial);
   const [hits, setHits] = useState<SearchHit[]>([]);
   const [progress, setProgress] = useState<number | null>(null);
   const [selected, setSelected] = useState(-1);

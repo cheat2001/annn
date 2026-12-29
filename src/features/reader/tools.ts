@@ -1,4 +1,6 @@
 import {
+  Bookmark,
+  NotebookPen,
   EyeOff,
   Keyboard,
   LampDesk,
@@ -14,6 +16,8 @@ import type { Action } from './shortcuts';
 
 export type Tool =
   | 'contents'
+  | 'notes'
+  | 'bookmark'
   | 'search'
   | 'style'
   | 'lightPanel'
@@ -34,6 +38,8 @@ interface ToolButton {
 
 export const TOOLS: ToolButton[] = [
   { name: 'contents', label: 'reader.contents', icon: TableOfContents, panel: true },
+  { name: 'notes', label: 'notes.title', icon: NotebookPen, panel: true },
+  { name: 'bookmark', label: 'bookmark.add', icon: Bookmark },
   { name: 'search', label: 'search.title', icon: Search, panel: true },
   { name: 'style', label: 'style.title', icon: Type, panel: true },
   { name: 'lightPanel', label: 'light.title', icon: LampDesk, panel: true },

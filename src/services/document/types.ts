@@ -112,6 +112,10 @@ export interface Engine {
    */
   resolve(anchor: Anchor): Promise<string | null>;
   showMarks(marks: Mark[]): void;
+  /** The text at the top of what is on screen, for a bookmark. */
+  anchorHere(): Promise<Anchor | null>;
+  /** Whether a location is on screen now. */
+  shows(location: string): boolean;
   /** Draws a small picture of a page. Only for documents with pages. */
   thumbnail?(page: number, width: number): Promise<HTMLCanvasElement>;
   destroy(): void;

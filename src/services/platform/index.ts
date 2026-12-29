@@ -3,6 +3,10 @@ import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   toPlatformError,
+  type Annotation,
+  type HighlightColor,
+  type ImportedNotes,
+  type NewAnnotation,
   type AppInfo,
   type Book,
   type BookPatch,
@@ -65,6 +69,23 @@ export const platform = {
       title: encodeURIComponent(title),
       author: encodeURIComponent(author),
     }),
+
+  listAnnotations: (bookId?: number) =>
+    call<Annotation[]>('list_annotations', { bookId: bookId ?? null }),
+  addAnnotation: (bookId: number, annotation: NewAnnotation) =>
+    call<Annotation>('add_annotation', { bookId, annotation }),
+  updateAnnotation: (id: number, patch: { color?: HighlightColor; note?: string }) =>
+    call<Annotation>('update_annotation', { id, ...patch }),
+  settleAnnotation: (id: number, location: string | null) =>
+    call<Annotation>('settle_annotation', { id, location }),
+  removeAnnotation: (id: number) => call<void>('remove_annotation', { id }),
+
+  exportNotes: (format: 'markdown' | 'json', name: string) =>
+    call<boolean>('export_notes', { format, name }),
+  importNotes: () => call<ImportedNotes | null>('import_notes'),
+  createBackup: (name: string) => call<boolean>('create_backup', { name }),
+  restoreBackup: () => call<boolean>('restore_backup'),
+  checkData: () => call<string[]>('check_data'),
 
   startSession: (bookId: number, day: string) =>
     call<number>('start_session', { bookId, day }),

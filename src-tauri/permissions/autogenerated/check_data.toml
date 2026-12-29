@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-check-data"
+description = "Enables the check_data command without any pre-configured scope."
+commands.allow = ["check_data"]
+
+[[permission]]
+identifier = "deny-check-data"
+description = "Denies the check_data command without any pre-configured scope."
+commands.deny = ["check_data"]

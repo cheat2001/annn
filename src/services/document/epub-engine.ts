@@ -7,7 +7,8 @@ import {
   type Relocation,
   type TocItem,
 } from '@/vendor/foliate-js/view.js';
-import { CONTEXT, findAnchor, sameText } from './anchors';
+import { collapse, compare, isCFI } from '@/vendor/foliate-js/epubcfi.js';
+import { BOOKMARK_TEXT, CONTEXT, findAnchor, sameText } from './anchors';
 import { fontFaces, readerCss } from './reader-css';
 import type {
   Anchor,
@@ -43,6 +44,17 @@ function textNodes(root: Node) {
     text += node.data;
   }
   return { nodes, text };
+}
+
+/** Where a point in the document falls in its joined text. */
+function textOffset(root: Node, container: Node, offset: number): number {
+  const range = root.ownerDocument!.createRange();
+  range.selectNodeContents(root);
+  range.setEnd(container, offset);
+  const { nodes } = textNodes(root);
+  const last = nodes.findLast(({ node }) => range.intersectsNode(node));
+  if (!last) return 0;
+  return last.start + (last.node === container ? offset : last.node.data.length);
 }
 
 export function rangeAt(root: Node, start: number, end: number): Range {
@@ -123,6 +135,7 @@ export class EpubEngine implements Engine {
   #marks: Mark[] = [];
   #fonts = fontFaces(location.origin);
   #section = 0;
+  #here: Relocation | null = null;
 
   constructor(view: View, events: EngineEvents) {
     this.#view = view;
@@ -148,6 +161,7 @@ export class EpubEngine implements Engine {
 
     view.addEventListener('relocate', (event) => {
       const { detail } = event as CustomEvent<Relocation>;
+      this.#here = detail;
       this.#section = detail.section?.current ?? this.#section;
       events.onPlace({
         location: detail.cfi,
@@ -332,6 +346,27 @@ export class EpubEngine implements Engine {
       }
     }
     return found.length === 1 ? found[0]! : null;
+  }
+
+  async anchorHere() {
+    const { cfi, range } = this.#here ?? {};
+    if (!cfi || !range) return null;
+    const anchor = anchorFor(range, cfi);
+    // A page of words is more than a bookmark needs; its beginning identifies it.
+    const text = anchor.text.trimStart().slice(0, BOOKMARK_TEXT);
+    if (text.trim() === '') return { location: cfi, text: '', before: '', after: '' };
+    const { body } = range.startContainer.ownerDocument!;
+    const skipped = anchor.text.length - anchor.text.trimStart().length;
+    const start = textOffset(body, range.startContainer, range.startOffset) + skipped;
+    const words = rangeAt(body, start, start + text.length);
+    return anchorFor(words, this.#view.getCFI(this.#section, words));
+  }
+
+  shows(location: string) {
+    const cfi = this.#here?.cfi;
+    if (!cfi || !isCFI.test(location)) return false;
+    const at = collapse(location);
+    return compare(collapse(cfi), at) <= 0 && compare(at, collapse(cfi, true)) < 0;
   }
 
   showMarks(marks: Mark[]) {

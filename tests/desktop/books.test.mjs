@@ -1,47 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { launch } from './app.mjs';
 import { writeHostile, writeNovel, writePdf } from './fixtures.mjs';
+import { Reader } from './reader.mjs';
 
-const root = mkdtempSync(join(tmpdir(), 'annn-e2e-'));
-const file = (name) => join(root, name);
-const choice = file('choice.txt');
+const reader = new Reader();
+const { file, choose, text, wait, inChapter } = reader;
+const openBook = (title) => reader.openBook(title);
 const requests = [];
 const server = createServer((request, response) => {
   requests.push(request.url);
   response.end();
 });
-let app;
 let browser;
 
-/** Tells the app what its file dialog should return. */
-const choose = (...names) => writeFileSync(choice, names.map(file).join('\n'));
-
 async function start() {
-  app = await launch(file('data'), { env: { ANNN_E2E_CHOICE_FILE: choice } });
-  ({ browser } = app);
-}
-
-const text = (selector) => browser.$(selector).getText();
-const wait = (check, message) =>
-  browser.waitUntil(check, { timeout: 15_000, interval: 150, timeoutMsg: message });
-
-/** Reads something from the open EPUB chapter. Sent whole, as the app forbids eval. */
-const inChapter = (read) =>
-  browser.execute(`
-    const view = document.querySelector('foliate-view');
-    const doc = view?.renderer?.getContents()[0]?.doc;
-    return doc ? (${read})(doc) : null;`);
-
-async function openBook(title) {
-  await browser.$(`button[aria-label="Read ${title}"]`).click();
-  await browser
-    .$('input[aria-label="Position in book"]')
-    .waitForExist({ timeout: 15_000 });
+  browser = await reader.start();
 }
 
 before(async () => {
@@ -51,10 +26,10 @@ before(async () => {
   writePdf(file('atlas.pdf'), { title: 'A Small Atlas', pages: 60 });
   writeFileSync(file('notes.epub'), 'not a book at all');
 });
-afterEach(() => app?.quit());
+afterEach(reader.quit);
 after(() => {
   server.close();
-  rmSync(root, { recursive: true, force: true });
+  reader.cleanUp();
 });
 
 test('imports books and explains the ones it cannot read', async () => {
@@ -90,7 +65,7 @@ test('reads an EPUB and returns to the same place after a restart', async () => 
   assert.ok(Number(saved) > 0.3, `expected to be in chapter two, not at ${saved}`);
   await browser.$('button[aria-label="Back to library"]').click();
   await browser.$('button=Continue reading').waitForExist();
-  await app.quit();
+  await reader.quit();
 
   await start();
   await openBook('The Lamp by the River');
@@ -238,7 +213,7 @@ test('lights the page, keeps a preset and remembers it after a restart', async (
   const before = await glow();
   // Settings are saved shortly after the last change.
   await browser.pause(700);
-  await app.quit();
+  await reader.quit();
 
   await start();
   await openBook('The Lamp by the River');

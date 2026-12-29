@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-settle-annotation"
+description = "Enables the settle_annotation command without any pre-configured scope."
+commands.allow = ["settle_annotation"]
+
+[[permission]]
+identifier = "deny-settle-annotation"
+description = "Denies the settle_annotation command without any pre-configured scope."
+commands.deny = ["settle_annotation"]

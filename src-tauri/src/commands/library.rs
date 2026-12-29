@@ -21,14 +21,14 @@ type Db<'a> = State<'a, Database>;
 
 /// Desktop tests cannot operate a native file dialog, so they name the files here.
 #[cfg(feature = "e2e")]
-fn test_choice() -> Option<Vec<PathBuf>> {
+pub fn test_choice() -> Option<Vec<PathBuf>> {
     let list = std::env::var_os("ANNN_E2E_CHOICE_FILE")?;
     let list = std::fs::read_to_string(list).ok()?;
     Some(list.lines().map(PathBuf::from).collect())
 }
 
 #[cfg(not(feature = "e2e"))]
-fn test_choice() -> Option<Vec<PathBuf>> {
+pub fn test_choice() -> Option<Vec<PathBuf>> {
     None
 }
 

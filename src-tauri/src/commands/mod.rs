@@ -1,7 +1,8 @@
 //! The complete surface the interface can call. Keep these thin: validate,
-//! delegate, return. New commands must also be listed in `build.rs` and allowed
-//! in `capabilities/default.json`.
+//! delegate, return. Run `pnpm commands` after adding one.
 
+pub mod annotations;
 pub mod app;
+pub mod data;
 pub mod library;
 pub mod reading;

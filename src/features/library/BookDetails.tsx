@@ -14,6 +14,7 @@ const FIELDS = ['title', 'author', 'publisher', 'published', 'language'] as cons
 export function BookDetails({ book, onClose }: { book: Book; onClose(): void }) {
   const { collections, replace, load } = useLibrary();
   const [removing, setRemoving] = useState(false);
+  const [notes, setNotes] = useState(0);
 
   /** Runs an action that may return the updated book. */
   const run = async (action: Promise<Book | null | void>) => {
@@ -46,6 +47,13 @@ export function BookDetails({ book, onClose }: { book: Book; onClose(): void }) 
         <p className="leading-relaxed text-ink-soft">
           {t(book.managed ? 'book.remove.body.managed' : 'book.remove.body')}
         </p>
+        {notes > 0 && (
+          <p className="mt-3 leading-relaxed">
+            {notes === 1
+              ? t('book.remove.notes.one')
+              : t('book.remove.notes', { count: notes })}
+          </p>
+        )}
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="quiet" onClick={() => setRemoving(false)}>
             {t('action.cancel')}
@@ -153,7 +161,17 @@ export function BookDetails({ book, onClose }: { book: Book; onClose(): void }) 
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
-            <Button variant="danger" onClick={() => setRemoving(true)}>
+            <Button
+              variant="danger"
+              onClick={async () => {
+                try {
+                  setNotes((await platform.listAnnotations(book.id)).length);
+                  setRemoving(true);
+                } catch (error) {
+                  notify.error(error);
+                }
+              }}
+            >
               {t('book.remove')}
             </Button>
             <Button type="submit">{t('action.save')}</Button>

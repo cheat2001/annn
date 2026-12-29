@@ -43,3 +43,18 @@ test('compares passages regardless of white space', () => {
   expect(sameText('a  b\nc', ' a b c ')).toBe(true);
   expect(sameText('a b', 'a c')).toBe(false);
 });
+
+test('a unique sentence survives when everything around it changes', () => {
+  const anchor = {
+    location: '',
+    text: 'Only the heron saw the boat leave.',
+    before: 'Evening',
+    after: 'A green door stood open.',
+  };
+  const now = 'A new preface. Only the heron saw the boat leave. Something else follows.';
+  expect(findAnchor(now, anchor)?.start).toBe(15);
+  // Twice, with no neighbour to tell them apart, is a guess.
+  expect(findAnchor(`${now} ${now}`, anchor)).toBeNull();
+  // A short phrase is never distinct enough on its own.
+  expect(findAnchor('He saw the boat go.', { ...anchor, text: 'the boat' })).toBeNull();
+});

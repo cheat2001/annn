@@ -9,10 +9,14 @@ import { Soundscape } from '@/features/focus/sounds';
 import { TimerBadge } from '@/features/focus/TimerBadge';
 import { AmbientLight } from '@/features/light/AmbientLight';
 import { LightPanel } from '@/features/light/LightPanel';
+import { MarkEditor } from '@/features/notes/MarkEditor';
+import { NotesPanel } from '@/features/notes/NotesPanel';
+import { SelectionMenu } from '@/features/notes/SelectionMenu';
+import { useAnnotations } from '@/features/notes/useAnnotations';
 import { useDarkTheme } from '@/hooks/useDarkTheme';
 import { t } from '@/i18n';
-import type { Engine, Place } from '@/services/document/types';
-import { platform } from '@/services/platform';
+import type { Engine, Place, Rect, TextSelection } from '@/services/document/types';
+import { platform, type HighlightColor } from '@/services/platform';
 import { useNavigation } from '@/stores/navigation';
 import { notify } from '@/stores/notices';
 import { useSettings } from '@/stores/settings';
@@ -30,7 +34,7 @@ import { useReadingTime } from './useReadingTime';
 /** Explaining how to bring the controls back once per launch is enough. */
 let hinted = false;
 
-type PanelName = 'contents' | 'search' | 'style' | 'lightPanel' | 'focus';
+type PanelName = 'contents' | 'search' | 'style' | 'lightPanel' | 'focus' | 'notes';
 
 function placeText({ progress, page, minutesLeft }: Place): string {
   const parts = [
@@ -65,6 +69,10 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const [panel, setPanel] = useState<PanelName | null>(null);
   const [controls, setControls] = useState(true);
   const [help, setHelp] = useState(false);
+  const [searchFor, setSearchFor] = useState('');
+  const [popup, setPopup] = useState<
+    { selection: TextSelection } | { markId: number; near: Rect } | null
+  >(null);
   const [password, setPassword] = useState<{
     wrong: boolean;
     answer(password: string | null): void;
@@ -81,10 +89,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
       case 'contents':
       case 'search':
       case 'style':
+      case 'notes':
       case 'lightPanel':
       case 'focus':
         setControls(true);
         return setPanel((open) => (open === action ? null : action));
+      case 'bookmark':
+        return void toggleBookmark();
       case 'light':
         return change('light', { on: !light.on });
       case 'ruler':
@@ -109,7 +120,8 @@ export function ReaderView({ bookId }: { bookId: number }) {
       case 'help':
         return setHelp(true);
       case 'close':
-        if (panel) setPanel(null);
+        if (popup) closePopup();
+        else if (panel) setPanel(null);
         else if (!controls) setControls(true);
         else closeBook();
     }
@@ -132,8 +144,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
     host,
     {
       onKey,
-      onSelection: () => {},
-      onMark: () => {},
+      onSelection: (selection) => {
+        // Writing a note takes the focus, and with it the selection.
+        setPopup((open) =>
+          selection ? { selection } : open && 'markId' in open ? open : null,
+        );
+      },
+      onMark: (markId, near) => setPopup({ markId, near }),
       onActivity: (y) => {
         touch();
         if (y === undefined || !host.current) return;
@@ -141,7 +158,8 @@ export function ReaderView({ bookId }: { bookId: number }) {
         moveGuide.current(() => y - top);
       },
       onTap: () => {
-        if (panel) setPanel(null);
+        if (popup) setPopup(null);
+        else if (panel) setPanel(null);
         else setControls((shown) => !shown);
       },
       onExternalLink: (url) => void platform.openLink(url).catch(notify.error),
@@ -160,6 +178,35 @@ export function ReaderView({ bookId }: { bookId: number }) {
       }),
   );
   const touch = useReadingTime(bookId, engine !== null);
+
+  const notes = useAnnotations(bookId, engine);
+  const here = {
+    chapter: place?.chapter ?? '',
+    progress: place?.progress ?? 0,
+  };
+  const bookmarks = notes.annotations.filter(
+    ({ kind, state, location }) =>
+      kind === 'bookmark' && state === 'ok' && engine?.shows(location),
+  );
+
+  const closePopup = () => {
+    setPopup(null);
+    engine?.clearSelection();
+  };
+  const highlight = async (selection: TextSelection, color: HighlightColor) => {
+    const { anchor } = selection;
+    return notes.add({ ...anchor, ...here, kind: 'highlight', color, note: '' });
+  };
+  const toggleBookmark = async () => {
+    if (!engine) return;
+    if (bookmarks.length > 0) {
+      for (const { id } of bookmarks) await notes.remove(id);
+      return;
+    }
+    const anchor = await engine.anchorHere();
+    if (anchor)
+      await notes.add({ ...anchor, ...here, kind: 'bookmark', color: 'amber', note: '' });
+  };
   // PDFs have no line height of their own to ask for; this suits most of them.
   const lineHeight = book?.format === 'pdf' ? 26 : style.fontSize * style.lineHeight;
 
@@ -206,6 +253,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
     return () => removeEventListener('keydown', listener);
   }, []);
 
+  const marked =
+    popup && 'markId' in popup
+      ? notes.annotations.find(({ id }) => id === popup.markId)
+      : undefined;
+
   const bar = `flex shrink-0 items-center gap-1 transition-opacity duration-200 ease-calm ${
     controls ? '' : 'pointer-events-none opacity-0'
   }`;
@@ -240,16 +292,23 @@ export function ReaderView({ bookId }: { bookId: number }) {
           <>
             <TimerBadge />
             {TOOLS.filter(({ name }) => !hiddenTools.includes(name)).map(
-              ({ name, label, icon: Icon, panel: opens }) => (
-                <IconButton
-                  key={name}
-                  label={t(label)}
-                  active={opens && panel === name}
-                  onClick={() => run(name)}
-                >
-                  <Icon size={18} aria-hidden="true" />
-                </IconButton>
-              ),
+              ({ name, label, icon: Icon, panel: opens }) => {
+                const marked = name === 'bookmark' && bookmarks.length > 0;
+                return (
+                  <IconButton
+                    key={name}
+                    label={t(marked ? 'bookmark.remove' : label)}
+                    active={opens && panel === name}
+                    onClick={() => run(name)}
+                  >
+                    <Icon
+                      size={18}
+                      aria-hidden="true"
+                      className={marked ? 'fill-lamp text-lamp' : ''}
+                    />
+                  </IconButton>
+                );
+              },
             )}
           </>
         )}
@@ -289,8 +348,25 @@ export function ReaderView({ bookId }: { bookId: number }) {
           <LightPanel colors={colors} onClose={() => setPanel(null)} />
         )}
         {panel === 'focus' && <FocusPanel onClose={() => setPanel(null)} />}
+        {engine && panel === 'notes' && (
+          <NotesPanel
+            annotations={notes.annotations}
+            onGo={({ location }) => void engine.goTo(location)}
+            onRemove={(id) => void notes.remove(id)}
+            onSearch={(text) => {
+              setSearchFor(text);
+              setPanel('search');
+            }}
+            onClose={() => setPanel(null)}
+          />
+        )}
         {engine && panel === 'search' && (
-          <SearchPanel engine={engine} onClose={() => setPanel(null)} />
+          <SearchPanel
+            key={searchFor}
+            engine={engine}
+            initial={searchFor}
+            onClose={() => setPanel(null)}
+          />
         )}
         {engine && book && panel === 'style' && (
           <StylePanel
@@ -335,6 +411,34 @@ export function ReaderView({ bookId }: { bookId: number }) {
 
       {/* Over the bars too: a lamp lights the desk as well as the page. */}
       {light.on && <AmbientLight scene={light.scene} colors={colors} />}
+
+      {popup && 'selection' in popup && (
+        <SelectionMenu
+          selection={popup.selection}
+          onHighlight={(color) =>
+            void highlight(popup.selection, color).then((made) => made && closePopup())
+          }
+          onNote={async () => {
+            const made = await highlight(popup.selection, 'amber');
+            if (!made) return;
+            engine?.clearSelection();
+            setPopup({ markId: made.id, near: popup.selection.rect });
+          }}
+          onDone={closePopup}
+        />
+      )}
+      {marked && popup && 'markId' in popup && (
+        <MarkEditor
+          key={marked.id}
+          annotation={marked}
+          near={popup.near}
+          onChange={(patch) => void notes.update(marked.id, patch)}
+          onRemove={() => {
+            setPopup(null);
+            void notes.remove(marked.id);
+          }}
+        />
+      )}
 
       {help && <ShortcutsDialog onClose={() => setHelp(false)} />}
       {password && <PasswordDialog wrong={password.wrong} onAnswer={password.answer} />}

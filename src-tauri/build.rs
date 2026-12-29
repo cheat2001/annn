@@ -2,11 +2,21 @@ fn main() {
     // Listing commands here makes Tauri deny any that a capability does not allow.
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
+            "list_annotations",
+            "add_annotation",
+            "update_annotation",
+            "settle_annotation",
+            "remove_annotation",
             "get_preferences",
             "update_preferences",
             "get_app_info",
             "get_settings",
             "save_setting",
+            "export_notes",
+            "import_notes",
+            "create_backup",
+            "restore_backup",
+            "check_data",
             "choose_books",
             "import_books",
             "list_books",

@@ -28,6 +28,10 @@ pub enum AppError {
     BadImage(#[from] image::ImageError),
     #[error("only web and mail links can be opened")]
     BlockedLink,
+    #[error("{0}")]
+    BadBackup(String),
+    #[error("{0}")]
+    BadNotesFile(String),
     #[error("that name is already used")]
     NameTaken,
 }
@@ -47,6 +51,8 @@ impl AppError {
             Self::DifferentFile => "differentFile",
             Self::BadImage(_) => "badImage",
             Self::BlockedLink => "blockedLink",
+            Self::BadBackup(_) => "badBackup",
+            Self::BadNotesFile(_) => "badNotesFile",
             Self::NameTaken => "nameTaken",
         }
     }

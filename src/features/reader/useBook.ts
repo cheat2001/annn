@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Engine, EngineEvents, Place } from '@/services/document/types';
+import { useNavigation } from '@/stores/navigation';
 import {
   platform,
   toPlatformError,
@@ -85,7 +86,7 @@ export function useBook(
         }
         if (closed) return engine.destroy();
         latest.current.prepare(engine);
-        await engine.start(book.location);
+        await engine.start(useNavigation.getState().location ?? book.location);
         if (!closed) setState((old) => ({ ...old, engine }));
       } catch (error) {
         console.error(error);

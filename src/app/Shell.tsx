@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { LibraryView } from '@/features/library/LibraryView';
+import { NotesView } from '@/features/notes/NotesView';
 import { SettingsView } from '@/features/settings/SettingsView';
 import { t } from '@/i18n';
 import { platform } from '@/services/platform';
@@ -8,6 +9,7 @@ import { useNavigation, type View } from '@/stores/navigation';
 
 const VIEWS: Record<View, ComponentType> = {
   library: LibraryView,
+  notes: NotesView,
   settings: SettingsView,
 };
 

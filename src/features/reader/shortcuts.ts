@@ -7,6 +7,8 @@ export type Action =
   | 'contents'
   | 'search'
   | 'style'
+  | 'notes'
+  | 'bookmark'
   | 'light'
   | 'lightPanel'
   | 'focus'
@@ -40,6 +42,8 @@ export const SHORTCUTS: Shortcut[] = [
   { action: 'contents', keys: ['c'], shown: 'C' },
   { action: 'search', keys: ['/', 'mod+f'], shown: `/  ${MOD}F` },
   { action: 'style', keys: ['t'], shown: 'T' },
+  { action: 'notes', keys: ['n'], shown: 'N' },
+  { action: 'bookmark', keys: ['b'], shown: 'B' },
   { action: 'light', keys: ['l'], shown: 'L' },
   { action: 'lightPanel', keys: ['shift+l'], shown: 'Shift+L' },
   { action: 'focus', keys: ['o'], shown: 'O' },

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-remove-annotation"
+description = "Enables the remove_annotation command without any pre-configured scope."
+commands.allow = ["remove_annotation"]
+
+[[permission]]
+identifier = "deny-remove-annotation"
+description = "Denies the remove_annotation command without any pre-configured scope."
+commands.deny = ["remove_annotation"]

@@ -1,6 +1,9 @@
+pub mod annotations;
+pub mod backup;
 pub mod books;
 pub mod collections;
 mod migrations;
+pub mod notes_file;
 pub mod preferences;
 pub mod sessions;
 
@@ -45,6 +48,16 @@ impl Database {
             empty => empty.insert(open(&self.dir)?),
         };
         work(conn)
+    }
+
+    /// Closes the database while `work` changes its file. It opens again when next used.
+    pub fn while_closed<T>(&self, work: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
+        let mut guard = self.conn.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(conn) = guard.take() {
+            // Fold the write-ahead log in, so the file alone is the whole database.
+            conn.pragma_update(None, "journal_mode", "DELETE")?;
+        }
+        work(&self.dir.join(FILE_NAME))
     }
 }
 

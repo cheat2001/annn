@@ -3,7 +3,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { remote } from 'webdriverio';
 
-const PORT = 4445;
+// Test files run side by side, each in its own process with its own app.
+const PORT = 20_000 + (process.pid % 20_000);
 const DEFAULT_BINARY = fileURLToPath(
   new URL(
     `../../src-tauri/target/debug/annn${process.platform === 'win32' ? '.exe' : ''}`,

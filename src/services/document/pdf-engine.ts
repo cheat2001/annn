@@ -1,7 +1,7 @@
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 import type { Book } from '@/services/platform';
 import type { ReaderStyle, Settings } from '@/stores/settings';
-import { CONTEXT, findAnchor, sameText } from './anchors';
+import { BOOKMARK_TEXT, CONTEXT, findAnchor, sameText } from './anchors';
 import './pdf.css';
 import {
   findAll,
@@ -667,7 +667,10 @@ export class PdfEngine implements Engine {
 
   async resolve(anchor: Anchor) {
     const range = parseRange(anchor.location);
-    if (!range) return null;
+    if (!range) {
+      const place = parsePlace(anchor.location);
+      return place && place.page <= this.pdf.numPages ? anchor.location : null;
+    }
     const { startPage, start, endPage, end } = range;
     const last = this.pdf.numPages;
     if (endPage <= last) {
@@ -694,6 +697,24 @@ export class PdfEngine implements Engine {
     }
     return found[0] ?? null;
   }
+
+  async anchorHere() {
+    const { page, offset } = this.#place();
+    const { text } = await this.#text(page);
+    // A scanned page has no words to check, so only the page itself is kept.
+    if (text.trim() === '') {
+      return { location: placeLocation(page, offset), text: '', before: '', after: '' };
+    }
+    const end = Math.min(BOOKMARK_TEXT, text.length);
+    return {
+      location: rangeLocation({ startPage: page, start: 0, endPage: page, end }),
+      text: text.slice(0, end),
+      before: '',
+      after: text.slice(end, end + CONTEXT),
+    };
+  }
+
+  shows = (location: string) => parsePlace(location)?.page === this.#current;
 
   showMarks(marks: Mark[]) {
     this.#marks = marks;

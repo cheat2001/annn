@@ -1,6 +1,12 @@
 import type { Anchor } from './types';
 
-export const CONTEXT = 48;
+/** Characters kept on each side: enough to recognise a place, and to quote its sentence. */
+export const CONTEXT = 120;
+/** How much of a page's opening words a bookmark remembers. */
+export const BOOKMARK_TEXT = 100;
+
+/** Characters, not counting spaces, that make a passage unlikely to recur by chance. */
+const DISTINCT = 20;
 
 const squash = (text: string) => text.replace(/\s+/g, ' ').trim();
 
@@ -48,7 +54,9 @@ export function findAnchor(
 
   let best: { at: number; score: number } | null = null;
   let tied = false;
+  let places = 0;
   for (let at = out.indexOf(words); at !== -1; at = out.indexOf(words, at + 1)) {
+    places++;
     const end = at + words.length;
     const score =
       sharedEnd(before, out.slice(Math.max(0, at - before.length), at)) +
@@ -62,10 +70,11 @@ export function findAnchor(
   }
   if (!best || tied) return null;
 
-  // A long passage identifies itself. A short one needs its neighbours to agree.
+  // A sentence found once identifies itself. Anything shorter, or found more than once,
+  // needs its neighbours to agree.
   const context = before.length + after.length;
-  if (words.length < 40 && context > 0 && best.score < Math.min(12, context / 2))
-    return null;
+  const distinct = places === 1 && words.length >= DISTINCT;
+  if (!distinct && context > 0 && best.score < Math.min(12, context / 2)) return null;
   return {
     start: origin[best.at]!,
     end: origin[best.at + words.length - 1]! + 1,

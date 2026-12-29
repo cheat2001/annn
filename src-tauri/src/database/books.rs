@@ -3,7 +3,7 @@ use std::{collections::HashMap, fs, path::Path};
 use rusqlite::{Connection, OptionalExtension, Row, params, types::Type};
 use serde::{Deserialize, Serialize};
 
-use super::Database;
+use super::{Database, annotations};
 use crate::{
     error::{AppError, Result},
     library::import::{Fingerprint, fingerprint, modified},
@@ -348,6 +348,9 @@ pub fn open(database: &Database, id: i64) -> Result<Opened> {
                  WHERE id = ?1",
                 params![id, print.hash, print.size, print.modified],
             )?;
+            if changed {
+                annotations::distrust(conn, id)?;
+            }
             Ok(())
         })?;
     }

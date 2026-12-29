@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
 import { usePreferences } from '@/stores/preferences';
+import { DataSection } from './DataSection';
 import { ThemePicker } from './ThemePicker';
 
 export function SettingsView() {
@@ -44,6 +45,8 @@ export function SettingsView() {
               </span>
             </label>
           </section>
+
+          <DataSection />
 
           <section className="mt-10 border-t border-line pt-8">
             <h2 className="font-medium">{t('settings.about')}</h2>

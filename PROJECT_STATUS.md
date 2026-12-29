@@ -2,7 +2,7 @@
 
 Last updated: 29 December 2026
 
-**Current milestone:** 6, Annotations. Phases 1 to 5 work on macOS. Windows and Linux are
+**Current milestone:** 7, Dictionary and vocabulary. Phases 1 to 6 work on macOS. Windows and Linux are
 unverified.
 
 ## Works today
@@ -13,18 +13,20 @@ unverified.
   thumbnails, password-protected PDFs, keyboard shortcuts, full screen, controls that hide
 - **Reading light:** eight positions, six amounts, six presets, saved presets
 - **Focus:** ruler, spotlight, timer, generated background sounds, customizable toolbar
+- **Notes:** highlights in four colors, notes, bookmarks, a searchable notes screen. When a book's
+  file changes, each one is checked against its words, and marked for review if they are gone
+- **Data:** backup, restore, integrity check, Markdown and JSON export, JSON import
 - Reading time is recorded for the statistics that come in phase 10
 
 ## Not built yet
 
-| Phase | Scope                                                         |
-| ----- | ------------------------------------------------------------- |
-| 6     | Highlights, notes, bookmarks, plus backup, restore and export |
-| 7     | Dictionary (English definitions first) and vocabulary         |
-| 8     | AI assistant                                                  |
-| 9     | AI command-line tools                                         |
-| 10    | Text-to-speech and statistics                                 |
-| 11    | Quality and release                                           |
+| Phase | Scope                                                 |
+| ----- | ----------------------------------------------------- |
+| 7     | Dictionary (English definitions first) and vocabulary |
+| 8     | AI assistant                                          |
+| 9     | AI command-line tools                                 |
+| 10    | Text-to-speech and statistics                         |
+| 11    | Quality and release                                   |
 
 Two changes from the original roadmap: backup and export moved up to phase 6, when there are
 notes worth losing, and reading sessions are recorded from phase 3 so statistics have history.
@@ -35,9 +37,9 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
-| Rust                                | 25    |
-| Unit (Vitest)                       | 25    |
-| Real app window, with real restarts | 11    |
+| Rust                                | 31    |
+| Unit (Vitest)                       | 28    |
+| Real app window, with real restarts | 15    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and made no network requests.
 Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light on or off.
@@ -58,4 +60,4 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-Phase 6: highlights, notes and bookmarks with reliable anchors, then backup and export.
+Phase 7: an offline dictionary, saved words and review sessions.

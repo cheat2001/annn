@@ -75,6 +75,8 @@ export const en = {
   'book.remove.title': 'Remove “{title}”?',
   'book.remove.body':
     'Your reading position for this book will be deleted. The file itself stays where it is.',
+  'book.remove.notes': 'Its {count} notes and bookmarks will be deleted too.',
+  'book.remove.notes.one': 'Its note or bookmark will be deleted too.',
   'book.remove.body.managed':
     'Your reading position and ANNN’s copy of this book will be deleted. The file you added it from isn’t touched.',
 
@@ -149,6 +151,70 @@ export const en = {
   'style.zoom.out': 'Zoom out',
   'style.reset': 'Reset to defaults',
 
+  'nav.notes': 'Notes',
+
+  'notes.title': 'Notes',
+  'notes.search': 'Search notes',
+  'notes.empty.title': 'No notes yet',
+  'notes.empty.body':
+    'Select text while reading to highlight it or add a note. Press B to bookmark a page.',
+  'notes.empty.book':
+    'Select text to highlight it or add a note. Press B to bookmark a page.',
+  'notes.none': 'No notes match.',
+  'notes.filter': 'Show',
+  'notes.filter.all': 'Everything',
+  'notes.filter.note': 'With notes',
+  'notes.filter.highlight': 'Highlights',
+  'notes.filter.bookmark': 'Bookmarks',
+  'notes.filter.lost': 'Needs review',
+  'notes.export': 'Export',
+  'notes.exported': 'Notes exported.',
+  'notes.file': 'ANNN notes',
+  'notes.bookmark': 'Bookmark',
+  'notes.lost':
+    'The book’s file changed and this passage can’t be found. Your note is safe, but it isn’t shown on the page.',
+  'notes.lost.search': 'Search for it',
+  'notes.lostCount': '{count} notes no longer match this file. See Notes.',
+  'notes.lostOne': '1 note no longer matches this file. See Notes.',
+
+  'mark.menu': 'Selected text',
+  'mark.edit': 'Highlight',
+  'mark.color.amber': 'Amber',
+  'mark.color.green': 'Green',
+  'mark.color.blue': 'Blue',
+  'mark.color.rose': 'Rose',
+  'mark.highlight': 'Highlight in {color}',
+  'mark.note': 'Add a note',
+  'mark.note.label': 'Note',
+  'mark.note.placeholder': 'Write a note',
+  'mark.copy': 'Copy',
+  'mark.copied': 'Copied.',
+  'mark.remove': 'Delete highlight',
+  'mark.remove.bookmark': 'Delete bookmark',
+
+  'bookmark.add': 'Bookmark this page',
+  'bookmark.remove': 'Remove bookmark',
+
+  'data.title': 'Backup and export',
+  'data.backup': 'Back up library',
+  'data.backup.help':
+    'Saves your library, notes, settings and reading history in one file, with any books ANNN keeps copies of. Books kept elsewhere are not included.',
+  'data.backup.done': 'Backup saved.',
+  'data.backup.name': 'ANNN backup {date}',
+  'data.restore': 'Restore from backup',
+  'data.restore.title': 'Replace this library?',
+  'data.restore.body':
+    'Everything in ANNN now will be replaced by what is in the backup. ANNN keeps the current library beside it as annn-before-restore.db.',
+  'data.restore.choose': 'Choose backup',
+  'data.export.markdown': 'Export notes as Markdown',
+  'data.export.json': 'Export notes as JSON',
+  'data.import': 'Import notes',
+  'data.import.done': '{added} notes imported, {skipped} already here.',
+  'data.import.missing': 'Not in your library, so skipped: {titles}',
+  'data.check': 'Check library data',
+  'data.check.good': 'Your library data is healthy.',
+  'data.check.bad': 'Problems found. Restoring a backup may help.',
+
   'light.title': 'Reading light',
   'light.on': 'Light on',
   'light.presets': 'Presets',
@@ -209,6 +275,8 @@ export const en = {
 
   'toolbar.title': 'Toolbar buttons',
 
+  'shortcuts.notes': 'Notes',
+  'shortcuts.bookmark': 'Add or remove a bookmark',
   'shortcuts.light': 'Reading light on or off',
   'shortcuts.lightPanel': 'Reading light settings',
   'shortcuts.focus': 'Focus tools',
@@ -276,6 +344,8 @@ export const en = {
   'error.kind.badImage': 'That image can’t be used. Try a JPEG or PNG file.',
   'error.kind.blockedLink':
     'ANNN only opens web and email links from books, to keep you safe.',
+  'error.kind.badBackup': 'That isn’t a backup ANNN can use. Nothing was changed.',
+  'error.kind.badNotesFile': 'That isn’t a notes file from ANNN. Nothing was changed.',
   'error.kind.nameTaken': 'That name is already used or is blank. Choose another.',
   'error.kind.unknown': 'Something unexpected went wrong.',
 } as const;

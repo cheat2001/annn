@@ -56,11 +56,21 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::annotations::list_annotations,
+            commands::annotations::add_annotation,
+            commands::annotations::update_annotation,
+            commands::annotations::settle_annotation,
+            commands::annotations::remove_annotation,
             commands::app::get_preferences,
             commands::app::update_preferences,
             commands::app::get_app_info,
             commands::app::get_settings,
             commands::app::save_setting,
+            commands::data::export_notes,
+            commands::data::import_notes,
+            commands::data::create_backup,
+            commands::data::restore_backup,
+            commands::data::check_data,
             commands::library::choose_books,
             commands::library::import_books,
             commands::library::list_books,
