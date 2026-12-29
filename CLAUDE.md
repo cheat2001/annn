@@ -78,8 +78,9 @@ to `platform`.
   dropped them (`commands/picked.rs`). A program's full command is confirmed in a system dialog.
 - Backups are hostile too. `restore` accepts only ANNN's exact tables, without triggers, and
   clears consent and programs. Only files directly in the books folder count as ANNN's copies.
-- The policy cannot stop `<link rel="preconnect">`. `epub-guard.ts` removes it, so a new way to
-  show book content must go through it as well.
+- The policy cannot stop `<link rel="preconnect">`, nor the connection Chromium (Windows) opens for a
+  frame it then blocks. `epub-guard.ts` removes both, so a new way to show book content must go
+  through it as well.
 - The `e2e` feature embeds a WebDriver server. Never enable it in a release build.
 
 ## Design

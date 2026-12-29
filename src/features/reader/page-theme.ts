@@ -31,11 +31,18 @@ export function pageTheme(colors: PageColors, scene: LightScene | null) {
   // One step above the page, as a sheet lying on it would be.
   surface = mix(surface, WHITE, colors.dark ? 0.05 : 0.14);
 
-  const ink = toRgb(colors.ink);
-  const soft = (on: Rgb) => mix(on, ink, 0.78);
-  const reads = (on: Rgb) => contrast(toHex(on), toHex(soft(on))) >= ENOUGH;
-  for (let i = 0; i < 60 && !reads(surface); i++)
-    surface = mix(surface, colors.dark ? BLACK : WHITE, 0.05);
+  // The words give way before the colour does. A surface bleached until the page's own ink
+  // could be read on it would shine beside a page in warm light.
+  const [far, near] = colors.dark ? [WHITE, BLACK] : [BLACK, WHITE];
+  let ink = toRgb(colors.ink);
+  let part = 0.78;
+  const soft = () => mix(surface, ink, part);
+  const reads = () => contrast(toHex(surface), toHex(soft())) >= ENOUGH;
+  for (let i = 0; i < 12 && !reads(); i++) {
+    ink = mix(ink, far, 0.12);
+    part = Math.min(0.92, part + 0.02);
+  }
+  for (let i = 0; i < 60 && !reads(); i++) surface = mix(surface, near, 0.05);
 
   let danger = toRgb(colors.dark ? '#ec9c90' : '#9b2f25');
   for (let i = 0; i < 40 && contrast(toHex(danger), toHex(surface)) < ENOUGH; i++)
@@ -43,12 +50,16 @@ export function pageTheme(colors: PageColors, scene: LightScene | null) {
 
   return {
     '--surface': toHex(surface),
-    '--ink': colors.ink,
-    '--ink-soft': toHex(soft(surface)),
+    '--ink': toHex(ink),
+    '--ink-soft': toHex(soft()),
     '--line': toHex(mix(surface, ink, 0.17)),
     '--leaf': toHex(mix(surface, ink, 0.88)),
     '--leaf-hover': toHex(ink),
     '--on-leaf': toHex(surface),
     '--danger': toHex(danger),
+    // Behind a window, the room gets darker, not greyer.
+    '--veil': `rgb(${mix(BLACK, surface, colors.dark ? 0 : 0.12)
+      .map(Math.round)
+      .join(' ')} / ${colors.dark ? 0.5 : 0.3})`,
   };
 }

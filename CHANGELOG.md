@@ -2,6 +2,9 @@
 
 ## 0.1.1
 
+- Security: on Windows, a book could connect to a server just by being opened, through a frame that
+  points outside the book. Such frames are now taken out
+- Windows such as the keyboard shortcuts take the color of the page and its light
 - Candle flames flicker and steam rises from the cup when a book lies on the table. The light on
   the page stays still, and the reading light settings can stop the movement
 - A redrawn candle, lit by its own flame

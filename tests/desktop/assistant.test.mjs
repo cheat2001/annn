@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { basename, delimiter } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
 import { writeNovel } from './fixtures.mjs';
 import { Reader } from './reader.mjs';
@@ -74,10 +75,11 @@ await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
 const reader = new Reader({
   ANNN_E2E_AI_URL: `http://127.0.0.1:${server.address().port}`,
   get PATH() {
-    return `${reader.file('bin')}:${process.env.PATH}`;
+    return `${reader.file('bin')}${delimiter}${process.env.PATH}`;
   },
 });
 const { file, click, sees, wait, reads } = reader;
+const TOOL = process.platform === 'win32' ? 'bin/claude.cmd' : 'bin/claude';
 const asked = () => seen.filter(({ path }) => !path.endsWith('/models'));
 
 before(() => {
@@ -85,17 +87,33 @@ before(() => {
   // Stands in for Claude Code, found first because its folder leads the PATH.
   mkdirSync(file('bin'));
   writeFileSync(
-    file('bin/claude'),
-    `#!/bin/sh
-[ "$1" = --version ] && echo '9.9.9 (Stand-in)' && exit
-cat > '${file('question.txt')}'
-grep -q '^wait$' '${file('question.txt')}' && sleep 30
-mv '${file('question.txt')}' '${file('asked.txt')}'
-echo '{"type":"stream_event","event":{"delta":{"type":"text_delta","text":"Answered by a tool"}}}'
-echo '{"type":"result","is_error":false,"stop_reason":"end_turn"}'
+    file('bin/claude.mjs'),
+    `import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { setTimeout as sleep } from 'node:timers/promises';
+if (process.argv[2] === '--version') {
+  console.log('9.9.9 (Stand-in)');
+  process.exit();
+}
+const [question, asked] = ${JSON.stringify([file('question.txt'), file('asked.txt')])};
+writeFileSync(question, readFileSync(0));
+if (/^wait\\r?$/m.test(readFileSync(question, 'utf8'))) await sleep(30_000);
+renameSync(question, asked);
+console.log('{"type":"stream_event","event":{"delta":{"type":"text_delta","text":"Answered by a tool"}}}');
+console.log('{"type":"result","is_error":false,"stop_reason":"end_turn"}');
 `,
-    { mode: 0o755 },
   );
+  // Started the way npm starts its programs on each system.
+  if (process.platform === 'win32')
+    writeFileSync(
+      file(TOOL),
+      `@"${process.execPath}" "${file('bin/claude.mjs')}" %*\r\n`,
+    );
+  else
+    writeFileSync(
+      file(TOOL),
+      `#!/bin/sh\nexec '${process.execPath}' '${file('bin/claude.mjs')}' "$@"\n`,
+      { mode: 0o755 },
+    );
 });
 afterEach(reader.quit);
 after(() => {
@@ -212,13 +230,13 @@ test('uses a command-line tool, and names it before sending anything', async () 
   await click('button=Save');
   await reads('Asks you before sending anything to Claude Code');
 
-  reader.choose('bin/claude');
+  reader.choose(TOOL);
   await click('button=Use an AI tool you have');
   await click('button[aria-label="Choose the file for Another program"]');
   await browser.$('dialog textarea').setValue('--version');
   await click('button=Save');
-  await reads('bin/claude --version');
-  await click('button[aria-label$="bin/claude"]');
+  await reads(`${basename(TOOL)} --version`);
+  await click(`button[aria-label$="${basename(TOOL)}"]`);
   await click('button=Remove');
   await browser.$('dialog').waitForExist({ reverse: true });
 

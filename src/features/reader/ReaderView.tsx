@@ -648,8 +648,14 @@ export function ReaderView({ bookId }: { bookId: number }) {
         />
       )}
 
-      {help && <ShortcutsDialog onClose={() => setHelp(false)} />}
-      {password && <PasswordDialog wrong={password.wrong} onAnswer={password.answer} />}
+      {/* Windows open above the light, so they take the colour the page has under it. */}
+      <div
+        className="contents"
+        style={{ '--paper': theme['--surface'] } as React.CSSProperties}
+      >
+        {help && <ShortcutsDialog onClose={() => setHelp(false)} />}
+        {password && <PasswordDialog wrong={password.wrong} onAnswer={password.answer} />}
+      </div>
     </div>
   );
 }

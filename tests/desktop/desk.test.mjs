@@ -66,16 +66,25 @@ test('pinching zooms a PDF around the fingers', async () => {
         if (!page) return null;
         const box = page.getBoundingClientRect();
         const part = [(x - box.left) / box.width, (y - box.top) / box.height];
-        const { scrollLeft, scrollWidth, clientWidth } =
-          document.querySelector('.pdf-scroller');
-        const scroller = `${scrollLeft} of ${scrollWidth} in ${clientWidth}`;
-        return { width: box.width, part, scroller };
+        return { width: box.width, part };
       },
       x,
       y,
     );
   const [x, y] = [420, 330];
   const before = await under(x, y);
+  await browser.execute(() => {
+    const scroller = document.querySelector('.pdf-scroller');
+    const steps = (window.steps = []);
+    const until = performance.now() + 1500;
+    const note = () => {
+      const { scrollLeft, scrollTop, scrollWidth, clientWidth, clientHeight } = scroller;
+      const now = [scrollLeft, scrollTop, scrollWidth, clientWidth, clientHeight].join();
+      if (steps.at(-1) !== now) steps.push(now);
+      if (performance.now() < until) requestAnimationFrame(note);
+    };
+    note();
+  });
   await browser.execute(
     `(${PINCH})(document.querySelector('.pdf-canvas'), ${x}, ${y}, [1.2, 1.4]);`,
   );
@@ -83,11 +92,12 @@ test('pinching zooms a PDF around the fingers', async () => {
     async () => Math.abs((await under(x, y)).width / before.width - 1.4) < 0.02,
     'the page did not grow',
   );
-  const { part, scroller } = await under(x, y);
+  const { part } = await under(x, y);
+  const steps = await browser.execute(() => window.steps.join(' | '));
   part.forEach((value, i) =>
     assert.ok(
       Math.abs(value - before.part[i]) < 0.01,
-      `moved: ${before.part} to ${part}, scrolled ${scroller}`,
+      `moved: ${before.part} to ${part}, scrolled ${steps}`,
     ),
   );
 });
@@ -247,6 +257,19 @@ test('panels keep the color of the page and its light', async () => {
   await browser.keys('L');
   await click('span=Candlelight');
   await wait(async () => (await warmth()) > sepia + 0.08, 'the panel ignored the light');
+  await browser.keys('Escape');
+  // A window opens above the light, and must not shine beside the page.
+  await browser.keys('c');
+  await browser.keys('?');
+  await sees('dialog[open]');
+  const [window, panel] = await browser.execute(() =>
+    ['dialog', 'aside'].map(
+      (name) => getComputedStyle(document.querySelector(name)).backgroundColor,
+    ),
+  );
+  assert.equal(window, panel);
+  await click('dialog button[aria-label="Close"]');
+  await browser.$('dialog').waitForExist({ reverse: true });
   await browser.keys('Escape');
   await click('button[aria-label="Back to library"]');
   await sees('button=Add books');

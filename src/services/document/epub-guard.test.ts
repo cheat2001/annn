@@ -22,6 +22,30 @@ test('takes out what contacts a server, and keeps styles', () => {
   expect(doc.querySelector('p')?.textContent).toBe('Text');
 });
 
+test('takes out frames that lead outside the book', () => {
+  const frame = (address: string, tag = 'iframe', name = 'src') => {
+    const doc = new DOMParser().parseFromString('<p>Text</p>', 'text/html');
+    const element = doc.body.appendChild(doc.createElement(tag));
+    element.setAttribute(name, address);
+    disarm(doc);
+    return element.getAttribute(name);
+  };
+  for (const address of [
+    'https://one.example/',
+    '//two.example/',
+    '\\\\three.example/',
+    ' ht\ntps://four.example/',
+    'https:five.example',
+    'data:text/html,six',
+  ]) {
+    expect(frame(address), address).toBeNull();
+    expect(frame(address, 'object', 'data'), address).toBeNull();
+    expect(frame(address, 'embed'), address).toBeNull();
+  }
+  for (const address of ['page.xhtml', '../video/one.xhtml#part', '/OEBPS/two.xhtml'])
+    expect(frame(address)).toBe(address);
+});
+
 test('refuses pages that would not be looked through', () => {
   for (const type of [
     'application/xhtml+xml',

@@ -22,8 +22,10 @@ const hush = () =>
   reader.browser.execute(() => {
     const speak = SpeechSynthesis.prototype.speak;
     window.said = [];
+    window.failures = [];
     SpeechSynthesis.prototype.speak = function (utterance) {
       utterance.volume = 0;
+      utterance.addEventListener('error', ({ error }) => window.failures.push(error));
       window.said.push([utterance.text, utterance.voice?.name, utterance.rate]);
       speak.call(this, utterance);
     };
@@ -55,7 +57,12 @@ test('reads a chapter aloud, follows it on the page, and stops', async () => {
   await hush();
   await browser.keys('p');
   await sees('button[aria-label="Pause"]');
-  await wait(async () => (await said()).length >= 3, 'it did not go on by itself');
+  await wait(async () => (await said()).length >= 3, 'it did not go on by itself').catch(
+    async (error) => {
+      error.message += `\nSpeech failed with: ${await reader.browser.execute(() => window.failures.join())}`;
+      throw error;
+    },
+  );
   assert.equal((await said())[0][0], 'Evening');
   assert.equal((await said())[1][0], 'Only the heron saw the boat leave.');
   await wait(async () => (await marked('annn-word')) !== '', 'no word was marked');
@@ -140,7 +147,9 @@ test('reads a PDF from one page to the next', { skip: silent }, async () => {
 });
 
 test('shows reading history, and forgets it when asked', async () => {
-  const browser = await reader.start();
+  // Its own library, because the tests before it count as reading.
+  const browser = await reader.start('history');
+  await reader.addFirstBooks('novel.epub');
   await click('button=History');
   await reads('Time you spend reading will show up here');
   await browser.execute(async () => {
