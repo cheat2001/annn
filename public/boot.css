@@ -1,0 +1,33 @@
+/*
+ * Loading screen only. Colours mirror src/styles/tokens.css. The app sets
+ * data-theme when it takes over, which switches these rules off.
+ */
+html:not([data-theme]) {
+  background: #f3f4ef;
+  color: #17352f;
+}
+.boot {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+.boot-light {
+  fill: #e0a23c;
+  animation: boot-light 1.8s ease-in-out infinite alternate;
+}
+@keyframes boot-light {
+  from {
+    opacity: 0.35;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    background: #111614;
+    color: #dfe5dd;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-light {
+    animation: none;
+  }
+}

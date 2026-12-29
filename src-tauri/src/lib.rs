@@ -1,0 +1,56 @@
+mod commands;
+mod database;
+mod error;
+
+use std::path::PathBuf;
+
+use tauri::{App, Manager, Theme as WindowTheme};
+
+use database::{Database, preferences::Theme};
+
+/// Where ANNN keeps its database. Debug builds can redirect it with
+/// `ANNN_DATA_DIR`, so tests never touch a reader's real library.
+fn data_dir(app: &App) -> tauri::Result<PathBuf> {
+    #[cfg(debug_assertions)]
+    if let Some(dir) = std::env::var_os("ANNN_DATA_DIR") {
+        return Ok(PathBuf::from(dir));
+    }
+    app.path().app_data_dir()
+}
+
+fn window_theme(theme: Theme) -> Option<WindowTheme> {
+    match theme {
+        Theme::System => None,
+        Theme::Light => Some(WindowTheme::Light),
+        Theme::Dark => Some(WindowTheme::Dark),
+    }
+}
+
+pub fn run() {
+    let builder = tauri::Builder::default();
+
+    #[cfg(feature = "e2e")]
+    let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
+
+    builder
+        .setup(|app| {
+            // A database that fails to open must not stop the window from
+            // appearing: the interface explains the problem and offers a retry.
+            let database = Database::new(data_dir(app)?);
+            if let Ok(prefs) = database.with(|conn| database::preferences::load(conn))
+                && let Some(window) = app.get_webview_window("main")
+            {
+                // Set before first paint, so a dark reader never sees a white flash.
+                window.set_theme(window_theme(prefs.theme))?;
+            }
+            app.manage(database);
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::get_preferences,
+            commands::update_preferences,
+            commands::get_app_info,
+        ])
+        .run(tauri::generate_context!())
+        .expect("ANNN could not start its window");
+}
