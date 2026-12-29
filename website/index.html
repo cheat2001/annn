@@ -3,20 +3,20 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ANNN (អាន): free EPUB and PDF reader for Mac, with a Khmer dictionary</title>
+    <title>ANNN (អាន): free EPUB and PDF reader for Mac, Windows and Linux</title>
     <meta
       name="description"
-      content="Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
+      content="Read EPUB and PDF books on your computer like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
     />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ANNN" />
     <meta
       property="og:title"
-      content="ANNN (អាន): free EPUB and PDF reader for Mac, with a Khmer dictionary"
+      content="ANNN (អាន): free EPUB and PDF reader for Mac, Windows and Linux"
     />
     <meta
       property="og:description"
-      content="Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
+      content="Read EPUB and PDF books on your computer like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
     />
     <meta property="og:url" content="https://annn-app.web.app/" />
     <meta property="og:image" content="https://annn-app.web.app/og.jpg" />
@@ -35,7 +35,7 @@
         "@type": "SoftwareApplication",
         "name": "ANNN",
         "alternateName": "អាន",
-        "description": "Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary.",
+        "description": "Read EPUB and PDF books on your computer like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary.",
         "url": "https://annn-app.web.app/",
         "image": "https://annn-app.web.app/og.jpg",
         "applicationCategory": "EducationalApplication",
@@ -83,17 +83,18 @@
           <div>
             <h1>The reading app that feels like a real book</h1>
             <p>
-              ANNN is a free app for your Mac. Open your EPUB and PDF books on a wooden
-              table, under a warm lamp, with nothing around to distract you.
+              ANNN is a free app for Mac, Windows and Linux. Open your EPUB and PDF books
+              on a wooden table, under a warm lamp, with nothing around to distract you.
             </p>
             <p class="act">
-              <a class="button" href="#download">Download for Mac</a>
+              <a class="button" href="#download">Download ANNN</a>
               <a class="quiet" href="https://github.com/cheat2001/annn"
                 >See the code on GitHub</a
               >
             </p>
             <p class="small">
-              Free and open source. For macOS 15 or later, on Apple silicon.
+              Free and open source. The Windows and Linux versions are early test
+              versions.
             </p>
           </div>
           <div class="name">
@@ -306,7 +307,10 @@
           </div>
           <div>
             <dt>Reading aloud</dt>
-            <dd>Your Mac’s own voices, with each word marked as it is spoken.</dd>
+            <dd>
+              Your computer’s own voices, with each word marked as it is spoken. Not on
+              Linux yet.
+            </dd>
           </div>
           <div>
             <dt>Your own look</dt>
@@ -396,30 +400,50 @@
         <section class="download">
           <div>
             <h2>Get ANNN</h2>
+            <p>Version 0.2.0. Free, with nothing to sign up for.</p>
+            <ul class="systems">
+              <li>
+                <div>
+                  <h3>Mac</h3>
+                  <p>macOS 15 or later, with Apple silicon (M1 or newer).</p>
+                </div>
+                <a
+                  class="button"
+                  href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_aarch64.dmg"
+                  >Download <span>for Mac (19 MB)</span></a
+                >
+              </li>
+              <li>
+                <div>
+                  <h3>Windows</h3>
+                  <p>64-bit. An early test version.</p>
+                </div>
+                <a
+                  class="button"
+                  href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_x64-setup.exe"
+                  >Download <span>for Windows (15 MB)</span></a
+                >
+              </li>
+              <li>
+                <div>
+                  <h3>Linux</h3>
+                  <p>
+                    64-bit, Ubuntu 24.04 or newer. An early test version, which cannot
+                    read aloud.
+                  </p>
+                </div>
+                <a
+                  class="button"
+                  href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_amd64.AppImage"
+                  >Download <span>for Linux (95 MB)</span></a
+                >
+              </li>
+            </ul>
             <p>
-              Version 0.2.0, an early version. You need macOS 15 or later and a Mac with
-              Apple silicon (M1 or newer).
-            </p>
-            <p class="act">
-              <a
-                class="button"
-                href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_aarch64.dmg"
-                >Download for Mac (19 MB)</a
-              >
-            </p>
-            <p>
-              <strong>Early test versions:</strong>
-              <a
-                href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_x64-setup.exe"
-                >Windows</a
-              >
-              or
-              <a
-                href="https://github.com/cheat2001/annn/releases/download/v0.2.0/ANNN_0.2.0_amd64.AppImage"
-                >Linux</a
-              >. They pass our automatic tests, but nobody has used them by hand yet.
+              The test versions pass our automatic tests, but nobody has used them by hand
+              yet. Please
               <a href="https://github.com/cheat2001/annn/issues"
-                >Tell us what goes wrong</a
+                >tell us what goes wrong</a
               >.
             </p>
           </div>
@@ -427,8 +451,9 @@
             <h3>Opening it the first time</h3>
             <p>
               ANNN is not registered with Apple or Microsoft yet, so your computer may
-              stop it once. Only continue if you downloaded it from here. On a Mac:
+              stop it once. Only continue if you downloaded it from here.
             </p>
+            <h4>Mac</h4>
             <ol>
               <li>Open the download and drag ANNN to Applications.</li>
               <li>Open ANNN, and close the warning.</li>
@@ -437,7 +462,15 @@
                 Open Anyway.
               </li>
             </ol>
-            <p>On Windows, choose More info, then Run anyway.</p>
+            <h4>Windows</h4>
+            <p>Open the download. At the warning, choose More info, then Run anyway.</p>
+            <h4>Linux</h4>
+            <p>
+              In the file’s properties, allow it to run as a program. Then open it. There
+              is also a .deb file on the
+              <a href="https://github.com/cheat2001/annn/releases/latest">release page</a
+              >.
+            </p>
           </div>
         </section>
         <footer>

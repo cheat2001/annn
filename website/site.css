@@ -435,8 +435,61 @@ figcaption {
   margin-top: 1.25rem;
 }
 
-.act + p {
-  margin-top: 1.5rem;
+.systems {
+  max-width: 34rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.systems li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.systems h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.systems p {
+  margin-top: 0.15rem;
+  font-size: 1rem;
+}
+
+.systems .button {
+  flex: none;
+  padding: 0.7rem 1.25rem;
+}
+
+/* Said by a screen reader, where three links called "Download" would be a riddle. */
+.systems .button span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.systems + p {
+  max-width: 34rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgb(255 255 255 / 0.15);
+}
+
+.first h4 {
+  margin: 1.5rem 0 0;
+  color: #f3f4ef;
+  font-weight: 600;
+}
+
+.first h4 + p,
+.first h4 + ol {
+  margin-top: 0.35rem;
 }
 
 .first h3 {
