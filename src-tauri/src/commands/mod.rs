@@ -6,5 +6,6 @@ pub mod app;
 pub mod assistant;
 pub mod data;
 pub mod library;
+pub mod picked;
 pub mod reading;
 pub mod words;

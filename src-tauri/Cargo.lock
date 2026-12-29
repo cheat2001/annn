@@ -65,6 +65,7 @@ dependencies = [
  "anthropic",
  "image",
  "keyring",
+ "objc2",
  "percent-encoding",
  "reqwest",
  "roxmltree",

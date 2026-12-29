@@ -73,7 +73,12 @@ to `platform`.
   its own tools off, `@` is replaced (Claude Code and Gemini read files named after it), and the
   text starts with ANNN's words (Aider runs a message that starts with `!`). After changing any of
   this, run `real_tools_answer_without_reading_files` for each tool.
-- A program's path can only be saved if the reader picked it in the system's file dialog.
+- Books are read and programs are run only if the reader picked them in the system's dialog or
+  dropped them (`commands/picked.rs`). A program's full command is confirmed in a system dialog.
+- Backups are hostile too. `restore` accepts only ANNN's exact tables, without triggers, and
+  clears consent and programs. Only files directly in the books folder count as ANNN's copies.
+- The policy cannot stop `<link rel="preconnect">`. `epub-guard.ts` removes it, so a new way to
+  show book content must go through it as well.
 - The `e2e` feature embeds a WebDriver server. Never enable it in a release build.
 
 ## Design
@@ -85,6 +90,7 @@ to `platform`.
 - Hanken Grotesk for the interface, Literata for titles and reading, Noto Serif Khmer for Khmer.
 - `lamp` (amber) means light: the brand mark, the current page marker, the reading light.
 - The mark is nested arches with a lamp lit inside.
+- Every screen passes axe in both themes (`accessible.test.mjs`). Add new screens to that test.
 - Quiet motion only, and none while reading. Respect reduced motion.
 
 ## Conventions

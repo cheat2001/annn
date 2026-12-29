@@ -1,4 +1,5 @@
 import type { Settings, ReaderStyle } from '@/stores/settings';
+import { guard } from './epub-guard';
 import { platform, type Book } from '@/services/platform';
 import { Overlayer } from '@/vendor/foliate-js/overlayer.js';
 import {
@@ -211,6 +212,7 @@ export async function openEpub(
   if (!response.ok) throw new Error(`Reading the book failed: ${response.status}`);
   const file = new File([await response.blob()], 'book.epub');
   const epub = await makeBook(file);
+  guard(epub.transformTarget);
   const view = document.createElement('foliate-view') as View;
   view.style.cssText = 'display:block;width:100%;height:100%';
   container.append(view);

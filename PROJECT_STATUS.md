@@ -2,8 +2,8 @@
 
 Last updated: 29 December 2026
 
-**Current milestone:** 11, quality and release. Phases 1 to 10 work on macOS. Windows and Linux are
-unverified.
+**All eleven phases are built, and work on macOS.** Windows and Linux are unverified, so ANNN is not
+ready for a public release on them.
 
 ## Works today
 
@@ -31,14 +31,8 @@ unverified.
 - **Reading history:** time by day and by book, days in a row, usual time of day. Recording and
   patterns can each be turned off, and the history deleted
 
-## Not built yet
-
-| Phase | Scope               |
-| ----- | ------------------- |
-| 11    | Quality and release |
-
-Two changes from the original roadmap: backup and export moved up to phase 6, when there are
-notes worth losing, and reading sessions are recorded from phase 3 so statistics have history.
+Two changes from the original roadmap: backup and export moved up to phase 6, when there were
+notes worth losing, and reading sessions were recorded from phase 3 so statistics had history.
 
 ## Test results
 
@@ -46,12 +40,36 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
-| Rust                                | 51    |
-| Unit (Vitest)                       | 56    |
-| Real app window, with real restarts | 25    |
+| Rust                                | 55    |
+| Unit (Vitest)                       | 58    |
+| Real app window, with real restarts | 27    |
 
-The desktop tests include a hostile EPUB, which ran no scripts and made no network requests.
-Scrolling a 2,000-page PDF took a median of 17 ms a frame with the reading light on or off.
+The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
+Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That
+finds many problems, but not all: ANNN has not been tried with a screen reader.
+
+| Measured on this Mac                        | Result                                      |
+| ------------------------------------------- | ------------------------------------------- |
+| Opening a 2,000-page PDF                    | 0.15 to 0.25 s                              |
+| Scrolling it for 20 s                       | 17 ms a frame, with the light on or off     |
+| Memory while scrolling it                   | 250 to 280 MB, then steady                  |
+| Memory with 40 large pictures in a PDF      | Up to 775 MB, not freed right after closing |
+| Opening a 300 KB EPUB chapter               | 1.3 s                                       |
+| Opening a 1.7 MB EPUB chapter, very unusual | 8 s                                         |
+
+## Security review
+
+A separate review of the code on 29 December 2026 found one serious problem and several smaller ones.
+Fixed, each with a test unless noted:
+
+- A backup made to do harm could run a program without asking. It is now refused.
+- A backup could make ANNN delete or copy a file outside its folder.
+- Code injected into the window could have named any book file or changed a program's arguments.
+  Files must now be picked by the reader, and a system dialog shows the full command. That dialog
+  is turned off in tests, so it has not been tried by hand.
+- A book could make WebKit connect to a server ahead of time, which revealed that it was opened.
+
+No known vulnerabilities were found in the packages ANNN uses (npm audit and OSV).
 
 The assistant was tested in the real window against a stand-in for the Claude and OpenAI APIs,
 and with a real model running in Ollama. Saving a key in the real macOS Keychain was tested too.
@@ -75,20 +93,18 @@ Gemini's answers were only tested with a stand-in that prints its documented for
   no voices at all.
 - In PDFs, page headers and numbers are read aloud too, and a sentence that crosses a page is
   read in two parts.
-
 - ANNN turns off the tools' abilities with their own switches. A new version of a tool may add
   one that ANNN does not know, so test again when they change much.
-
 - Claude and OpenAI have not been tried with real keys, only against a stand-in for their APIs.
 - Because the app is unsigned, macOS may ask again for access to saved API keys after an update.
-
 - `.github/workflows/ci.yml` has never run. Windows and Linux are untested until it passes.
 - The macOS app is not signed or notarized, so macOS will warn anyone who downloads it.
 - The bundle identifier `app.annn.reader` is provisional. Changing it later moves the data
   folder, so settle it before the first public release.
-- No accessibility audit yet, only keyboard and small-window tests.
-- Very long EPUB chapters take about 2 s to open.
-- PDF memory growth on very large files has not been measured in the finished reader.
+- Agreeing to send text to an AI is asked in ANNN's window and recorded in Rust. Code injected into
+  the window could agree in the reader's place. No way to inject any was found.
+- Not tried by hand: background sounds by ear, full screen, dropping files on the window, and
+  whether the title bar sits clear of the window's buttons.
 
 ## Decisions
 
@@ -96,4 +112,7 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 
 ## Next
 
-Phase 11: security, accessibility and performance review, installers and release documents.
+1. Put the repository on GitHub and let CI run, then fix what Windows and Linux show.
+2. Settle the bundle identifier, and sign and notarize the macOS app.
+3. Try the assistant with real Claude and OpenAI keys, and ANNN with a screen reader.
+4. Read whole books in it, and fix what gets in the way.

@@ -5,9 +5,14 @@
 ANNN is an open-source desktop reader for EPUB and PDF books. The name comes from the Khmer
 word អាន, "to read". Your books, notes and progress stay on your computer.
 
-![The ANNN welcome screen](docs/screenshots/welcome.png)
+![Reading by candlelight in ANNN](docs/screenshots/reading-light.png)
 
-> **Early development.** [PROJECT_STATUS.md](PROJECT_STATUS.md) lists what works today.
+| The library, with sample books               | Looking up a word                                  |
+| -------------------------------------------- | -------------------------------------------------- |
+| ![The library](docs/screenshots/library.png) | ![The dictionary](docs/screenshots/dictionary.png) |
+
+> **Early development.** [PROJECT_STATUS.md](PROJECT_STATUS.md) lists what works today, and what
+> has not been tested.
 
 ## Features
 
@@ -23,6 +28,13 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - Or AI command-line tools you already have: Claude Code, Codex CLI, Aider and others
 - Reading aloud with your system's voices, marking each word on the page
 - Reading history that only you can see
+
+## Privacy
+
+ANNN has no account, no tracking and no server of its own. It uses the network only when you set up
+an AI service or tool and agree to send it text, or when you open a web link, which goes to your
+browser. Backups are ordinary files that you choose where to keep. [SECURITY.md](SECURITY.md) has
+the details.
 
 ## Platforms
 
@@ -59,11 +71,10 @@ Built with Tauri 2, Rust, SQLite, React, TypeScript, Vite and Tailwind CSS.
 
 ## Contributing
 
-Issues and pull requests are welcome. Please read [CLAUDE.md](CLAUDE.md) first: it describes
-the architecture, conventions and security rules for everyone, not only for AI tools. Keep
-changes small, add tests for behaviour that matters, and run the checks listed there.
+Issues and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start.
 
 ## License
 
-[MIT](LICENSE). The bundled fonts (Hanken Grotesk, Literata and Noto Serif Khmer) are
-licensed under the SIL Open Font License 1.1.
+[MIT](LICENSE). The fonts, dictionary and software inside ANNN have their own licenses, which are in
+Settings, under Licenses. The Khmer dictionary data stays under CC BY-SA 4.0; see
+[data/README.md](data/README.md).

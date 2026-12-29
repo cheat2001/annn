@@ -34,10 +34,10 @@ test('finds a book by its author', async () => {
     makeBook({ id: 1, title: 'Quiet Hours', author: 'M. Chenda' }),
     makeBook({ id: 2, title: 'The Clockmaker', author: 'E. Holt' }),
   ]);
-  await screen.findByRole('button', { name: 'Read Quiet Hours' });
+  await screen.findByRole('button', { name: /^Read Quiet Hours/ });
   await userEvent.type(screen.getByRole('searchbox'), 'holt');
-  expect(screen.queryByRole('button', { name: 'Read Quiet Hours' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Read The Clockmaker' })).toBeVisible();
+  expect(screen.queryByRole('button', { name: /^Read Quiet Hours/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Read The Clockmaker/ })).toBeVisible();
 });
 
 test('says what went wrong when a book cannot be opened, with a way back', async () => {
@@ -47,7 +47,7 @@ test('says what went wrong when a book cannot be opened, with a way back', async
     kind: 'fileMissing',
     message: 'gone',
   });
-  await userEvent.click(await screen.findByRole('button', { name: 'Read Quiet Hours' }));
+  await userEvent.click(await screen.findByRole('button', { name: /^Read Quiet Hours/ }));
   expect(await screen.findByRole('alert')).toHaveTextContent('couldn’t be opened');
   const [, back] = screen.getAllByRole('button', { name: 'Back to library' });
   await userEvent.click(back!);

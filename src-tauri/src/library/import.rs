@@ -71,6 +71,11 @@ fn detect(path: &Path) -> Result<Format> {
     }
 }
 
+/// Whether a file still is something ANNN would add.
+pub fn is_book(path: &Path) -> bool {
+    path.is_file() && detect(path).is_ok()
+}
+
 /// Expands dropped folders into the books inside them. Files given directly are
 /// kept whatever they are, so the reader hears why one was refused.
 pub fn expand(paths: Vec<PathBuf>) -> Vec<PathBuf> {

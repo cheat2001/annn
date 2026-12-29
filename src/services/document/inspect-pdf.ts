@@ -28,7 +28,9 @@ export async function inspectPdf(book: Book): Promise<Book> {
     const canvas = document.createElement('canvas');
     canvas.width = viewport.width;
     canvas.height = viewport.height;
-    await page.render({ canvas, viewport }).promise;
+    // Drawing for the screen waits for frames, and a covered window has none.
+    const intent = document.hidden ? 'print' : 'display';
+    await page.render({ canvas, viewport, intent }).promise;
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, 'image/png'),
     );

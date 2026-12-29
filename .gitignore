@@ -3,6 +3,7 @@ dist/
 src-tauri/target/
 src-tauri/gen/schemas/
 public/pdfjs/
+public/licenses.txt
 src-tauri/resources/
 *.log
 .DS_Store

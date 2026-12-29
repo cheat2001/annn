@@ -1,8 +1,8 @@
-use std::sync::{Mutex, PoisonError};
+use std::path::Path;
 
 use serde::Deserialize;
 use tauri::{AppHandle, State, ipc::Channel};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 
 use crate::{
     ai::{
@@ -11,7 +11,7 @@ use crate::{
         provider::{Kind, Provider, ProviderInfo, Settings},
     },
     cli::{self, Found},
-    commands::library::test_choice,
+    commands::{library::test_choice, picked},
     database::{
         Database,
         conversations::{self, Conversation},
@@ -35,24 +35,37 @@ pub fn list_providers(database: Db<'_>) -> Result<Vec<ProviderInfo>> {
     Ok(all.into_iter().map(Provider::info).collect())
 }
 
-/// Programs the reader picked in the system's file dialog since ANNN started. Only these
-/// can be saved, so nothing running in the window can choose what gets run.
-#[derive(Default)]
-pub struct ChosenPrograms(Mutex<Vec<String>>);
-
 #[tauri::command(async)]
-pub fn choose_program(app: AppHandle, chosen: State<'_, ChosenPrograms>) -> Option<String> {
+pub fn choose_program(app: AppHandle, picked: State<'_, picked::Programs>) -> Option<String> {
     let path = match test_choice() {
         Some(paths) => paths.into_iter().next()?,
         None => app.dialog().file().blocking_pick_file()?.into_path().ok()?,
     };
-    let path = path.into_os_string().into_string().ok()?;
-    chosen
-        .0
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .push(path.clone());
-    Some(path)
+    picked.0.add(std::slice::from_ref(&path));
+    path.into_os_string().into_string().ok()
+}
+
+/// Asks in a window of the system's own, which nothing running in ANNN's can answer.
+/// The words are here because the interface must not be able to change them.
+fn agrees_to_run(app: &AppHandle, settings: &Settings) -> bool {
+    if cfg!(feature = "e2e") {
+        return true;
+    }
+    let command: Vec<_> = std::iter::once(&settings.path)
+        .chain(&settings.args)
+        .map(|part| format!("{part:?}"))
+        .collect();
+    app.dialog()
+        .message(format!(
+            "When you ask a question, ANNN will run:\n\n{}",
+            command.join(" ")
+        ))
+        .title("Let ANNN run this program?")
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            "Allow".into(),
+            "Cancel".into(),
+        ))
+        .blocking_show()
 }
 
 /// The tools ANNN knows that are installed here.
@@ -75,9 +88,10 @@ pub async fn check_tool(database: Db<'_>, id: i64) -> Result<Found> {
 /// direction; an empty one removes the stored key.
 #[tauri::command(async)]
 pub fn save_provider(
+    app: AppHandle,
     database: Db<'_>,
     keys: State<'_, Keys>,
-    chosen: State<'_, ChosenPrograms>,
+    picked: State<'_, picked::Programs>,
     id: Option<i64>,
     provider: ProviderInput,
     key: Option<String>,
@@ -91,15 +105,17 @@ pub fn save_provider(
         .map(|id| database.with(|conn| providers::get(conn, id)))
         .transpose()?;
     let path = &settings.path;
-    let known = path.is_empty()
-        || old.as_ref().is_some_and(|old| old.settings.path == *path)
-        || chosen
-            .0
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .contains(path);
-    if !known {
-        return Err(AppError::ai("toolMissing", path));
+    let known = old.as_ref().map(|old| &old.settings);
+    if !path.is_empty() {
+        if known.is_none_or(|old| old.path != *path) && !picked.0.has(Path::new(path)) {
+            return Err(AppError::ai("toolMissing", path));
+        }
+        let same = known.is_some_and(|old| {
+            (old.tool, &old.path, &old.args) == (settings.tool, path, &settings.args)
+        });
+        if !same && !agrees_to_run(&app, &settings) {
+            return Err(AppError::ai("toolNotAllowed", path));
+        }
     }
     let saved = database.with(|conn| match id {
         Some(id) => providers::update(conn, id, &name, &settings),

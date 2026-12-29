@@ -41,7 +41,10 @@ export function Dialog({ title, onClose, children, className = 'max-w-lg' }: Pro
             <X size={18} aria-hidden="true" />
           </IconButton>
         </header>
-        <div className="overflow-y-auto px-6 pt-1 pb-6">{children}</div>
+        {/* WebKit cannot scroll this by keyboard unless it can be focused. */}
+        <div tabIndex={0} className="overflow-y-auto px-6 pt-1 pb-6">
+          {children}
+        </div>
       </div>
     </dialog>
   );

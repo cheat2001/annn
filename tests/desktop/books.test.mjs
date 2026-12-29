@@ -13,6 +13,9 @@ const server = createServer((request, response) => {
   requests.push(request.url);
   response.end();
 });
+// Even a connection that asks for nothing tells a server that the book was opened.
+let connections = 0;
+server.on('connection', () => connections++);
 let browser;
 
 async function start() {
@@ -41,7 +44,7 @@ test('imports books and explains the ones it cannot read', async () => {
   assert.match(await text('[role=status] ul'), /notes\.epub[\s\S]*isn’t an EPUB or PDF/);
   // The PDF's title and cover are read after the import.
   await browser
-    .$('button[aria-label="Read A Small Atlas"] img')
+    .$('button[aria-label^="Read A Small Atlas"] img')
     .waitForExist({ timeout: 15_000 });
 });
 
@@ -137,6 +140,7 @@ test('a hostile EPUB can neither run scripts nor reach the network', async () =>
   await browser.pause(700);
   assert.deepEqual(await browser.execute(() => window.__hostile ?? []), []);
   assert.deepEqual(requests, []);
+  assert.equal(connections, 0);
 });
 
 test('reads, searches and navigates a PDF', async () => {

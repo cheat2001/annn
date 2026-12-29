@@ -16,6 +16,7 @@ use tauri::{
 use crate::{
     database::{Database, books},
     error::{AppError, Result},
+    library::import::is_book,
 };
 
 pub const SCHEME: &str = "annn";
@@ -66,6 +67,10 @@ fn respond(database: &Database, request: &Request<Vec<u8>>) -> Result<Response<V
         }
         (Some("book"), Some(id)) => {
             let path = database.with(|conn| books::path(conn, id))?;
+            // A restored library can name any file. Only books are handed out.
+            if !is_book(path.as_ref()) {
+                return Err(AppError::NotFound("book"));
+            }
             let mut file = File::open(path)?;
             let size = file.metadata()?.len();
             let range = request
@@ -154,6 +159,8 @@ mod tests {
         let part = get(format!("annn://localhost/book%2F{id}"), Some("bytes=1-3")).unwrap();
         assert_eq!(part.status(), StatusCode::PARTIAL_CONTENT);
         assert_eq!(part.body(), b"PDF");
+        std::fs::write(&path, "no longer a book").unwrap();
+        assert!(get(format!("annn://localhost/book/{id}"), None).is_err());
         assert!(get("annn://localhost/book/999".into(), None).is_err());
         assert!(get("annn://localhost/book/..%2F..%2Fetc%2Fpasswd".into(), None).is_err());
     }

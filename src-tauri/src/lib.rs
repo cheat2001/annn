@@ -9,8 +9,9 @@ mod protocol;
 
 use std::path::PathBuf;
 
-use tauri::{App, Manager, Theme as WindowTheme};
+use tauri::{App, DragDropEvent, Manager, Theme as WindowTheme, WindowEvent};
 
+use commands::picked;
 use dictionary::Dictionary;
 
 use database::{Database, preferences::Theme};
@@ -33,6 +34,22 @@ fn window_theme(theme: Theme) -> Option<WindowTheme> {
     }
 }
 
+/// WebKit stops drawing a window that is covered or behind a locked screen. Tests go on.
+#[cfg(all(feature = "e2e", target_os = "macos"))]
+fn draw_while_covered(app: &App) -> tauri::Result<()> {
+    let Some(window) = app.get_webview_window("main") else {
+        return Ok(());
+    };
+    window.with_webview(|webview| {
+        let view = webview.inner().cast::<objc2::runtime::AnyObject>();
+        // SAFETY: Tauri passes its own live WKWebView, on the main thread, and WebKit's
+        // own tests use this method.
+        unsafe {
+            let _: () = objc2::msg_send![view, _setWindowOcclusionDetectionEnabled: false];
+        }
+    })
+}
+
 pub fn run() {
     let builder = tauri::Builder::default();
 
@@ -48,6 +65,9 @@ pub fn run() {
         )
         .register_asynchronous_uri_scheme_protocol(protocol::SCHEME, protocol::handle)
         .setup(|app| {
+            #[cfg(all(feature = "e2e", target_os = "macos"))]
+            draw_while_covered(app)?;
+
             // A database that fails to open must not stop the window from
             // appearing: the interface explains the problem and offers a retry.
             let database = Database::new(data_dir(app)?);
@@ -59,11 +79,17 @@ pub fn run() {
             }
             app.manage(ai::keys::Keys::new(database.dir()));
             app.manage(ai::Running::default());
-            app.manage(commands::assistant::ChosenPrograms::default());
+            app.manage(picked::Books::default());
+            app.manage(picked::Programs::default());
             app.manage(database);
             let dictionary = app.path().resource_dir()?.join("dictionary.db");
             app.manage(Dictionary::new(dictionary));
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = event {
+                window.state::<picked::Books>().0.add(paths);
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::annotations::list_annotations,

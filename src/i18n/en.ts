@@ -474,10 +474,13 @@ export const en = {
   'credits.dictionary':
     'Dictionary: Open English WordNet 2026 (CC BY 4.0), CMU Pronouncing Dictionary, and Khmer from Wiktionary (CC BY-SA 4.0).',
 
+  'credits.licenses': 'Licenses',
+  'credits.licenses.failed': 'The licenses could not be opened.',
+
   'data.title': 'Backup and export',
   'data.backup': 'Back up library',
   'data.backup.help':
-    'Saves your library, notes, settings and reading history in one file, with any books ANNN keeps copies of. Books kept elsewhere are not included.',
+    'Saves your library, notes, settings, reading history and any AI conversations you kept in one file, with the books ANNN keeps copies of. Books kept elsewhere are not included. The file is not encrypted, but it never holds your API keys.',
   'data.backup.done': 'Backup saved.',
   'data.backup.name': 'ANNN backup {date}',
   'data.restore': 'Restore from backup',
@@ -647,6 +650,8 @@ export const en = {
     'That was too much text for this model. Share less of the book.',
   'error.kind.toolFailed':
     'The tool couldn’t answer. If it needs you to sign in, open it once in a terminal.',
+  'error.kind.toolNotAllowed':
+    'Nothing was saved, because you didn’t agree to run that program.',
   'error.kind.toolMissing':
     'The tool’s program wasn’t found. Choose its file in Settings.',
   'error.kind.unknown': 'Something unexpected went wrong.',

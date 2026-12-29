@@ -24,7 +24,7 @@
     "test:rust": "pnpm dictionary && cargo test --manifest-path src-tauri/Cargo.toml",
     "test:desktop:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
     "test:desktop": "node --test --test-concurrency=2 \"tests/desktop/*.test.mjs\"",
-    "assets": "node scripts/pdf-assets.mjs && pnpm dictionary",
+    "assets": "node scripts/pdf-assets.mjs && node scripts/licenses.mjs && pnpm dictionary",
     "dictionary": "node --disable-warning=ExperimentalWarning scripts/dictionary.mjs"
   },
   "dependencies": {
@@ -50,6 +50,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "jsdom": "^31.3.0",
     "oxlint": "^1.100.0",
     "prettier": "^3.10.3",

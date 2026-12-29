@@ -17,6 +17,8 @@ use crate::{
     },
 };
 
+use super::picked;
+
 type Db<'a> = State<'a, Database>;
 
 /// Desktop tests cannot operate a native file dialog, so they name the files here.
@@ -49,8 +51,10 @@ pub fn choose_files(app: &AppHandle, name: &str, extensions: &[&str], many: bool
 }
 
 #[tauri::command(async)]
-pub fn choose_books(app: AppHandle) -> Vec<PathBuf> {
-    choose_files(&app, "EPUB, PDF", &["epub", "pdf"], true)
+pub fn choose_books(app: AppHandle, picked: State<'_, picked::Books>) -> Vec<PathBuf> {
+    let paths = choose_files(&app, "EPUB, PDF", &["epub", "pdf"], true);
+    picked.0.add(&paths);
+    paths
 }
 
 #[derive(Clone, Serialize)]
@@ -74,9 +78,13 @@ pub enum ImportEvent {
 #[tauri::command(async)]
 pub fn import_books(
     database: Db<'_>,
+    picked: State<'_, picked::Books>,
     paths: Vec<PathBuf>,
     on_event: Channel<ImportEvent>,
 ) -> Result<()> {
+    if !paths.iter().all(|path| picked.0.has(path)) {
+        return Err(AppError::NotFound("chosen file"));
+    }
     let paths = import::expand(paths);
     on_event.send(ImportEvent::Started { total: paths.len() })?;
     for path in paths {

@@ -284,6 +284,12 @@ pub fn path(conn: &Connection, id: i64) -> Result<String> {
     .ok_or(AppError::NotFound("book"))
 }
 
+/// ANNN's own copies sit directly in its books folder. Nothing else may be deleted, or
+/// put in a backup, whatever the database says.
+pub fn is_own_copy(database: &Database, path: &Path) -> bool {
+    path.file_name().is_some() && path.parent() == Some(&database.dir().join("books"))
+}
+
 /// Forgets a book. The file stays, unless it is a copy ANNN made for itself.
 pub fn remove(database: &Database, id: i64) -> Result<()> {
     let book = database.with(|conn| {
@@ -292,7 +298,7 @@ pub fn remove(database: &Database, id: i64) -> Result<()> {
         Ok(book)
     })?;
     let path = Path::new(&book.path);
-    if book.managed && path.starts_with(database.dir().join("books")) {
+    if book.managed && is_own_copy(database, path) {
         match fs::remove_file(path) {
             Err(error) if error.kind() != std::io::ErrorKind::NotFound => return Err(error.into()),
             _ => {}

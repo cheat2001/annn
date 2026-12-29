@@ -92,6 +92,27 @@ pub fn allow(conn: &Connection, id: i64, allowed: bool) -> Result<()> {
     Ok(())
 }
 
+/// Takes back what only this computer's reader can decide: where text may go, and which
+/// programs run. Settings are written anew, so nothing unread can hide in them.
+pub fn distrust(conn: &Connection) -> Result<()> {
+    let all = conn
+        .prepare("SELECT id, settings FROM providers")?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<Vec<(i64, String)>>>()?;
+    for (id, settings) in all {
+        let settings = Settings {
+            path: String::new(),
+            args: Vec::new(),
+            ..serde_json::from_str(&settings).unwrap_or_default()
+        };
+        conn.execute(
+            "UPDATE providers SET settings = ?2, allowed = 0 WHERE id = ?1",
+            params![id, serde_json::to_string(&settings)?],
+        )?;
+    }
+    Ok(())
+}
+
 pub fn remove(conn: &Connection, id: i64) -> Result<()> {
     conn.execute("DELETE FROM providers WHERE id = ?1", [id])?;
     Ok(())

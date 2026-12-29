@@ -84,7 +84,7 @@ export class Reader {
   }
 
   async openBook(title) {
-    await this.click(`button[aria-label="Read ${title}"]`);
+    await this.click(`button[aria-label^="Read ${title}"]`);
     await this.sees('input[aria-label="Position in book"]');
   }
 

@@ -1,3 +1,4 @@
+import { Licenses } from './Licenses';
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
@@ -59,6 +60,7 @@ export function SettingsView() {
             <p className="mt-2 text-sm leading-relaxed text-ink-soft select-text">
               {t('credits.dictionary')}
             </p>
+            <Licenses />
           </section>
         </>
       )}

@@ -62,7 +62,10 @@ export function writeEpub(path, { title, author, chapters, extra = {} }) {
     'book.opf': `<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${title}</dc:identifier><dc:title>${title}</dc:title><dc:creator>${author}</dc:creator><dc:language>en</dc:language></metadata><manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>${items}${Object.keys(
       extra,
     )
-      .map((name, i) => `<item id="x${i}" href="${name}" media-type="text/javascript"/>`)
+      .map(
+        (name, i) =>
+          `<item id="x${i}" href="${name}" media-type="${name.endsWith('.js') ? 'text/javascript' : 'application/xml'}"/>`,
+      )
       .join(
         '',
       )}</manifest><spine>${chapters.map((_, i) => `<itemref idref="c${i}"/>`).join('')}</spine></package>`,
@@ -122,12 +125,15 @@ export function writeHostile(path, server) {
   writeEpub(path, {
     title: 'Hostile',
     author: 'Nobody',
-    extra: { 'evil.js': run('packaged') },
+    extra: {
+      'evil.js': run('packaged'),
+      'frame.xml': `<html xmlns="http://www.w3.org/1999/xhtml"><head><link rel="preconnect" href="${server}"/></head></html>`,
+    },
     chapters: [
       {
         title: 'Traps',
-        head: `<script>${run('inline')}</script><script src="evil.js"></script><script src="${server}/remote.js"></script><link rel="stylesheet" href="${server}/remote.css"/><style>@import url("${server}/import.css");body{background:url("${server}/background.png")}</style>`,
-        body: `<p>Visible text.</p><img src="missing.png" onerror="${run('onerror')}"/><img src="${server}/track.png"/><svg xmlns="http://www.w3.org/2000/svg" onload="${run('svg-onload')}"><script>${run('svg-script')}</script></svg><iframe src="${server}/frame.html"></iframe><iframe srcdoc="&lt;script&gt;top.__hostile=['srcdoc']&lt;/script&gt;"></iframe><object data="${server}/object.html"></object><video src="${server}/video.mp4" autoplay="autoplay"></video><form action="${server}/form"><button id="submit">Go</button></form><a id="js" href="javascript:${run('js-url')}">click</a><details open="open" ontoggle="${run('ontoggle')}"><summary>s</summary></details>`,
+        head: `<script>${run('inline')}</script><script src="evil.js"></script><script src="${server}/remote.js"></script><link rel="stylesheet" href="${server}/remote.css"/><link rel="preconnect" href="${server}"/><link rel="prefetch" href="${server}/prefetch.html"/><link rel="preload" as="image" href="${server}/preload.png"/><style>@import url("${server}/import.css");body{background:url("${server}/background.png")}</style>`,
+        body: `<p>Visible text.</p><img src="missing.png" onerror="${run('onerror')}"/><img src="${server}/track.png"/><svg xmlns="http://www.w3.org/2000/svg" onload="${run('svg-onload')}"><script>${run('svg-script')}</script></svg><iframe src="${server}/frame.html"></iframe><iframe src="frame.xml"></iframe><iframe srcdoc="&lt;link rel=preconnect href=${server}&gt;"></iframe><iframe srcdoc="&lt;script&gt;top.__hostile=['srcdoc']&lt;/script&gt;"></iframe><object data="${server}/object.html"></object><video src="${server}/video.mp4" autoplay="autoplay"></video><form action="${server}/form"><button id="submit">Go</button></form><a id="js" href="javascript:${run('js-url')}">click</a><details open="open" ontoggle="${run('ontoggle')}"><summary>s</summary></details>`,
       },
       {
         title: 'Redirect',

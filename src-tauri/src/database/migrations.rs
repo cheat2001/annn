@@ -17,6 +17,22 @@ pub fn run(conn: &mut Connection) -> Result<()> {
     apply(conn, MIGRATIONS)
 }
 
+/// Whether a database has exactly the tables ANNN makes. Anything more, such as a trigger,
+/// could change data behind ANNN's back.
+pub fn is_unaltered(conn: &Connection) -> Result<bool> {
+    fn schema(conn: &Connection) -> Result<Vec<[Option<String>; 4]>> {
+        Ok(conn
+            .prepare("SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY type, name")?
+            .query_map([], |row| {
+                Ok([row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?])
+            })?
+            .collect::<rusqlite::Result<_>>()?)
+    }
+    let mut fresh = Connection::open_in_memory()?;
+    run(&mut fresh)?;
+    Ok(schema(conn)? == schema(&fresh)?)
+}
+
 fn version(conn: &Connection) -> Result<usize> {
     let version: u32 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
     Ok(version as usize)

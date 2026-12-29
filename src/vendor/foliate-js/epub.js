@@ -836,6 +836,8 @@ class Loader {
                     child = child.nextSibling
                 }
             }
+            // ANNN: let the app look through the page before it is used
+            this.eventTarget.dispatchEvent(new CustomEvent('document', { detail: doc }))
             // replace hrefs (excluding anchors)
             const replace = async (el, attr) => el.setAttribute(attr,
                 await this.loadHref(el.getAttribute(attr), href, parents))

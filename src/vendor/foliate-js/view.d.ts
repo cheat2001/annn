@@ -14,6 +14,8 @@ export interface BookSection {
 }
 
 export interface EpubBook {
+  /** Announces each file and page of the book before it is used. */
+  transformTarget: EventTarget;
   sections: BookSection[];
   toc?: TocItem[] | null;
   dir?: string;

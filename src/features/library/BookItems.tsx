@@ -11,10 +11,14 @@ interface Props {
   onDetails(): void;
 }
 
+function status(book: Book) {
+  if (book.missing) return t('library.missing');
+  if (book.progress === 0) return '';
+  return t('library.progress', { percent: Math.round(book.progress * 100) });
+}
+
 function Status({ book }: { book: Book }) {
-  if (book.missing) return <span className="text-danger">{t('library.missing')}</span>;
-  if (book.progress === 0) return null;
-  return <>{t('library.progress', { percent: Math.round(book.progress * 100) })}</>;
+  return <span className={book.missing ? 'text-danger' : ''}>{status(book)}</span>;
 }
 
 export function BookCard({ book, onRead, onDetails }: Props) {
@@ -22,7 +26,10 @@ export function BookCard({ book, onRead, onDetails }: Props) {
     <li className="group relative">
       <button
         type="button"
-        aria-label={t('book.openNamed', { title: book.title })}
+        // Says all that the cover shows, so that it can also be pressed by voice.
+        aria-label={t('book.openNamed', {
+          title: [book.title, book.author].filter(Boolean).join(', '),
+        })}
         onClick={onRead}
         className={`block w-full text-left ${book.missing ? 'opacity-55' : ''}`}
       >
@@ -60,14 +67,14 @@ export function BookRow({ book, onRead, onDetails }: Props) {
     <li className="flex items-center gap-4 border-b border-line py-3">
       <button
         type="button"
-        aria-label={t('book.openNamed', { title: book.title })}
         onClick={onRead}
         className={`flex min-w-0 flex-1 items-center gap-4 text-left ${
           book.missing ? 'opacity-55' : ''
         }`}
       >
+        <span className="sr-only">{t('book.open')}</span>
         <span className="w-10 shrink-0">
-          <BookCover book={book} />
+          <BookCover book={book} tiny />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate font-medium">{book.title}</span>

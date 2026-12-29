@@ -135,5 +135,5 @@ test('exports notes, and restores a backup into an empty library', async () => {
   await click('button=Settings');
   await click('button=Restore from backup');
   await click('button=Choose backup');
-  await sees(`button[aria-label="Read ${NOVEL}"]`);
+  await sees(`button[aria-label^="Read ${NOVEL}"]`);
 });
