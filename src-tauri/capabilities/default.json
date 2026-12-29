@@ -6,8 +6,32 @@
   "permissions": [
     "core:window:allow-start-dragging",
     "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-fullscreen",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
     "allow-get-preferences",
     "allow-update-preferences",
-    "allow-get-app-info"
+    "allow-get-app-info",
+    "allow-get-settings",
+    "allow-save-setting",
+    "allow-choose-books",
+    "allow-import-books",
+    "allow-list-books",
+    "allow-open-book",
+    "allow-save-position",
+    "allow-update-book",
+    "allow-remove-book",
+    "allow-locate-book",
+    "allow-choose-cover",
+    "allow-save-pdf-details",
+    "allow-list-collections",
+    "allow-create-collection",
+    "allow-rename-collection",
+    "allow-remove-collection",
+    "allow-set-collection-member",
+    "allow-start-session",
+    "allow-extend-session",
+    "allow-open-link"
   ]
 }

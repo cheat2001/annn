@@ -47,10 +47,15 @@ async function quit(child) {
 }
 
 /** Starts the real app and connects to the WebDriver server its `e2e` build embeds. */
-export async function launch(dataDir, binary = DEFAULT_BINARY) {
+export async function launch(dataDir, { binary = DEFAULT_BINARY, env = {} } = {}) {
   const child = spawn(binary, {
     stdio: ['ignore', 'inherit', 'inherit'],
-    env: { ...process.env, ANNN_DATA_DIR: dataDir, TAURI_WEBDRIVER_PORT: String(PORT) },
+    env: {
+      ...process.env,
+      ...env,
+      ANNN_DATA_DIR: dataDir,
+      TAURI_WEBDRIVER_PORT: String(PORT),
+    },
   });
   try {
     await untilReady(child);

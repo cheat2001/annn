@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
+import { usePreferences } from '@/stores/preferences';
 import { ThemePicker } from './ThemePicker';
 
 export function SettingsView() {
+  const copyOnImport = usePreferences((state) => state.preferences?.copyOnImport);
+  const update = usePreferences((state) => state.update);
   const [info, setInfo] = useState<AppInfo | null>(null);
 
   useEffect(() => {
@@ -26,6 +29,20 @@ export function SettingsView() {
             <h2 className="font-medium">{t('settings.data')}</h2>
             <p className="mt-2 text-sm text-ink-soft">{t('settings.data.help')}</p>
             <p className="mt-3 text-sm break-all select-text">{info.dataDir}</p>
+            <label className="mt-6 flex items-start gap-3">
+              <input
+                type="checkbox"
+                className="mt-1 size-4 accent-leaf"
+                checked={copyOnImport ?? false}
+                onChange={(event) => void update({ copyOnImport: event.target.checked })}
+              />
+              <span>
+                {t('settings.copy')}
+                <span className="mt-1 block text-sm text-ink-soft">
+                  {t('settings.copy.help')}
+                </span>
+              </span>
+            </label>
           </section>
 
           <section className="mt-10 border-t border-line pt-8">

@@ -3,6 +3,7 @@ export type Theme = 'system' | 'light' | 'dark';
 export interface Preferences {
   theme: Theme;
   welcomed: boolean;
+  copyOnImport: boolean;
 }
 
 export interface AppInfo {
@@ -10,8 +11,67 @@ export interface AppInfo {
   dataDir: string;
 }
 
-export type PlatformErrorKind =
-  'io' | 'database' | 'databaseTooNew' | 'window' | 'unknown';
+export interface Book {
+  id: number;
+  path: string;
+  /** ANNN's own copy, deleted along with the book. */
+  managed: boolean;
+  format: 'epub' | 'pdf';
+  fileSize: number;
+  title: string;
+  author: string | null;
+  publisher: string | null;
+  published: string | null;
+  description: string | null;
+  language: string | null;
+  favorite: boolean;
+  /** False until a PDF's details and cover have been read. */
+  inspected: boolean;
+  addedAt: string;
+  lastOpenedAt: string | null;
+  location: string | null;
+  progress: number;
+  coverVersion: number | null;
+  collections: number[];
+  missing: boolean;
+}
+
+export type BookPatch = Partial<
+  Record<
+    'title' | 'author' | 'publisher' | 'published' | 'description' | 'language',
+    string
+  > & { favorite: boolean }
+>;
+
+export interface Collection {
+  id: number;
+  name: string;
+}
+
+export type ImportEvent =
+  | { type: 'started'; total: number }
+  | { type: 'reading'; name: string }
+  | { type: 'finished'; outcome: 'added' | 'alreadyThere' }
+  | { type: 'failed'; name: string; error: { kind: string; message: string } };
+
+const ERROR_KINDS = [
+  'io',
+  'fileMissing',
+  'database',
+  'databaseTooNew',
+  'window',
+  'notFound',
+  'unsupportedFile',
+  'damagedFile',
+  'protectedFile',
+  'differentFile',
+  'badImage',
+  'nameTaken',
+  'blockedLink',
+  'unknown',
+] as const;
+
+export type PlatformErrorKind = (typeof ERROR_KINDS)[number];
 
 export class PlatformError extends Error {
   constructor(
@@ -23,14 +83,12 @@ export class PlatformError extends Error {
   }
 }
 
-/**
- * Everything the interface needs from the device it runs on. Features depend on
- * this, never on Tauri directly, so mobile can be added without touching them.
- */
-export interface Platform {
-  /** The window's own controls overlap the top-left corner of the page. */
-  readonly overlaysWindowControls: boolean;
-  getPreferences(): Promise<Preferences>;
-  updatePreferences(patch: Partial<Preferences>): Promise<Preferences>;
-  getAppInfo(): Promise<AppInfo>;
+export function toPlatformError(error: unknown): PlatformError {
+  if (error instanceof PlatformError) return error;
+  if (typeof error === 'object' && error !== null && 'kind' in error) {
+    const { kind, message } = error as { kind: unknown; message?: unknown };
+    const known = ERROR_KINDS.find((name) => name === kind);
+    if (known) return new PlatformError(known, String(message));
+  }
+  return new PlatformError('unknown', String(error));
 }

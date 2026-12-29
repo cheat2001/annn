@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { Mark } from '@/components/brand/Mark';
 import { LibraryView } from '@/features/library/LibraryView';
 import { SettingsView } from '@/features/settings/SettingsView';
@@ -5,7 +6,7 @@ import { t } from '@/i18n';
 import { platform } from '@/services/platform';
 import { useNavigation, type View } from '@/stores/navigation';
 
-const VIEWS: Record<View, () => React.JSX.Element> = {
+const VIEWS: Record<View, ComponentType> = {
   library: LibraryView,
   settings: SettingsView,
 };

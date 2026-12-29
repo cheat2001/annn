@@ -46,7 +46,7 @@ object-src 'none'; base-uri 'none'; form-action 'none'
 
 It also needs `"dangerousDisableAssetCspModification": ["style-src"]`, because Tauri otherwise
 adds a nonce that disables `'unsafe-inline'` styles. This hostile book must become a permanent
-desktop test in the same change.
+desktop test in the same change. _(Done: see `tests/desktop/books.test.mjs`.)_
 
 ## PDF: PDF.js 6.5.438
 

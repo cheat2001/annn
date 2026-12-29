@@ -17,16 +17,21 @@ Technical findings that shaped decisions are in `docs/spikes.md`.
 
 - **Rust (`src-tauri/`) owns** SQLite, files, credentials, AI requests and CLI processes.
 - **React (`src/`) owns** the interface. It reaches the device only through the
-  `Platform` interface in `src/services/platform`; nothing else imports `@tauri-apps/*`.
-  This keeps mobile possible and lets the interface run in a plain browser for tests.
+  `platform` object in `src/services/platform`; nothing else imports `@tauri-apps/*`.
+  This keeps mobile possible. Unit tests replace its methods with mocks.
 - `src/features/<name>` holds screens and their logic, `src/components` shared pieces,
   `src/stores` Zustand stores (one per concern).
-- Documents will sit behind one reader interface with an EPUB and a PDF engine.
+- Both formats sit behind the `Engine` interface in `src/services/document/types.ts`, with an
+  EPUB and a PDF engine. The reader screen never asks which one it has, except for style panels.
+- Books and covers reach the interface through `annn://localhost/book/<id>` and
+  `/cover/<id>`, so it can only name books in the library, never paths.
+- Preferences Rust needs are columns; settings only the interface uses are JSON under
+  `ui.<key>`, with defaults in `src/stores/settings.ts`.
 
 ### Adding a command
 
-Write it in `src-tauri/src/commands`, register it in `lib.rs`, list it in `build.rs`,
-allow it in `capabilities/default.json`, then add it to `Platform` and both implementations.
+Write it in `src-tauri/src/commands`, run `pnpm commands` to register and allow it, then add it
+to `platform`.
 
 ### Database
 
@@ -59,7 +64,10 @@ allow it in `capabilities/default.json`, then add it to `Platform` and both impl
 
 ## Design
 
-- Tokens live in `src/styles/tokens.css`; components use no raw colours.
+- Tokens live in `src/styles/tokens.css`; components use no raw colours. The theme can be set on
+  any element with `data-theme`, because a book's page can differ from the app.
+- The reading light multiplies the page's colour, so ink stays dark under it. Text must keep a
+  contrast of 4.5 everywhere, whatever the settings; `lighting.ts` limits them.
 - Hanken Grotesk for the interface, Literata for titles and reading, Noto Serif Khmer for Khmer.
 - `lamp` (amber) means light: the brand mark, the current page marker, the reading light.
 - The mark is nested arches with a lamp lit inside.
@@ -77,7 +85,6 @@ Run before calling anything done, and check exit codes rather than piped output:
 
 ```sh
 pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
-pnpm test:ui                                  # Playwright, WebKit and Chromium
 cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 pnpm test:rust
 pnpm test:desktop:build && pnpm test:desktop  # the real app window

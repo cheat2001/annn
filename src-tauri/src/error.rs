@@ -14,15 +14,40 @@ pub enum AppError {
     DatabaseTooNew { found: usize, supported: usize },
     #[error("{0}")]
     Window(#[from] tauri::Error),
+    #[error("no {0} with that id")]
+    NotFound(&'static str),
+    #[error("not an EPUB or PDF file")]
+    UnsupportedFile,
+    #[error("{0}")]
+    DamagedFile(String),
+    #[error("the book is encrypted")]
+    ProtectedFile,
+    #[error("the chosen file has different contents")]
+    DifferentFile,
+    #[error("{0}")]
+    BadImage(#[from] image::ImageError),
+    #[error("only web and mail links can be opened")]
+    BlockedLink,
+    #[error("that name is already used")]
+    NameTaken,
 }
 
 impl AppError {
     fn kind(&self) -> &'static str {
         match self {
+            Self::Io(error) if error.kind() == std::io::ErrorKind::NotFound => "fileMissing",
             Self::Io(_) => "io",
             Self::Database(_) | Self::Json(_) => "database",
             Self::DatabaseTooNew { .. } => "databaseTooNew",
             Self::Window(_) => "window",
+            Self::NotFound(_) => "notFound",
+            Self::UnsupportedFile => "unsupportedFile",
+            Self::DamagedFile(_) => "damagedFile",
+            Self::ProtectedFile => "protectedFile",
+            Self::DifferentFile => "differentFile",
+            Self::BadImage(_) => "badImage",
+            Self::BlockedLink => "blockedLink",
+            Self::NameTaken => "nameTaken",
         }
     }
 }

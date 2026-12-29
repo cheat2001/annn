@@ -4,7 +4,11 @@ use crate::error::{AppError, Result};
 
 /// Applied in order. The database's `user_version` is the number already applied.
 /// Never edit or reorder a released migration; append a new one.
-const MIGRATIONS: &[&str] = &[include_str!("../../migrations/001_preferences.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../../migrations/001_preferences.sql"),
+    include_str!("../../migrations/002_library.sql"),
+    include_str!("../../migrations/003_reading_sessions.sql"),
+];
 
 pub fn run(conn: &mut Connection) -> Result<()> {
     apply(conn, MIGRATIONS)

@@ -1,6 +1,8 @@
 mod commands;
 mod database;
 mod error;
+mod library;
+mod protocol;
 
 use std::path::PathBuf;
 
@@ -33,6 +35,13 @@ pub fn run() {
     let builder = builder.plugin(tauri_plugin_wdio_webdriver::init());
 
     builder
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(
+            tauri_plugin_opener::Builder::new()
+                .open_js_links_on_click(false)
+                .build(),
+        )
+        .register_asynchronous_uri_scheme_protocol(protocol::SCHEME, protocol::handle)
         .setup(|app| {
             // A database that fails to open must not stop the window from
             // appearing: the interface explains the problem and offers a retry.
@@ -47,9 +56,29 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            commands::get_preferences,
-            commands::update_preferences,
-            commands::get_app_info,
+            commands::app::get_preferences,
+            commands::app::update_preferences,
+            commands::app::get_app_info,
+            commands::app::get_settings,
+            commands::app::save_setting,
+            commands::library::choose_books,
+            commands::library::import_books,
+            commands::library::list_books,
+            commands::library::open_book,
+            commands::library::save_position,
+            commands::library::update_book,
+            commands::library::remove_book,
+            commands::library::locate_book,
+            commands::library::choose_cover,
+            commands::library::save_pdf_details,
+            commands::library::list_collections,
+            commands::library::create_collection,
+            commands::library::rename_collection,
+            commands::library::remove_collection,
+            commands::library::set_collection_member,
+            commands::reading::start_session,
+            commands::reading::extend_session,
+            commands::reading::open_link,
         ])
         .run(tauri::generate_context!())
         .expect("ANNN could not start its window");

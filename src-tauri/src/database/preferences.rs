@@ -18,6 +18,8 @@ pub struct Preferences {
     pub theme: Theme,
     /// Whether the reader has been through the welcome screen.
     pub welcomed: bool,
+    /// Keep ANNN's own copy of each imported book.
+    pub copy_on_import: bool,
 }
 
 /// Only the fields that are present are written.
@@ -26,12 +28,14 @@ pub struct Preferences {
 pub struct PreferencesPatch {
     pub theme: Option<Theme>,
     pub welcomed: Option<bool>,
+    pub copy_on_import: Option<bool>,
 }
 
 pub fn load(conn: &Connection) -> Result<Preferences> {
     Ok(Preferences {
         theme: get(conn, "theme")?,
         welcomed: get(conn, "welcomed")?,
+        copy_on_import: get(conn, "copyOnImport")?,
     })
 }
 
@@ -43,8 +47,33 @@ pub fn update(conn: &mut Connection, patch: &PreferencesPatch) -> Result<Prefere
     if let Some(welcomed) = &patch.welcomed {
         set(&tx, "welcomed", welcomed)?;
     }
+    if let Some(copy) = &patch.copy_on_import {
+        set(&tx, "copyOnImport", copy)?;
+    }
     tx.commit()?;
     load(conn)
+}
+
+/// Settings that only the interface understands, such as text size. Rust stores
+/// them without looking inside.
+pub fn settings(conn: &Connection) -> Result<serde_json::Map<String, serde_json::Value>> {
+    let mut statement =
+        conn.prepare("SELECT substr(key, 4), value FROM preferences WHERE key GLOB 'ui.*'")?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    let mut settings = serde_json::Map::new();
+    for row in rows {
+        let (key, json) = row?;
+        if let Ok(value) = serde_json::from_str(&json) {
+            settings.insert(key, value);
+        }
+    }
+    Ok(settings)
+}
+
+pub fn save_setting(conn: &Connection, key: &str, value: &serde_json::Value) -> Result<()> {
+    set(conn, &format!("ui.{key}"), value)
 }
 
 /// A missing or unreadable value falls back to its default: one bad preference
@@ -86,6 +115,7 @@ mod tests {
         let patch = PreferencesPatch {
             theme: Some(Theme::Dark),
             welcomed: Some(true),
+            ..Default::default()
         };
         first_run.with(|c| update(c, &patch)).unwrap();
         drop(first_run);
@@ -95,7 +125,8 @@ mod tests {
             second_run.with(|c| load(c)).unwrap(),
             Preferences {
                 theme: Theme::Dark,
-                welcomed: true
+                welcomed: true,
+                ..Default::default()
             }
         );
     }
@@ -123,6 +154,20 @@ mod tests {
             })
             .unwrap();
         assert_eq!(prefs.theme, Theme::System);
+    }
+
+    #[test]
+    fn interface_settings_round_trip_and_stay_apart_from_preferences() {
+        let dir = tempfile::tempdir().unwrap();
+        let database = Database::new(dir.path().into());
+        let saved = database
+            .with(|c| {
+                save_setting(c, "theme", &serde_json::json!({ "size": 18 }))?;
+                settings(c)
+            })
+            .unwrap();
+        assert_eq!(saved["theme"]["size"], 18);
+        assert_eq!(database.with(|c| load(c)).unwrap(), Preferences::default());
     }
 
     #[test]

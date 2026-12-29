@@ -23,6 +23,14 @@
     outline-offset: 2px;
   }
 
+  dialog {
+    margin: auto;
+  }
+
+  dialog::backdrop {
+    background: var(--veil);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

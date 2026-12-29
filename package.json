@@ -10,20 +10,21 @@
   },
   "packageManager": "pnpm@10.32.1",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "commands": "python3 scripts/commands.py && prettier --write src-tauri/capabilities/default.json",
+    "dev": "pnpm assets && vite",
+    "build": "pnpm assets && tsc --noEmit && vite build",
     "tauri": "tauri",
     "app": "tauri dev",
     "app:build": "tauri build",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src tests",
+    "lint": "oxlint --deny-warnings --ignore-pattern src/vendor src tests scripts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:ui": "playwright test",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "test:desktop:build": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.e2e.conf.json",
-    "test:desktop": "node --test tests/desktop/app.test.mjs"
+    "test:desktop": "node --test --test-concurrency=1 \"tests/desktop/*.test.mjs\"",
+    "assets": "node scripts/pdf-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
@@ -31,12 +32,12 @@
     "@fontsource-variable/noto-serif-khmer": "^6.0.0",
     "@tauri-apps/api": "^2.13.0",
     "lucide-react": "^1.96.0",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tauri-apps/cli": "^2.13.1",
     "@testing-library/dom": "^10.4.2",

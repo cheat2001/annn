@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locate-book"
+description = "Enables the locate_book command without any pre-configured scope."
+commands.allow = ["locate_book"]
+
+[[permission]]
+identifier = "deny-locate-book"
+description = "Denies the locate_book command without any pre-configured scope."
+commands.deny = ["locate_book"]

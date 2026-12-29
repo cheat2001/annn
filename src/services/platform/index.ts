@@ -1,7 +1,107 @@
-import { isTauri } from '@tauri-apps/api/core';
-import { browserPlatform } from './browser';
-import { tauriPlatform } from './tauri';
-import type { Platform } from './types';
+import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core';
+import { listen } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
+import {
+  toPlatformError,
+  type AppInfo,
+  type Book,
+  type BookPatch,
+  type Collection,
+  type ImportEvent,
+  type Preferences,
+} from './types';
 
-export const platform: Platform = isTauri() ? tauriPlatform : browserPlatform;
 export * from './types';
+
+async function call<T>(
+  command: string,
+  args?: Record<string, unknown> | Uint8Array,
+  headers?: Record<string, string>,
+): Promise<T> {
+  try {
+    return await invoke<T>(command, args, headers && { headers });
+  } catch (error) {
+    throw toPlatformError(error);
+  }
+}
+
+export interface DropHandlers {
+  onHover(hovering: boolean): void;
+  onDrop(paths: string[]): void;
+}
+
+/**
+ * Everything the interface needs from the device it runs on. This is the only
+ * module that knows about Tauri, so mobile can be added without touching features.
+ */
+export const platform = {
+  /** The window's own controls overlap the top-left corner of the page. */
+  overlaysWindowControls: navigator.userAgent.includes('Mac'),
+
+  getPreferences: () => call<Preferences>('get_preferences'),
+  updatePreferences: (patch: Partial<Preferences>) =>
+    call<Preferences>('update_preferences', { patch }),
+  getSettings: () => call<Record<string, unknown>>('get_settings'),
+  saveSetting: (key: string, value: unknown) =>
+    call<void>('save_setting', { key, value }),
+  getAppInfo: () => call<AppInfo>('get_app_info'),
+
+  chooseBooks: () => call<string[]>('choose_books'),
+  importBooks(paths: string[], onEvent: (event: ImportEvent) => void) {
+    const channel = new Channel<ImportEvent>(onEvent);
+    return call<void>('import_books', { paths, onEvent: channel });
+  },
+  listBooks: () => call<Book[]>('list_books'),
+  openBook: (id: number) => call<{ book: Book; changed: boolean }>('open_book', { id }),
+  savePosition: (id: number, location: string, progress: number) =>
+    call<void>('save_position', { id, location, progress }),
+  updateBook: (id: number, patch: BookPatch) => call<Book>('update_book', { id, patch }),
+  removeBook: (id: number) => call<void>('remove_book', { id }),
+  locateBook: (id: number) => call<Book | null>('locate_book', { id }),
+  chooseCover: (id: number) => call<Book | null>('choose_cover', { id }),
+  savePdfDetails: (id: number, title: string, author: string, cover: Uint8Array) =>
+    call<Book>('save_pdf_details', cover, {
+      id: String(id),
+      title: encodeURIComponent(title),
+      author: encodeURIComponent(author),
+    }),
+
+  startSession: (bookId: number, day: string) =>
+    call<number>('start_session', { bookId, day }),
+  extendSession: (id: number, seconds: number) =>
+    call<void>('extend_session', { id, seconds }),
+  openLink: (url: string) => call<void>('open_link', { url }),
+  async toggleFullscreen() {
+    const window = getCurrentWindow();
+    const fullscreen = !(await window.isFullscreen());
+    await window.setFullscreen(fullscreen);
+    return fullscreen;
+  },
+
+  listCollections: () => call<Collection[]>('list_collections'),
+  createCollection: (name: string) => call<Collection>('create_collection', { name }),
+  renameCollection: (id: number, name: string) =>
+    call<void>('rename_collection', { id, name }),
+  removeCollection: (id: number) => call<void>('remove_collection', { id }),
+  setCollectionMember: (id: number, bookId: number, member: boolean) =>
+    call<void>('set_collection_member', { id, bookId, member }),
+
+  bookUrl: (id: number) => convertFileSrc(`book/${id}`, 'annn'),
+  coverUrl: (book: Pick<Book, 'id' | 'coverVersion'>) =>
+    `${convertFileSrc(`cover/${book.id}`, 'annn')}?v=${book.coverVersion}`,
+
+  /** Calls back when files are dragged over or dropped on the window. */
+  onFileDrop(handlers: DropHandlers): () => void {
+    const stops = [
+      listen('tauri://drag-enter', () => handlers.onHover(true)),
+      listen('tauri://drag-leave', () => handlers.onHover(false)),
+      listen<{ paths: string[] }>('tauri://drag-drop', ({ payload }) => {
+        handlers.onHover(false);
+        if (payload.paths.length > 0) handlers.onDrop(payload.paths);
+      }),
+    ];
+    return () => stops.forEach((stop) => void stop.then((unlisten) => unlisten()));
+  },
+};
+
+export type Platform = typeof platform;

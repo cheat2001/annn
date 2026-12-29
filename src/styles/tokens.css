@@ -3,7 +3,8 @@
  * Paper and ink carry the interface; `lamp` is the light inside the arch and is
  * reserved for the brand mark and, later, the reading light.
  */
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --paper: #f3f4ef;
   --surface: #fbfcf8;
@@ -15,9 +16,10 @@
   --on-leaf: #f3f4ef;
   --lamp: #e0a23c;
   --danger: #9b2f25;
+  --veil: rgb(24 33 30 / 0.35);
 }
 
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
   --paper: #111614;
   --surface: #1a211e;
@@ -29,16 +31,41 @@
   --on-leaf: #10201b;
   --lamp: #f0b658;
   --danger: #ec9c90;
+  --veil: rgb(0 0 0 / 0.6);
 }
 
 @theme {
   --color-*: initial;
+
+  /* Cloth bindings for books without a cover. The same in both themes. */
+  --color-cloth-1: #2c5148;
+  --color-cloth-2: #6b2f2a;
+  --color-cloth-3: #2f4060;
+  --color-cloth-4: #6a5527;
+  --color-cloth-5: #4d3a57;
+  --color-on-cloth: #f1ece0;
 
   /* The alcove: a dark green room with the lamp lit. The same in both themes. */
   --color-alcove: #17352f;
   --color-on-alcove: #c3d0c8;
   --color-alcove-lamp: #f0b658;
 
+  --font-ui:
+    'Hanken Grotesk Variable', 'Noto Serif Khmer Variable', system-ui, sans-serif;
+  --font-book: 'Literata Variable', 'Noto Serif Khmer Variable', Georgia, serif;
+  --font-khmer: 'Noto Serif Khmer Variable', 'Khmer MN', serif;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.875rem;
+
+  --shadow-panel: 0 2px 6px rgb(0 0 0 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.35);
+  --shadow-book: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 20px -8px rgb(0 0 0 / 0.25);
+
+  --ease-calm: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Inline, so each reads the nearest theme: a book's page can differ from the app. */
+@theme inline {
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);
@@ -49,16 +76,4 @@
   --color-on-leaf: var(--on-leaf);
   --color-lamp: var(--lamp);
   --color-danger: var(--danger);
-
-  --font-ui:
-    'Hanken Grotesk Variable', 'Noto Serif Khmer Variable', system-ui, sans-serif;
-  --font-book: 'Literata Variable', 'Noto Serif Khmer Variable', Georgia, serif;
-  --font-khmer: 'Noto Serif Khmer Variable', 'Khmer MN', serif;
-
-  --radius-control: 0.5rem;
-  --radius-panel: 0.875rem;
-
-  --shadow-book: 0 1px 2px rgb(0 0 0 / 0.12), 0 8px 20px -8px rgb(0 0 0 / 0.25);
-
-  --ease-calm: cubic-bezier(0.2, 0, 0, 1);
 }

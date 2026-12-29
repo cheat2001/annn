@@ -1,5 +1,10 @@
 import { create } from 'zustand';
-import { platform, PlatformError, type Preferences } from '@/services/platform';
+import {
+  platform,
+  toPlatformError,
+  type PlatformError,
+  type Preferences,
+} from '@/services/platform';
 
 interface PreferencesState {
   /** Null until loaded. */
@@ -8,12 +13,6 @@ interface PreferencesState {
   saveError: PlatformError | null;
   load(): Promise<void>;
   update(patch: Partial<Preferences>): Promise<void>;
-}
-
-function asPlatformError(error: unknown): PlatformError {
-  return error instanceof PlatformError
-    ? error
-    : new PlatformError('unknown', String(error));
 }
 
 // Saves run one at a time, so quick changes land in the order they were made.
@@ -28,7 +27,7 @@ export const usePreferences = create<PreferencesState>()((set) => ({
     try {
       set({ preferences: await platform.getPreferences(), loadError: null });
     } catch (error) {
-      set({ loadError: asPlatformError(error) });
+      set({ loadError: toPlatformError(error) });
     }
   },
 
@@ -37,7 +36,7 @@ export const usePreferences = create<PreferencesState>()((set) => ({
       try {
         set({ preferences: await platform.updatePreferences(patch), saveError: null });
       } catch (error) {
-        set({ saveError: asPlatformError(error) });
+        set({ saveError: toPlatformError(error) });
       }
     });
     return lastSave;

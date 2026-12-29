@@ -1,5 +1,8 @@
+pub mod books;
+pub mod collections;
 mod migrations;
 pub mod preferences;
+pub mod sessions;
 
 use std::{
     fs,

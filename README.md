@@ -7,18 +7,22 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 
 ![The ANNN welcome screen](docs/screenshots/welcome.png)
 
-> **Early development.** ANNN can't open books yet. This version is the foundation: the app
-> window, light and dark themes, and local storage. [PROJECT_STATUS.md](PROJECT_STATUS.md)
-> lists what works today.
+> **Early development.** [PROJECT_STATUS.md](PROJECT_STATUS.md) lists what works today.
+
+## Features
+
+- A library for EPUB and PDF with covers, collections, favorites and search. Books stay where
+  you keep them, unless you ask ANNN to keep a copy.
+- A quiet reader: fonts, spacing, page colors, contents, search, and controls that hide
+- A reading light, with presets such as candlelight and morning sunlight
+- A reading ruler, spotlight, focus timer and background sounds
 
 ## Planned
 
-- A personal library for EPUB and PDF
-- An ambient reading light, with presets such as candlelight and morning sun
-- A reading ruler, spotlight and focus timer
-- Highlights, notes, bookmarks and a vocabulary list
-- A dictionary that works without AI
+- Highlights, notes, bookmarks, backup and export
+- A dictionary that works without AI, and a vocabulary list
 - An optional AI reading assistant, cloud or local, that asks before sending anything
+- Reading aloud, and reading statistics
 
 ## Platforms
 
@@ -40,15 +44,12 @@ You need [Node.js](https://nodejs.org) 22 or later, [pnpm](https://pnpm.io) 10,
 pnpm install
 pnpm app         # run the app with live reload
 pnpm app:build   # build an installer
-pnpm dev         # run only the interface, in a browser
 ```
 
 Tests:
 
 ```sh
 pnpm test                                      # unit tests
-pnpm exec playwright install webkit chromium   # once
-pnpm test:ui                                   # interface tests in a browser
 pnpm test:rust                                 # Rust tests
 pnpm test:desktop:build && pnpm test:desktop   # tests in the real app window
 ```

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-books"
+description = "Enables the import_books command without any pre-configured scope."
+commands.allow = ["import_books"]
+
+[[permission]]
+identifier = "deny-import-books"
+description = "Denies the import_books command without any pre-configured scope."
+commands.deny = ["import_books"]
