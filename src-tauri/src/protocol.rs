@@ -57,7 +57,7 @@ fn reply(status: StatusCode, mime: &str, body: Vec<u8>) -> Response<Vec<u8>> {
 }
 
 /// Part or all of a book. The file can change between two readings, and a browser that kept
-/// parts of the old one would mix them with the new. Older versions of WebKit do keep them.
+/// parts of the old one would mix them with the new.
 fn book(status: StatusCode, body: Vec<u8>) -> Response<Vec<u8>> {
     let mut response = reply(status, "application/octet-stream", body);
     response.headers_mut().insert(

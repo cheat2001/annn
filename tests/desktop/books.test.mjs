@@ -118,6 +118,38 @@ test('the page and its text change color together', async () => {
   await browser.pause(700);
 });
 
+test('opens near the same part when a new file no longer has the saved place', async () => {
+  const text = 'footer input[type=range]';
+  const position = () => browser.$(text).getValue().then(Number);
+  browser = await reader.start('edited');
+  writeNovel(file('edited.epub'));
+  await reader.addFirstBooks('edited.epub');
+  await reader.openBook('The Lamp by the River');
+  await browser.execute((selector) => {
+    const slider = document.querySelector(selector);
+    const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    set.call(slider, 0.8);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+  }, text);
+  await reader.wait(async () => (await position()) > 0.7, 'it did not go there');
+  await browser.keys('ArrowRight');
+  await browser.pause(1200);
+
+  // Every paragraph is now shorter than the place that was saved inside one.
+  writeNovel(file('edited.epub'), { words: 2 });
+  browser = await reader.restart('edited');
+  await reader.openBook('The Lamp by the River');
+  assert.ok((await position()) > 0.4, `opened at ${await position()}`);
+  await browser.pause(1200);
+
+  // And now its whole chapter is gone.
+  writeNovel(file('edited.epub'), { chapters: 1 });
+  browser = await reader.restart('edited');
+  await reader.openBook('The Lamp by the River');
+  assert.ok((await position()) > 0.4, `opened at ${await position()}`);
+  assert.match(await reader.inChapter('(doc) => doc.body.textContent'), /heron/);
+});
+
 test('a hostile EPUB can neither run scripts nor reach the network', async () => {
   await start();
   await openBook('Hostile');

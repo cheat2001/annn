@@ -87,7 +87,10 @@ export function useBook(
         }
         if (closed) return engine.destroy();
         latest.current.prepare(engine);
-        await engine.start(useNavigation.getState().location ?? book.location);
+        await engine.start(
+          useNavigation.getState().location ?? book.location,
+          book.progress,
+        );
         if (!closed) setState((old) => ({ ...old, engine }));
       } catch (error) {
         console.error(error);

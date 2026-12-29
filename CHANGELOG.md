@@ -9,7 +9,8 @@
 - A shorter toolbar: five buttons, and a More menu with all the others. Which ones have a button can
   be chosen in the Focus panel
 - With “reduce motion” turned on, zooming a PDF with two fingers keeps the page under them
-- A book opens after its file has changed, on macOS 15 too
+- A book whose file has changed opens at about the same part when the exact place is gone. Before, it
+  could fail to open
 
 ## 0.1.1
 

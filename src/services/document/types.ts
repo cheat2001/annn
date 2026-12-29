@@ -102,8 +102,11 @@ export interface Engine {
   readonly sections: Section[];
   /** The index in `sections` of what is on screen. */
   currentSection(): number;
-  /** Shows the first page. Call after the first `applyStyle`. */
-  start(location: string | null): Promise<void>;
+  /**
+   * Shows the first page. Call after the first `applyStyle`. A book's file can change, so
+   * `progress` says about where to open when the location is no longer in it.
+   */
+  start(location: string | null, progress: number): Promise<void>;
   goTo(location: string): Promise<void>;
   goToFraction(fraction: number): Promise<void>;
   next(): void;

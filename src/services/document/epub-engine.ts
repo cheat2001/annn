@@ -374,8 +374,18 @@ export class EpubEngine implements Engine {
   previous = () => void this.#view.prev();
   back = () => this.#view.history.back();
 
-  async start(location: string | null) {
-    await this.#view.init({ lastLocation: location, showTextStart: true });
+  async start(location: string | null, progress: number) {
+    const view = this.#view;
+    try {
+      // A chapter that is gone would leave the page empty, without an error of its own.
+      if (location && !view.book.sections[view.resolveCFI(location).index])
+        throw new Error(`No chapter for ${location}`);
+      await view.init({ lastLocation: location, showTextStart: true });
+    } catch (error) {
+      if (!location) throw error;
+      console.warn(error);
+      await view.goToFraction(Math.min(Math.max(progress, 0), 1));
+    }
   }
 
   applyStyle(style: ReaderStyle, colors: PageColors, _zoom: Zoom) {

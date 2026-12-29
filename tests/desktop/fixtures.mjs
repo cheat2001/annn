@@ -90,11 +90,17 @@ const sentences = [
 ];
 
 /** `preface` goes before everything in the first chapter, as in a new edition. */
-export function writeNovel(path, { preface = '', cut = '' } = {}) {
+export function writeNovel(
+  path,
+  { preface = '', cut = '', words = Infinity, chapters = 3 } = {},
+) {
   const paragraphs = (chapter) =>
     Array.from({ length: 40 }, (_, p) => {
       const text = sentences
         .map((_, i) => sentences[(p + i) % sentences.length])
+        .join(' ')
+        .split(' ')
+        .slice(0, words)
         .join(' ');
       return `<p>${text}</p>`;
     }).join('') + `<p>The unusual word serendipity${chapter} appears here.</p>`;
@@ -114,7 +120,7 @@ export function writeNovel(path, { preface = '', cut = '' } = {}) {
         title: 'ព្រឹក',
         body: `<h1>ព្រឹក</h1><p lang="km">ខ្ញុំចូលចិត្តអានសៀវភៅនៅពេលល្ងាច។</p>${paragraphs(3)}`,
       },
-    ],
+    ].slice(0, chapters),
   });
 }
 
