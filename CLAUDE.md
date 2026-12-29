@@ -45,7 +45,8 @@ to `platform`.
   `data/README.md`); Rust checks need it, so run `pnpm dictionary` once after cloning.
 - **EPUB: foliate-js**, vendored at a pinned commit, because EPUB.js is unmaintained.
   Do not install the npm package `foliate-js`: a third party published it.
-- **PDF: PDF.js 6.** It needs Safari 18, so the minimum is macOS 15 and WebKitGTK 2.46.
+- **PDF: PDF.js 6, in its `legacy` build.** The usual build needs functions that WebKit on macOS 15
+  lacks, and it fails only there. The minimum is macOS 15 and WebKitGTK 2.46.
 - **Books stay where the reader keeps them.** ANNN stores a path and a content hash.
 - **Never strip binaries** (`strip = "none"`): stripping can produce files macOS 27
   refuses to load. See `docs/spikes.md`.

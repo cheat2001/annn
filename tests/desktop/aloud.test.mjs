@@ -7,6 +7,9 @@ const NOVEL = 'The Lamp by the River';
 const reader = new Reader();
 const { file, click, sees, wait, reads } = reader;
 
+/** WebKitGTK cannot speak, so on Linux ANNN has to say so. */
+const silent = process.platform === 'linux';
+
 before(() => {
   writeNovel(file('novel.epub'));
   writePdf(file('paper.pdf'), { title: 'Paper Boats', pages: 2 });
@@ -45,6 +48,10 @@ test('reads a chapter aloud, follows it on the page, and stops', async () => {
   const browser = await reader.start();
   await reader.addFirstBooks('novel.epub', 'paper.pdf');
   await reader.openBook(NOVEL);
+  if (silent) {
+    await browser.keys('p');
+    return reads('Reading aloud does not work on this system yet');
+  }
   await hush();
   await browser.keys('p');
   await sees('button[aria-label="Pause"]');
@@ -77,7 +84,7 @@ test('reads a chapter aloud, follows it on the page, and stops', async () => {
   await stopped();
 });
 
-test('reads a selection, and explains a missing voice', async () => {
+test('reads a selection, and explains a missing voice', { skip: silent }, async () => {
   const browser = await reader.start();
   await reader.openBook(NOVEL);
   await hush();
@@ -100,7 +107,7 @@ test('reads a selection, and explains a missing voice', async () => {
   await reads('no Khmer voice');
 });
 
-test('reads a PDF from one page to the next', async () => {
+test('reads a PDF from one page to the next', { skip: silent }, async () => {
   const browser = await reader.start();
   await reader.openBook('Paper Boats');
   await hush();

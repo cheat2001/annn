@@ -4,7 +4,7 @@ import { sentencesIn } from '@/services/document/sentences';
 import { notify } from '@/stores/notices';
 import { useSettings } from '@/stores/settings';
 import { t } from '@/i18n';
-import { chooseVoice, languageOf, loadVoices } from './voices';
+import { canSpeak, chooseVoice, languageOf, loadVoices } from './voices';
 
 type Status = 'off' | 'starting' | 'playing' | 'paused';
 
@@ -55,7 +55,7 @@ export const useAloud = create<AloudState>()((set, get) => {
   const begin = async (start: () => Promise<void>, passage: boolean) => {
     const voices = await loadVoicesOnce();
     if (voices.length === 0) {
-      notify.say(t('aloud.none'));
+      notify.say(t(canSpeak() ? 'aloud.none' : 'aloud.unsupported'));
       return;
     }
     const mine = interrupt();

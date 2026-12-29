@@ -1,8 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- PDF books open on macOS 15. In 0.1.0 they needed a newer macOS
+- Where the system cannot speak, as on Linux, ANNN says so plainly
+
 ## 0.1.0 (29 December 2026)
 
-The first version, tested on macOS 15 and later with Apple silicon.
+The first version, tested on macOS 27 with Apple silicon. On macOS 15, PDF books do not open.
 
 - A library for EPUB and PDF, with covers, collections, favorites and search
 - A reader with text and page settings, contents, search, keyboard shortcuts and full screen

@@ -382,6 +382,19 @@ figcaption {
   color: var(--ink-soft);
 }
 
+.questions {
+  padding-top: 0;
+}
+
+.questions dl {
+  margin-bottom: 0;
+}
+
+.download p + p {
+  max-width: 34rem;
+  margin-top: 1rem;
+}
+
 .private {
   display: grid;
   gap: 1.5rem 4.5rem;

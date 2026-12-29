@@ -435,6 +435,7 @@ export const en = {
   'aloud.until.book': 'Read to the end',
   'aloud.none':
     'No voices were found on this computer. You can add some in your system’s speech settings.',
+  'aloud.unsupported': 'Reading aloud does not work on this system yet.',
   'aloud.noVoice':
     'This computer has no {language} voice, so that text is skipped. You may be able to add one in your system’s speech settings.',
   'aloud.empty': 'There is no text to read aloud here.',

@@ -3,25 +3,52 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ANNN (អាន): the reading app that feels like a real book</title>
+    <title>ANNN (អាន): free EPUB and PDF reader for Mac, with a Khmer dictionary</title>
     <meta
       name="description"
-      content="A free, open-source app for reading EPUB and PDF books on your Mac. A reading light, a book on a table, and a dictionary for English and Khmer that works offline."
+      content="Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ANNN" />
     <meta
       property="og:title"
-      content="ANNN (អាន): the reading app that feels like a real book"
+      content="ANNN (អាន): free EPUB and PDF reader for Mac, with a Khmer dictionary"
     />
     <meta
       property="og:description"
-      content="A free, open-source app for reading EPUB and PDF books on your Mac, with a reading light and an offline English and Khmer dictionary."
+      content="Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary."
     />
     <meta property="og:url" content="https://annn-app.web.app/" />
     <meta property="og:image" content="https://annn-app.web.app/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A book open on a wooden table in ANNN, lit by a green lamp."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://annn-app.web.app/" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "ANNN",
+        "alternateName": "អាន",
+        "description": "Read EPUB and PDF books on your Mac like real books on a table, under a warm lamp. Free, open source and private, with an offline English and Khmer dictionary.",
+        "url": "https://annn-app.web.app/",
+        "image": "https://annn-app.web.app/og.jpg",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "macOS",
+        "softwareVersion": "0.1.0",
+        "downloadUrl": "https://github.com/cheat2001/annn/releases",
+        "license": "https://opensource.org/license/mit",
+        "isAccessibleForFree": true,
+        "inLanguage": "en",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "sameAs": ["https://github.com/cheat2001/annn"]
+      }
+    </script>
     <link rel="stylesheet" href="./site.css" />
   </head>
   <body>
@@ -283,6 +310,51 @@
         </figure>
       </section>
 
+      <section class="also questions">
+        <h2>Questions</h2>
+        <dl>
+          <div>
+            <dt>Is ANNN free?</dt>
+            <dd>
+              Yes. There are no ads, no account and no paid version, and anyone can read
+              the code.
+            </dd>
+          </div>
+          <div>
+            <dt>Which books can it open?</dt>
+            <dd>
+              EPUB and PDF files. It cannot open Kindle books, or books locked by the shop
+              that sold them.
+            </dd>
+          </div>
+          <div>
+            <dt>Can I read books in Khmer?</dt>
+            <dd>
+              Yes. In a Khmer EPUB you can select a single word, even without spaces, and
+              see what it means in English.
+            </dd>
+          </div>
+          <div>
+            <dt>Is there a version for Windows or Linux?</dt>
+            <dd>
+              Not yet. ANNN is built to run on both, and testing has started. A download
+              will come once it passes.
+            </dd>
+          </div>
+          <div>
+            <dt>Does it need the internet?</dt>
+            <dd>
+              No. Reading, notes and the dictionary all work offline. Only the optional AI
+              services need it.
+            </dd>
+          </div>
+          <div>
+            <dt>What does the name mean?</dt>
+            <dd>អាន is the Khmer word for “to read”. Say it “aan”.</dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="private" id="privacy">
         <h2>What you read stays on your computer</h2>
         <div>
@@ -313,7 +385,11 @@
               >
             </p>
             <p>
-              Windows and Linux are not ready yet.
+              <strong>Known problem in 0.1.0:</strong> on macOS 15, PDF books do not open.
+              EPUB books do. A fix is on its way.
+            </p>
+            <p>
+              Windows and Linux are being tested.
               <a href="https://github.com/cheat2001/annn">Follow along on GitHub</a>.
             </p>
           </div>

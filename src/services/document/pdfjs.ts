@@ -1,5 +1,6 @@
-import * as pdfjs from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// The usual build needs functions that WebKit on macOS 15 does not have, and there no PDF opens.
+import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { platform, type Book } from '@/services/platform';
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
