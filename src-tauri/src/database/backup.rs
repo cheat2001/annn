@@ -415,7 +415,7 @@ mod tests {
                     .collect::<rusqlite::Result<_>>()?)
             })
             .unwrap();
-        let copy = database.dir().join("books/mine.txt");
+        let copy = database.dir().join("books").join("mine.txt");
         assert_eq!(paths, [&*copy.to_string_lossy(), "", "", "/home/a.pdf"]);
         assert!(!database.dir().join("books/unnamed.epub").exists());
 
