@@ -126,7 +126,7 @@ Recorded in `CLAUDE.md`, with evidence in `docs/spikes.md`.
 ## Next
 
 1. Fix what CI shows on Windows and Linux. The code, a first Mac release and the website
-   (<https://annn-25fc4.web.app>) are public.
+   (<https://annn-app.web.app>) are public.
 2. Settle the bundle identifier, then sign the macOS app with an Apple certificate and notarize it.
 3. Try the assistant with real Claude and OpenAI keys, and ANNN with a screen reader.
 4. Read whole books in it, and fix what gets in the way.
