@@ -31,6 +31,23 @@ const hush = () =>
     };
   });
 const said = () => reader.browser.execute(() => window.said);
+/**
+ * Whether the system's voice failed, as it does on a Windows computer without a sound device.
+ * ANNN then has to say so and stop. Nothing more can be tested there.
+ */
+async function voiceFails(context) {
+  const { browser } = reader;
+  await wait(
+    () => browser.execute(() => window.said.length >= 2 || window.failures.length > 0),
+    'nothing was said',
+  );
+  const failures = await browser.execute(() => window.failures.join());
+  if (process.platform !== 'win32' || failures !== 'synthesis-failed') return false;
+  await reads('The voice stopped working');
+  assert.equal(await browser.$('button[aria-label="Pause"]').isExisting(), false);
+  context.skip('this computer cannot produce speech');
+  return true;
+}
 /** The words marked on the page of an EPUB. */
 const marked = (name) =>
   reader.inChapter(
@@ -46,7 +63,7 @@ const stopped = () =>
     'it did not stop by itself',
   );
 
-test('reads a chapter aloud, follows it on the page, and stops', async () => {
+test('reads a chapter aloud, follows it on the page, and stops', async (context) => {
   const browser = await reader.start();
   await reader.addFirstBooks('novel.epub', 'paper.pdf');
   await reader.openBook(NOVEL);
@@ -56,6 +73,7 @@ test('reads a chapter aloud, follows it on the page, and stops', async () => {
   }
   await hush();
   await browser.keys('p');
+  if (await voiceFails(context)) return;
   await sees('button[aria-label="Pause"]');
   await wait(async () => (await said()).length >= 3, 'it did not go on by itself').catch(
     async (error) => {
@@ -114,11 +132,12 @@ test('reads a selection, and explains a missing voice', { skip: silent }, async 
   await reads('no Khmer voice');
 });
 
-test('reads a PDF from one page to the next', { skip: silent }, async () => {
+test('reads a PDF from one page to the next', { skip: silent }, async (context) => {
   const browser = await reader.start();
   await reader.openBook('Paper Boats');
   await hush();
   await browser.keys('p');
+  if (await voiceFails(context)) return;
   await sees('.pdf-page[data-page="1"] .pdf-marks > div:first-child');
   assert.match((await said())[0][0], /^Page 1 of the atlas/);
   await click('button[aria-label="Pause"]');

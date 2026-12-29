@@ -92,14 +92,40 @@ test('pinching zooms a PDF around the fingers', async () => {
     async () => Math.abs((await under(x, y)).width / before.width - 1.4) < 0.02,
     'the page did not grow',
   );
-  const { part } = await under(x, y);
-  const steps = await browser.execute(() => window.steps.join(' | '));
-  part.forEach((value, i) =>
-    assert.ok(
-      Math.abs(value - before.part[i]) < 0.01,
-      `moved: ${before.part} to ${part}, scrolled ${steps}`,
-    ),
+  const stays = async (from) => {
+    let now;
+    await wait(async () => {
+      now = (await under(x, y)).part;
+      return now.every((value, i) => Math.abs(value - from[i]) < 0.01);
+    }, 'the page moved under the fingers').catch(async (error) => {
+      const steps = await browser.execute(() => window.steps.join(' | '));
+      error.message += `\n${from} to ${now}, scrolled ${steps}`;
+      throw error;
+    });
+  };
+  await stays(before.part);
+
+  // A browser with wide scroll bars may refuse to scroll sideways at first.
+  await browser.execute(() => {
+    const scroller = document.querySelector('.pdf-scroller');
+    const { get, set } = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft');
+    let refused = 0;
+    Object.defineProperty(scroller, 'scrollLeft', {
+      get,
+      set(value) {
+        if (refused++ >= 3) set.call(this, value);
+      },
+    });
+  });
+  const second = await under(x, y);
+  await browser.execute(
+    `(${PINCH})(document.querySelector('.pdf-canvas'), ${x}, ${y}, [0.9, 0.8]);`,
   );
+  await wait(
+    async () => Math.abs((await under(x, y)).width / second.width - 0.8) < 0.02,
+    'the page did not shrink',
+  );
+  await stays(second.part);
 });
 
 test('lays an EPUB on the table, keeps its place, and comes back', async () => {
