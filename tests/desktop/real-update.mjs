@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { TARGETS } from '../../scripts/latest.mjs';
-import { launch, reconnect } from './app.mjs';
+import { launch } from './app.mjs';
 import { Releases, makeKey, sign } from './updates.mjs';
 
 const NEW = '99.0.0';
@@ -103,36 +103,68 @@ const stop = (binary) =>
     ? spawnSync('taskkill', ['/F', '/IM', 'annn.exe'])
     : spawnSync('pkill', ['-f', process.platform === 'linux' ? 'annn' : binary]);
 
-async function later() {
-  await sleep(6000);
-  return reconnect();
-}
-
 const powershell = (command) =>
   spawnSync('powershell', ['-NoProfile', '-Command', command], {
     encoding: 'utf8',
   }).stdout.trim();
 
+/** The version of the installed copy, as its files tell it. */
+const installed = {
+  darwin: () =>
+    spawnSync('defaults', [
+      'read',
+      join(work, 'ANNN.app/Contents/Info.plist'),
+      'CFBundleShortVersionString',
+    ]).stdout.toString(),
+  // An AppImage is one file, which the update replaces with itself.
+  linux: (update) => (readFileSync(binary).equals(readFileSync(update)) ? NEW : 'old'),
+  win32: () =>
+    powershell(`(Get-Item '${binary}' -ErrorAction Ignore).VersionInfo.ProductVersion`),
+}[process.platform];
+
+/** The process numbers of the running copies. A Mac may have a real ANNN open as well. */
+const running = () =>
+  (process.platform === 'win32'
+    ? powershell('(Get-Process annn -ErrorAction Ignore).Id')
+    : spawnSync(
+        'pgrep',
+        process.platform === 'darwin' ? ['-f', binary] : ['-x', 'annn'],
+      ).stdout.toString()
+  )
+    .split(/\s+/)
+    .filter(Boolean);
+
+async function until(check, seconds, message) {
+  for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(500))
+    if (await check()) return;
+  throw new Error(message);
+}
+
 /**
- * On Windows the installer opens the new version as the signed-in user would, without this
- * test's settings, so nothing can be asked of that copy. Its file and process still show what
- * happened, and opening it again shows what it kept.
+ * The new version starts while the old one still holds the port of its WebDriver server, and
+ * on Windows without this test's settings, so nothing may be asked of that copy. Its files and
+ * process show what happened, and opening it again shows what it kept.
  */
-async function afterInstaller() {
-  const installed = () =>
-    powershell(`(Get-Item '${binary}' -ErrorAction Ignore).VersionInfo.ProductVersion`);
-  for (let i = 0; i < 45 && !installed().startsWith(NEW); i++) await sleep(2000);
-  assert.match(installed(), new RegExp(`^${NEW}`), 'the installer changed nothing');
-  let opened = '';
-  for (let i = 0; i < 15 && !opened; i++) {
-    await sleep(2000);
-    opened = powershell('(Get-Process annn -ErrorAction Ignore).Path');
-  }
-  console.log(
-    opened ? `It opened again by itself: ${opened}` : 'It did not open by itself.',
+async function afterUpdate(old, update) {
+  // A debug build takes its time to check the signature of a large file.
+  await until(
+    () => installed(update).startsWith(NEW),
+    60,
+    'the installed copy did not change',
   );
+  await until(
+    () => {
+      const now = running();
+      return now.length > 0 && !now.some((id) => old.includes(id));
+    },
+    30,
+    'the new version did not take the place of the old one by itself',
+  );
+  // Long enough to see that it stays open.
+  await sleep(2000);
+  assert.ok(running().length > 0, 'the new version closed again');
   stop(binary);
-  await sleep(1500);
+  await until(() => running().length === 0, 15, 'the new version did not close');
   const again = await launch(join(work, 'data'), { binary, env: releases.env(key) });
   return again.browser;
 }
@@ -170,9 +202,10 @@ try {
   await browser.$('button=See what’s new').waitForExist({ timeout: 10_000 });
   await browser.pause(500);
   await browser.$('button=See what’s new').click();
+  const before = running();
   await browser.$('button=Update now').click();
   // The old one leaves, and the new one opens in its place by itself.
-  const updated = await (process.platform === 'win32' ? afterInstaller() : later());
+  const updated = await afterUpdate(before, update);
   await updated.$('html[data-theme="dark"]').waitForExist({ timeout: 10_000 });
   await updated.$('button=Settings').click();
   await updated.$(`p*=Version ${NEW}`).waitForExist({ timeout: 10_000 });
