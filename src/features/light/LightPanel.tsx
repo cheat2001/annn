@@ -118,7 +118,7 @@ export function LightPanel({ colors, onClose }: { colors: PageColors; onClose():
 
         <fieldset>
           <legend className="mb-2 text-sm">{t('light.position')}</legend>
-          <div className="mx-auto grid w-40 gap-1.5 rounded-panel border border-line bg-paper p-2">
+          <div className="mx-auto grid w-40 gap-1.5 rounded-panel border border-line bg-ink/5 p-2">
             {POSITIONS.map((row) => (
               <div key={row[0]} className="flex justify-between">
                 {row.map((position) => {

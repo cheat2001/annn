@@ -1,3 +1,4 @@
+import { Word } from '@/components/brand/Word';
 import { Button } from '@/components/ui/Button';
 import { ThemePicker } from '@/features/settings/ThemePicker';
 import { t } from '@/i18n';
@@ -15,13 +16,8 @@ export function WelcomeScreen() {
         data-tauri-drag-region
         className="flex flex-col items-center justify-center bg-alcove px-8 py-16 text-center text-on-alcove"
       >
-        <p
-          lang="km"
-          className="font-khmer text-[clamp(6rem,17vw,13rem)] leading-[1.35] text-alcove-lamp"
-        >
-          អាន
-        </p>
-        <p className="mt-2">{t('welcome.meaning')}</p>
+        <Word written className="w-[min(30rem,82%)]" />
+        <p className="mt-8">{t('welcome.meaning')}</p>
       </div>
 
       <div className="flex flex-col justify-center px-10 py-14 lg:px-16">

@@ -16,7 +16,8 @@ import { AssistantActions } from '@/features/assistant/AssistantActions';
 import { AssistantPanel } from '@/features/assistant/AssistantPanel';
 import { useAssistant } from '@/features/assistant/store';
 import { bookSize } from '@/features/desk/desk';
-import { BookOnDesk, DeskTop } from '@/features/desk/BookOnDesk';
+import { BookOnDesk } from '@/features/desk/BookOnDesk';
+import { DeskTop } from '@/features/desk/DeskTop';
 import { toggleDesk } from '@/features/desk/toggle';
 import { useRoom } from '@/features/desk/useRoom';
 import { Definition } from '@/features/dictionary/Definition';
@@ -42,6 +43,7 @@ import { useProviders } from '@/stores/providers';
 import { useSettings, type LightPosition, type ReaderStyle } from '@/stores/settings';
 import { ContentsPanel } from './ContentsPanel';
 import { pageColors } from './page-colors';
+import { pageTheme } from './page-theme';
 import { PasswordDialog } from './PasswordDialog';
 import { SearchPanel } from './SearchPanel';
 import { actionFor, type Action } from './shortcuts';
@@ -95,6 +97,18 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const darkTheme = useDarkTheme();
   const colors = useMemo(() => pageColors(style, darkTheme), [style, darkTheme]);
 
+  const scene = light.on ? light.scene : null;
+  const theme = useMemo(() => pageTheme(colors, scene), [colors, scene]);
+  // Messages appear outside the reader, and should not break its mood either.
+  useEffect(() => {
+    const root = document.documentElement;
+    for (const [name, value] of Object.entries(theme))
+      root.style.setProperty(name, value);
+    return () => Object.keys(theme).forEach((name) => root.style.removeProperty(name));
+  }, [theme]);
+
+  const latestTap = useRef(() => {});
+  const tapTable = useCallback(() => latestTap.current(), []);
   const table = useRef<HTMLElement>(null);
   const room = useRoom(table, desk.on);
 
@@ -236,6 +250,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
     else if (panel) setPanel(null);
     else setControls((shown) => !shown);
   };
+  latestTap.current = tapped;
   const touch = useReadingTime(bookId, engine !== null);
 
   const notes = useAnnotations(bookId, engine);
@@ -396,13 +411,20 @@ export function ReaderView({ bookId }: { bookId: number }) {
       className="relative isolate flex h-screen flex-col bg-paper text-ink"
       style={
         {
+          ...theme,
           '--paper': colors.background,
-          '--ink': colors.ink,
-          '--ink-soft': `color-mix(in srgb, ${colors.ink} 78%, ${colors.background})`,
         } as React.CSSProperties
       }
     >
-      {onDesk && <DeskTop surface={desk.surface} dark={colors.dark} onTap={tapped} />}
+      {onDesk && (
+        <DeskTop
+          surface={desk.surface}
+          dark={colors.dark}
+          scene={scene}
+          laid={desk.things}
+          onTap={tapTable}
+        />
+      )}
       <header
         data-tauri-drag-region
         inert={!controls}
@@ -549,7 +571,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
               type="range"
               aria-label={t('reader.position')}
               aria-valuetext={placeText(place)}
-              className="min-w-0 flex-1 accent-lamp"
+              className="h-1.5 min-w-0 flex-1 appearance-none rounded-full outline-offset-4 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-lamp [&::-webkit-slider-thumb]:bg-paper"
+              // The system's own track is a cold grey on every page.
+              style={{
+                background: `linear-gradient(90deg, var(--lamp) ${place.progress * 100}%, color-mix(in srgb, var(--ink) 20%, transparent) 0)`,
+              }}
               min={0}
               max={1}
               step={0.001}

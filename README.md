@@ -20,7 +20,7 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
   you keep them, unless you ask ANNN to keep a copy.
 - A quiet reader: fonts, spacing, page colors, contents, search, and controls that hide
 - A reading light, with presets such as candlelight and morning sunlight
-- A book on a table, with facing pages and shadows that follow the light
+- A book on a table, with facing pages, a lamp or candle, and shadows that follow the light
 - A reading ruler, spotlight, focus timer and background sounds
 - Highlights, notes and bookmarks, with backup and export
 - An offline dictionary for English and Khmer, and saved words with spaced repetition

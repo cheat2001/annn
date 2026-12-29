@@ -86,6 +86,8 @@ export const DEFAULTS = {
   desk: {
     on: false,
     surface: 'oak' as 'oak' | 'walnut' | 'linen',
+    /** A lamp or candle, a cup and a pencil. */
+    things: true,
     /** The table turned the light on, so it goes off with it. */
     lit: false,
   },

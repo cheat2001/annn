@@ -16,11 +16,11 @@ const AROUND = { x: 44, y: 18 };
 /** Narrower pages than this break lines too often. */
 const NARROWEST = 360;
 
-/** As large as fits, in the proportions of a book someone could hold. */
+/** As large as fits, in the proportions of a book someone could hold, with table to spare. */
 export function bookSize(room: { width: number; height: number }): BookSize {
   const height = Math.max(200, room.height - AROUND.y * 2);
   const across = Math.max(240, room.width - AROUND.x * 2);
-  const two = Math.min(across, height * 1.56);
+  const two = Math.min(across, height * 1.42);
   if (two / 2 >= NARROWEST) return { width: Math.round(two), height, spread: true };
   return {
     width: Math.round(Math.min(across, height * 0.86)),
@@ -78,7 +78,13 @@ export function curve(lights: LightPosition[], at: 0 | 50): string {
       [0, 11],
     ].map(([alpha, distance]) => shade(alpha!, at + direction * distance!));
   };
-  const stops = at === 0 ? slope(1) : [...slope(-1).reverse(), ...slope(1)];
+  // The outer edges bend away too, over the margins only.
+  const right = [shade(0, 96), shade(0.05, 98.6), shade(0.14, 100)];
+  const left = [shade(0.14, 0), shade(0.05, 1.4), shade(0, 4)];
+  const stops =
+    at === 0
+      ? [...slope(1), ...right]
+      : [...left, ...slope(-1).reverse(), ...slope(1), ...right];
   return `linear-gradient(90deg, ${stops.join(', ')})`;
 }
 

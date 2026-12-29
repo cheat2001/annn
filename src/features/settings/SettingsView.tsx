@@ -1,5 +1,6 @@
 import { Licenses } from './Licenses';
 import { useEffect, useState } from 'react';
+import { Word } from '@/components/brand/Word';
 import { t } from '@/i18n';
 import { platform, type AppInfo } from '@/services/platform';
 import { usePreferences } from '@/stores/preferences';
@@ -54,6 +55,10 @@ export function SettingsView() {
 
           <section className="mt-10 border-t border-line pt-8">
             <h2 className="font-medium">{t('settings.about')}</h2>
+            <div className="mt-4 grid place-items-center overflow-hidden rounded-panel bg-alcove px-8 pt-10 pb-6 text-on-alcove">
+              <Word className="w-56" />
+              <p className="mt-4 text-sm">{t('welcome.meaning')}</p>
+            </div>
             <p className="mt-2 text-sm text-ink-soft select-text">
               {t('settings.about.version', { version: info.version })}
             </p>

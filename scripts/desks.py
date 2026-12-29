@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 OUT = Path(__file__).parent.parent / "public/desk"
-W, H = 1600, 1000
+W, H = 2400, 1500
 
 
 def noise(rng, width, height, across, down):
@@ -39,7 +39,7 @@ def wood(seed, dark, light, planks, contrast):
         bend = layered(rng, 2, 3, 3) * 4.5 + layered(rng, 5, 9, 2) * 0.9
         rings = 0.5 + 0.5 * np.sin((y / H * planks * 5 + bend) * 2 * np.pi * 0.55)
         # Fine pores run along the board.
-        fibre = noise(rng, W, H, 26, 420) * 0.6 + noise(rng, W, H, 70, 900) * 0.4
+        fibre = noise(rng, W, H, 26, 420) * 0.5 + noise(rng, W, H, 90, 1300) * 0.5
         tone = 0.42 * rings + 0.38 * fibre + 0.2 * layered(rng, 3, 4, 2)
         tone = 0.5 + (tone - tone.mean()) * contrast + (rng.random() - 0.5) * 0.16
         color = dark + (light - dark) * np.clip(tone, 0, 1)[..., None]
@@ -70,7 +70,7 @@ def save(name, pixels):
     # A little grain hides the steps between close colours.
     pixels = pixels + rng.normal(0, 1.6, pixels.shape[:2])[..., None]
     image = Image.fromarray(np.clip(pixels, 0, 255).astype(np.uint8))
-    image.save(OUT / f"{name}.jpg", quality=80, optimize=True, progressive=True)
+    image.save(OUT / f"{name}.jpg", quality=74, optimize=True, progressive=True)
 
 
 def grain():

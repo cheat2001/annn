@@ -2,41 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { CLOTH } from '@/features/library/BookCover';
 import type { Book } from '@/services/platform';
 import type { LightPosition } from '@/stores/settings';
-import {
-  curve,
-  shadows,
-  stacks,
-  surfaceImage,
-  type BookSize,
-  type Surface,
-} from './desk';
-
-/** The table itself, behind everything in the reader. */
-export function DeskTop({
-  surface,
-  dark,
-  onTap,
-}: {
-  surface: Surface;
-  dark: boolean;
-  onTap(): void;
-}) {
-  return (
-    <div
-      data-desk={surface}
-      aria-hidden="true"
-      onClick={onTap}
-      className="absolute inset-0 -z-10 bg-cover bg-center"
-      style={{
-        backgroundImage: [
-          // A dark page on a bright table would leave the brightest thing outside the book.
-          ...(dark ? ['linear-gradient(rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.62))'] : []),
-          `url(${surfaceImage(surface)})`,
-        ].join(', '),
-      }}
-    />
-  );
-}
+import { curve, shadows, stacks, type BookSize } from './desk';
 
 interface Props {
   /** Null reads on the plain page, or on loose sheets. */
@@ -91,6 +57,12 @@ export function BookOnDesk({
               filter: dark ? 'brightness(0.4)' : undefined,
             }}
           />
+          {size.spread && (
+            <div
+              className="absolute -bottom-7 left-1/2 ml-4 h-10 w-2.5 bg-cloth-2 [clip-path:polygon(0_0,100%_0,100%_100%,50%_82%,0_100%)]"
+              style={{ filter: dark ? 'brightness(0.5)' : 'brightness(1.25)' }}
+            />
+          )}
           {size.spread && (
             <div className="absolute inset-y-0 rounded-l-xs" style={edge('left')} />
           )}

@@ -110,7 +110,7 @@ test('lays an EPUB on the table, keeps its place, and comes back', async () => {
     window.table.src = '/desk/oak.jpg';
   });
   await wait(
-    () => browser.execute(() => window.table.naturalWidth === 1600),
+    () => browser.execute(() => window.table.naturalWidth === 2400),
     'the picture of the table did not load',
   );
 
@@ -173,4 +173,54 @@ test('lays the pages of a PDF on the table as whole sheets', async () => {
   await browser.keys('L');
   await click('label*=Walnut');
   await sees('[data-desk="walnut"]');
+
+  // The light comes from a lamp that can be seen, and the pictures really load.
+  await sees('img[data-thing="lamp"]');
+  await wait(
+    () =>
+      browser.execute(() =>
+        [...document.querySelectorAll('img[data-thing]')].every(
+          (i) => i.naturalWidth > 0,
+        ),
+      ),
+    'a picture on the table did not load',
+  );
+  await click('label*=Show a lamp');
+  await wait(
+    () => browser.execute(() => !document.querySelector('[data-thing]')),
+    'the table was not cleared',
+  );
+});
+
+test('panels keep the color of the page and its light', async () => {
+  const browser = await reader.start('mood');
+  await click('label*=Light');
+  await reader.addFirstBooks('novel.epub');
+  await reader.openBook(NOVEL);
+  /** How much red there is for each part of blue: 1 is neutral, and more is warmer. */
+  const warmth = () =>
+    browser.execute(() => {
+      const panel = getComputedStyle(document.querySelector('aside')).backgroundColor;
+      const [red, , blue] = panel.match(/[\d.]+/g).map(Number);
+      return red / blue;
+    });
+  await browser.keys('t');
+  const plain = await warmth();
+  await click('label*=Sepia');
+  await wait(async () => (await warmth()) > plain + 0.08, 'the panel stayed white');
+  const sepia = await warmth();
+  await browser.keys('Escape');
+  await browser.keys('L');
+  await click('span=Candlelight');
+  await wait(async () => (await warmth()) > sepia + 0.08, 'the panel ignored the light');
+  await browser.keys('Escape');
+  await click('button[aria-label="Back to library"]');
+  await sees('button=Add books');
+  assert.equal(
+    await browser.execute(() =>
+      document.documentElement.style.getPropertyValue('--surface'),
+    ),
+    '',
+    'the page color followed the reader into the library',
+  );
 });

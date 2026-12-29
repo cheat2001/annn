@@ -10,7 +10,7 @@ export function Choice<T extends string>({ legend, value, options, onChange }: P
   return (
     <fieldset>
       <legend className="mb-2 text-sm">{legend}</legend>
-      <div className="flex rounded-control border border-line bg-paper p-1">
+      <div className="flex rounded-control border border-line bg-ink/5 p-1">
         {options.map((option) => (
           <label
             key={option.value}

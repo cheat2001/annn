@@ -43,7 +43,7 @@ test('shades the slope that faces away, and spares the text', () => {
   expect(at(52.4)).toBeGreaterThan(at(47.6));
   for (const lights of [['left'], ['right'], []] as const)
     for (const { alpha, at } of alphas(curve([...lights], 50)))
-      if (Math.abs(at - 50) >= 5)
+      if (Math.abs(at - 50) >= 5 && at >= 4 && at <= 96)
         expect((1 - alpha) * (1 - GRAIN_DEPTH)).toBeGreaterThanOrEqual(SHADE);
 });
 

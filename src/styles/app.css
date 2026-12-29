@@ -40,3 +40,30 @@
     }
   }
 }
+
+/* The word អាន writes itself once, on the first welcome, and then its lamp is lit. */
+@media (prefers-reduced-motion: no-preference) {
+  .word-written .word-stroke {
+    stroke-dasharray: 1 1.2;
+    animation:
+      word-write 0.55s var(--ease-calm) both,
+      word-show 1ms both;
+    animation-delay: calc(0.25s + var(--turn) * 0.34s);
+  }
+  .word-written .word-light {
+    animation: word-show 1.4s var(--ease-calm) 2.9s both;
+  }
+}
+@keyframes word-write {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes word-show {
+  from {
+    opacity: 0;
+  }
+}

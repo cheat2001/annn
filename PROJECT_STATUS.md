@@ -16,7 +16,10 @@ ready for a public release on them.
 - **Reading light:** eight positions, six amounts, six presets, saved presets. It fades as a real lamp
   does, shows the grain of the paper, and can fall through a window
 - **Book on a table:** an EPUB as an open book with facing pages, a PDF as sheets, on oak, walnut or
-  linen, with shadows that fall away from the light
+  linen, with shadows that fall away from the light. A lamp or candle stands where the light comes
+  from, with a cup and a pencil on the other side, and they can be hidden
+- **One mood:** contents, notes, the assistant and every other panel take the page's color and light
+- **Lettering:** the word អាន is drawn for ANNN, not set in a font
 - **Focus:** ruler, spotlight, timer, generated background sounds, customizable toolbar
 - **Notes:** highlights in four colors, notes, bookmarks, a searchable notes screen. When a book's
   file changes, each one is checked against its words, and marked for review if they are gone
@@ -46,8 +49,8 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 65    |
-| Real app window, with real restarts | 31    |
+| Unit (Vitest)                       | 69    |
+| Real app window, with real restarts | 32    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
 Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That

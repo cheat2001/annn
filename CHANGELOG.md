@@ -8,7 +8,10 @@ The first version, tested on macOS 15 and later with Apple silicon.
 - A reader with text and page settings, contents, search, keyboard shortcuts and full screen
 - Pinching on a trackpad to change the text size or zoom
 - A reading light that falls on the page like a real lamp or window, with six presets, and your own
-- A book on a table: facing pages, or PDF sheets, on oak, walnut or linen
+- A book on a table: facing pages, or PDF sheets, on oak, walnut or linen, lit by a lamp or candle
+  you can see, with a cup and a pencil beside it
+- Panels and menus that take the color of the page and its light
+- The word អាន drawn for ANNN, on the welcome screen and in Settings
 - A reading ruler, spotlight, focus timer and background sounds
 - Highlights, notes and bookmarks that survive changes to a book's file
 - An offline English and Khmer dictionary, and saved words with spaced repetition

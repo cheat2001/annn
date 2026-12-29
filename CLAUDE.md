@@ -88,10 +88,14 @@ to `platform`.
 - The reading light multiplies the page's colour, so ink stays dark under it. Text must keep a
   contrast of 4.5 everywhere, whatever the settings; `lighting.ts` limits them.
 - Anything drawn over text (paper grain, the curve into the spine) must fit in `SHADE` in
-  `lighting.ts`, which the contrast limits count on. The table pictures come from `scripts/desks.py`.
+  `lighting.ts`, which the contrast limits count on. The table pictures come from
+  `scripts/desks.py`, and the things lying on it from `scripts/things.py`.
 - Hanken Grotesk for the interface, Literata for titles and reading, Noto Serif Khmer for Khmer.
 - `lamp` (amber) means light: the brand mark, the current page marker, the reading light.
-- The mark is nested arches with a lamp lit inside.
+- The mark is nested arches with a lamp lit inside. The word អាន is drawn in `Word.tsx`; never set it
+  in a font where it stands for ANNN.
+- While a book is open, `page-theme.ts` derives the panels' colours from the page and its light, so
+  opening one never breaks the mood. Do not give a reader panel colours of its own.
 - Every screen passes axe in both themes (`accessible.test.mjs`). Add new screens to that test.
 - Quiet motion only, and none while reading. Respect reduced motion.
 
