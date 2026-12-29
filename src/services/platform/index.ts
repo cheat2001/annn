@@ -158,6 +158,14 @@ export const platform = {
     return fullscreen;
   },
 
+  /** Resolves to whether the window filled the screen before. */
+  async setFullscreen(fullscreen: boolean) {
+    const window = getCurrentWindow();
+    const before = await window.isFullscreen();
+    if (before !== fullscreen) await window.setFullscreen(fullscreen);
+    return before;
+  },
+
   listCollections: () => call<Collection[]>('list_collections'),
   createCollection: (name: string) => call<Collection>('create_collection', { name }),
   renameCollection: (id: number, name: string) =>

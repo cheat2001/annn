@@ -21,3 +21,16 @@ test('keeps other things away from the light, with shadows falling away from it'
   const both = { ...BUILT_IN.warmLibrary, positions: ['topRight', 'left'] } as const;
   expect(names({ ...both, positions: [...both.positions] })).toEqual(['lamp', 'lamp']);
 });
+
+test('always has one candle in Deep Focus, to tell the time', () => {
+  for (const scene of [
+    null,
+    ...Object.values(BUILT_IN),
+    { ...BUILT_IN.warmLibrary, positions: ['topRight' as const, 'left' as const] },
+  ]) {
+    const candles = things(scene, true).filter(({ name }) => name === 'candle');
+    expect(candles).toHaveLength(1);
+    // A tall one needs room above it.
+    expect(candles[0]!.y).toBeGreaterThanOrEqual(40);
+  }
+});

@@ -571,6 +571,19 @@ export const en = {
   'focus.volume': 'Volume',
 
   'toolbar.title': 'Toolbar buttons',
+  'toolbar.help': 'The others are in the More menu.',
+  'toolbar.more': 'More',
+  'deep.title': 'Deep Focus',
+  'deep.help':
+    'Only the book, by candlelight. The candle burns down while you read, so you never need a clock.',
+  'deep.minutes': 'The candle burns for',
+  'deep.sound': 'Sound',
+  'deep.fullscreen': 'Fill the whole screen',
+  'deep.start': 'Light the candle',
+  'deep.leave': 'Leave Deep Focus',
+  'deep.hint': 'Press Esc to leave Deep Focus.',
+  'deep.done':
+    'Your candle burned for {count} minutes. Carry on, or press Esc to leave Deep Focus.',
 
   'shortcuts.notes': 'Notes',
   'shortcuts.assistant': 'AI assistant',
@@ -579,6 +592,7 @@ export const en = {
   'shortcuts.light': 'Reading light on or off',
   'shortcuts.desk': 'Book on a table, or a plain page',
   'shortcuts.lightPanel': 'Reading light settings',
+  'shortcuts.deep': 'Deep Focus on or off',
   'shortcuts.focus': 'Focus tools',
   'shortcuts.ruler': 'Reading ruler on or off',
   'shortcuts.guideUp': 'Move the reading guide up',

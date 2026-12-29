@@ -19,9 +19,32 @@ const FLAME = 0.85;
 
 /**
  * What stands on the table. The light comes from something that can be seen, unless it is
- * overhead or outside, and the rest keeps to the other side, out of its way.
+ * overhead or outside, and the rest keeps to the other side, out of its way. In Deep Focus
+ * there is always a candle, because it tells the time.
  */
-export function things(scene: LightScene | null): Thing[] {
+export function things(scene: LightScene | null, timed = false): Thing[] {
+  const laid = lay(scene);
+  if (!timed) return laid;
+  // A tall candle needs room above it.
+  const tall = (y: number) => Math.max(y, 40);
+  if (laid.some(({ name }) => name === 'candle'))
+    return laid.map((thing) =>
+      thing.name === 'candle' ? { ...thing, y: tall(thing.y) } : thing,
+    );
+  const candle = { name: 'candle', flipX: false, flipY: false } as const;
+  if (laid.some(({ name }) => name === 'cup'))
+    return laid.map((thing) =>
+      thing.name === 'cup' ? { ...candle, side: thing.side, y: tall(thing.y) } : thing,
+    );
+  // Lamps on both sides: it stands at the far end from one of them.
+  const lamp = laid[0];
+  return [
+    ...laid,
+    { ...candle, side: lamp?.side ?? 'right', y: lamp && lamp.y > 50 ? 40 : 84 },
+  ];
+}
+
+function lay(scene: LightScene | null): Thing[] {
   const lights = scene?.positions ?? [];
   const flame = (scene?.warmth ?? 0) >= FLAME;
   const sources: Thing[] = scene?.window

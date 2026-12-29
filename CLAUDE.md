@@ -99,6 +99,7 @@ to `platform`.
 - While a book is open, `page-theme.ts` derives the panels' colours from the page and its light, so
   opening one never breaks the mood. Do not give a reader panel colours of its own.
 - Every screen passes axe in both themes (`accessible.test.mjs`). Add new screens to that test.
+- Deep Focus (`features/focus/deep.ts`) covers the settings through `roomFor` and never writes them.
 - Quiet motion only, and none while reading, except the candle flame and steam on the table, which
   the reader can stop. The page and its light never move. Respect reduced motion.
 

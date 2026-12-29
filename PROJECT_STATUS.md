@@ -20,7 +20,11 @@ ready for a public release on them.
   from, with a cup and a pencil on the other side, and they can be hidden
 - **One mood:** contents, notes, the assistant and every other panel take the page's color and light
 - **Lettering:** the word អាន is drawn for ANNN, not set in a font
-- **Focus:** ruler, spotlight, timer, generated background sounds, customizable toolbar
+- **Deep Focus:** one key leaves only the book, by candlelight, in full screen, with a sound. The
+  candle burns down to tell the time, and the end is announced only at the next page. It lies over
+  the settings and never writes to them, so leaving it brings everything back
+- **Focus:** ruler, spotlight, timer, generated background sounds, and a toolbar of a few chosen
+  buttons with the others in a More menu
 - **Notes:** highlights in four colors, notes, bookmarks, a searchable notes screen. When a book's
   file changes, each one is checked against its words, and marked for review if they are gone
 - **Data:** backup, restore, integrity check, Markdown and JSON export, JSON import
@@ -49,8 +53,8 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 69    |
-| Real app window, with real restarts | 32    |
+| Unit (Vitest)                       | 75    |
+| Real app window, with real restarts | 36    |
 
 The desktop tests include a hostile EPUB, which ran no scripts and opened no connection.
 Every screen was checked with axe, in both themes, and had no detectable accessibility problems. That

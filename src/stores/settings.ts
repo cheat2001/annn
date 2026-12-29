@@ -119,6 +119,13 @@ export const DEFAULTS = {
     sound: 'none' as 'none' | 'rain' | 'stream' | 'fire' | 'hush',
     volume: 0.4,
   },
+  /** Deep Focus lays these over everything else while it lasts, and changes nothing. */
+  deep: {
+    /** How long the candle burns. */
+    minutes: 25,
+    sound: 'fire' as 'none' | 'rain' | 'stream' | 'fire' | 'hush',
+    fullscreen: true,
+  },
   assistant: {
     /** The chosen provider, or null for the first one. */
     provider: null as number | null,
@@ -141,7 +148,8 @@ export const DEFAULTS = {
     record: true,
     insights: true,
   },
-  toolbar: { hidden: [] as string[] },
+  /** Tools with a button of their own. The others are in the More menu. */
+  toolbar: { shown: ['contents', 'bookmark', 'style', 'lightPanel', 'deep'] as string[] },
 };
 
 export type Settings = typeof DEFAULTS;

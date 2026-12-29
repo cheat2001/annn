@@ -11,22 +11,66 @@ import { useTimer } from './timer';
 type Focus = Settings['focus'];
 const SOUNDS: Focus['sound'][] = ['none', 'rain', 'stream', 'fire', 'hush'];
 
-export function FocusPanel({ onClose }: { onClose(): void }) {
+interface Props {
+  onDeep(): void;
+  onClose(): void;
+}
+
+export function FocusPanel({ onDeep, onClose }: Props) {
   const focus = useSettings((state) => state.focus);
-  const hidden = useSettings((state) => state.toolbar.hidden);
+  const deep = useSettings((state) => state.deep);
+  const shownTools = useSettings((state) => state.toolbar.shown);
   const change = useSettings((state) => state.change);
   const { endsAt, start, stop } = useTimer();
   const set = (patch: Partial<Focus>) => change('focus', patch);
 
   const toggleTool = (tool: Tool, shown: boolean) =>
     change('toolbar', {
-      hidden: shown ? hidden.filter((name) => name !== tool) : [...hidden, tool],
+      shown: shown ? [...shownTools, tool] : shownTools.filter((name) => name !== tool),
     });
 
   return (
     <Panel title={t('focus.title')} onClose={onClose}>
       <div className="space-y-8">
         <section className="space-y-4">
+          <h3 className="text-sm">{t('deep.title')}</h3>
+          <p className="text-sm text-ink-soft">{t('deep.help')}</p>
+          <Slider
+            label={t('deep.minutes')}
+            value={deep.minutes}
+            display={t('focus.timer.minutes', { count: deep.minutes })}
+            min={5}
+            max={120}
+            step={5}
+            onChange={(minutes) => change('deep', { minutes })}
+          />
+          <Field label={t('deep.sound')}>
+            <Select
+              value={deep.sound}
+              onChange={(event) =>
+                change('deep', { sound: event.target.value as Focus['sound'] })
+              }
+            >
+              {SOUNDS.map((sound) => (
+                <option key={sound} value={sound}>
+                  {t(`focus.sound.${sound}`)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <label className="flex items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-leaf"
+              checked={deep.fullscreen}
+              onChange={(event) => change('deep', { fullscreen: event.target.checked })}
+            />
+            {t('deep.fullscreen')}
+          </label>
+          <Button onClick={onDeep}>{t('deep.start')}</Button>
+        </section>
+
+        <section className="space-y-4 border-t border-line pt-6">
           <Choice
             legend={t('focus.aid')}
             value={focus.aid}
@@ -112,14 +156,14 @@ export function FocusPanel({ onClose }: { onClose(): void }) {
 
         <fieldset className="border-t border-line pt-6">
           <legend className="float-left mb-3 text-sm">{t('toolbar.title')}</legend>
-          <div className="clear-both grid grid-cols-1 gap-2">
-            {TOOLS.map(({ name, label, required }) => (
+          <p className="clear-both mb-3 text-sm text-ink-soft">{t('toolbar.help')}</p>
+          <div className="grid grid-cols-1 gap-2">
+            {TOOLS.map(({ name, label }) => (
               <label key={name} className="flex items-center gap-3 text-sm">
                 <input
                   type="checkbox"
                   className="size-4 accent-leaf"
-                  disabled={required}
-                  checked={!hidden.includes(name)}
+                  checked={shownTools.includes(name)}
                   onChange={(event) => toggleTool(name, event.target.checked)}
                 />
                 {t(label)}

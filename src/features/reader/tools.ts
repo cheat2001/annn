@@ -3,6 +3,7 @@ import {
   BookOpen,
   NotebookPen,
   EyeOff,
+  Flame,
   Headphones,
   Keyboard,
   LampDesk,
@@ -27,6 +28,7 @@ export type Tool =
   | 'style'
   | 'lightPanel'
   | 'desk'
+  | 'deep'
   | 'focus'
   | 'help'
   | 'hide'
@@ -38,8 +40,6 @@ interface ToolButton {
   icon: LucideIcon;
   /** Opens a panel, so the button shows whether it is open. */
   panel?: boolean;
-  /** Always shown: this is where the toolbar itself is changed. */
-  required?: boolean;
 }
 
 export const TOOLS: ToolButton[] = [
@@ -57,7 +57,8 @@ export const TOOLS: ToolButton[] = [
   { name: 'style', label: 'style.title', icon: Type, panel: true },
   { name: 'lightPanel', label: 'light.title', icon: LampDesk, panel: true },
   { name: 'desk', label: 'desk.title', icon: BookOpen },
-  { name: 'focus', label: 'focus.title', icon: Target, panel: true, required: true },
+  { name: 'focus', label: 'focus.title', icon: Target, panel: true },
+  { name: 'deep', label: 'deep.title', icon: Flame },
   { name: 'help', label: 'shortcuts.title', icon: Keyboard },
   { name: 'hide', label: 'reader.hide', icon: EyeOff },
   { name: 'fullscreen', label: 'reader.fullscreen', icon: Maximize },

@@ -1,4 +1,5 @@
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
+import { burnt, useDeep } from '@/features/focus/deep';
 import { tableLight } from '@/features/light/lighting';
 import type { LightScene } from '@/stores/settings';
 import { surfaceImage, type Surface } from './desk';
@@ -25,6 +26,85 @@ const WISPS = [
   { width: '26%', left: '26%', bottom: '50%' },
   { width: '30%', left: '46%', bottom: '44%' },
 ];
+
+/** In percent of the picture's width: how far a new candle rises, and what is left of it. */
+const TALL = 54;
+const STUB = 3;
+/** The wax is this wide in its picture, and its top is drawn with a little room around it. */
+const WAX = { width: `${100 / 4.2}%`, left: `${50 - 50 / 4.2}%` };
+const TOP = {
+  width: `${120 / 4.2}%`,
+  left: `${50 - 60 / 4.2}%`,
+  top: `${50 - 60 / 4.2}%`,
+};
+const SIDE = [
+  'linear-gradient(rgb(255 214 140 / 0.75), rgb(255 180 90 / 0.15) 45%, transparent)',
+  'linear-gradient(90deg, rgb(116 78 40), rgb(196 152 92) 28%, rgb(214 174 112) 52%, rgb(168 122 68) 80%, rgb(98 64 32))',
+].join();
+
+/** Tells the time by growing shorter, too slowly to be seen, so that no clock is needed. */
+function TallCandle({ late }: { late: number }) {
+  const candle = useDeep((state) => state.candle);
+  const out = useDeep((state) => state.out);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!candle || out) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, [candle, out]);
+  if (!candle) return null;
+  const gone = out ? 1 : burnt(candle, now);
+  const height = STUB + (TALL - STUB) * (1 - gone);
+  return (
+    <>
+      <span
+        data-wax={height.toFixed(1)}
+        className="absolute rounded-full"
+        style={{
+          ...WAX,
+          bottom: `${50 - 50 / 4.2}%`,
+          height: `${100 / 4.2 + height}%`,
+          background: SIDE,
+        }}
+      />
+      <span className="absolute inset-0" style={{ transform: `translateY(${-height}%)` }}>
+        <img
+          src="/desk/wax.webp"
+          alt=""
+          draggable={false}
+          className={`absolute max-w-none ${out ? 'brightness-75 saturate-50 sepia' : ''}`}
+          style={TOP}
+        />
+        {out ? (
+          <Smoke />
+        ) : (
+          <>
+            <span
+              className="absolute -inset-[115%] rounded-full mix-blend-screen"
+              style={{ background: GLOW.candle }}
+            />
+            <Flame late={late} />
+          </>
+        )}
+      </span>
+    </>
+  );
+}
+
+function Smoke() {
+  return WISPS.map((place, i) => (
+    <img
+      key={place.left}
+      src="/desk/steam.webp"
+      alt=""
+      data-thing="smoke"
+      draggable={false}
+      className="desk-smoke absolute max-w-none"
+      style={{ ...place, '--late': `${i * 0.9}s` } as React.CSSProperties}
+    />
+  ));
+}
 
 function Flame({ late }: { late: number }) {
   // Started at different moments, so that two candles never move as one.
@@ -57,10 +137,11 @@ function Steam() {
   ));
 }
 
-function Lying({ name, side, y, flipX, flipY }: Thing) {
+function Lying({ name, side, y, flipX, flipY, timed }: Thing & { timed: boolean }) {
   const { width, from } = PLACE[name];
   const at = { [side]: `${from}%`, top: `${y}%` };
   const middle = `translate(${side === 'left' ? '-50%' : '50%'}, -50%)`;
+  const late = side === 'left' ? 0 : -3.7;
   const glow = (
     <span
       className="absolute aspect-square w-[46%] rounded-full mix-blend-screen"
@@ -87,13 +168,19 @@ function Lying({ name, side, y, flipX, flipY }: Thing) {
           transform: `${middle} scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})`,
         }}
       />
-      {name === 'candle' && glow}
+      {name === 'candle' && !timed && glow}
       {(name === 'candle' || name === 'cup') && (
         <span
           className="absolute aspect-square"
           style={{ ...at, width: `${width}%`, transform: middle }}
         >
-          {name === 'candle' ? <Flame late={side === 'left' ? 0 : -3.7} /> : <Steam />}
+          {name === 'cup' ? (
+            <Steam />
+          ) : timed ? (
+            <TallCandle late={late} />
+          ) : (
+            <Flame late={late} />
+          )}
         </span>
       )}
     </>
@@ -109,6 +196,8 @@ interface Props {
   laid: boolean;
   /** Whether flames and steam move. */
   alive: boolean;
+  /** In Deep Focus, a candle burns down to tell the time. */
+  timed: boolean;
   onTap(): void;
 }
 
@@ -122,6 +211,7 @@ export const DeskTop = memo(function DeskTop({
   scene,
   laid,
   alive,
+  timed,
   onTap,
 }: Props) {
   return (
@@ -140,8 +230,8 @@ export const DeskTop = memo(function DeskTop({
         />
       )}
       {laid &&
-        things(scene).map((thing) => (
-          <Lying key={`${thing.name}${thing.side}${thing.y}`} {...thing} />
+        things(scene, timed).map((thing) => (
+          <Lying key={`${thing.name}${thing.side}${thing.y}`} {...thing} timed={timed} />
         ))}
       {/* A dark page on a bright table would leave the brightest thing outside the book. */}
       {dark && (

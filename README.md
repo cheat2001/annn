@@ -23,6 +23,7 @@ word អាន, "to read". Your books, notes and progress stay on your computer.
 - A quiet reader: fonts, spacing, page colors, contents, search, and controls that hide
 - A reading light, with presets such as candlelight and morning sunlight
 - A book on a table, with facing pages, a lamp or candle, and shadows that follow the light
+- Deep Focus: one key leaves only the book and a candle, which burns down to tell the time
 - A reading ruler, spotlight, focus timer and background sounds
 - Highlights, notes and bookmarks, with backup and export
 - An offline dictionary for English and Khmer, and saved words with spaced repetition

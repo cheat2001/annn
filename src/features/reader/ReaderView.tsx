@@ -22,6 +22,7 @@ import { toggleDesk } from '@/features/desk/toggle';
 import { useRoom } from '@/features/desk/useRoom';
 import { Definition } from '@/features/dictionary/Definition';
 import { isWord } from '@/features/dictionary/words';
+import { roomFor, useDeep } from '@/features/focus/deep';
 import { FocusPanel } from '@/features/focus/FocusPanel';
 import { ReadingGuide } from '@/features/focus/ReadingGuide';
 import { Soundscape } from '@/features/focus/sounds';
@@ -49,7 +50,7 @@ import { SearchPanel } from './SearchPanel';
 import { actionFor, type Action } from './shortcuts';
 import { ShortcutsDialog } from './ShortcutsDialog';
 import { StylePanel } from './StylePanel';
-import { TOOLS } from './tools';
+import { Toolbar } from './Toolbar';
 import { useBook } from './useBook';
 import { useReadingTime } from './useReadingTime';
 
@@ -62,6 +63,21 @@ const clampFont = clamp(12, 40);
 let hinted = false;
 
 const NO_LIGHTS: LightPosition[] = [];
+
+/** Whatever would bring something other than the book onto the screen has to wait. */
+const NOT_IN_DEEP: Action[] = [
+  'contents',
+  'search',
+  'style',
+  'notes',
+  'assistant',
+  'light',
+  'lightPanel',
+  'desk',
+  'focus',
+  'hide',
+  'help',
+];
 
 /** In percent. Half of it lies between the text and the spine, beyond the dark of the curve. */
 const CLEAR_OF_SPINE = 10;
@@ -86,12 +102,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const host = useRef<HTMLDivElement>(null);
   const closeBook = useNavigation((state) => state.closeBook);
   const style = useSettings((state) => state.reader);
-  const desk = useSettings((state) => state.desk);
+  const settings = useSettings();
+  const { candle, out, told, enter, leave, tell } = useDeep();
+  const deep = candle !== null;
+  const { desk, light, sound } = roomFor(settings, { candle, told });
   const zoomKey = desk.on ? 'deskZoom' : 'zoom';
   const zoom = useSettings((state) => state.pdf[zoomKey]);
-  const light = useSettings((state) => state.light);
   const focus = useSettings((state) => state.focus);
-  const hiddenTools = useSettings((state) => state.toolbar.hidden);
   const change = useSettings((state) => state.change);
   const { providers, loadProviders } = useProviders();
   const darkTheme = useDarkTheme();
@@ -123,7 +140,11 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const [pinching, setPinching] = useState<string | null>(null);
   const pinchEnd = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [panel, setPanel] = useState<PanelName | null>(null);
-  const [controls, setControls] = useState(true);
+  const [controlsOn, setControls] = useState(true);
+  const controls = controlsOn && !deep;
+  const [more, setMore] = useState(false);
+  /** In Deep Focus, a tap shows the way out for a moment. */
+  const [exit, setExit] = useState(false);
   const [help, setHelp] = useState(false);
   const [searchFor, setSearchFor] = useState('');
   const [popup, setPopup] = useState<
@@ -135,6 +156,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
   } | null>(null);
 
   const run = (action: Action) => {
+    if (deep && NOT_IN_DEEP.includes(action)) return notify.say(t('deep.hint'));
     switch (action) {
       case 'next':
         return engine?.next();
@@ -169,6 +191,14 @@ export function ReaderView({ bookId }: { bookId: number }) {
         // The point of the table is that nothing else is on it.
         if (!desk.on === controls) run('hide');
         return;
+      case 'deep':
+        if (deep) return leave();
+        if (!engine) return;
+        setPanel(null);
+        setExit(false);
+        closePopup();
+        enter();
+        return notify.say(t('deep.hint'));
       case 'ruler':
         return change('focus', { aid: focus.aid === 'ruler' ? 'none' : 'ruler' });
       case 'guideUp':
@@ -192,6 +222,8 @@ export function ReaderView({ bookId }: { bookId: number }) {
         return setHelp(true);
       case 'close':
         if (popup) closePopup();
+        else if (more) setMore(false);
+        else if (deep) leave();
         else if (panel) setPanel(null);
         else if (!controls) setControls(true);
         else closeBook();
@@ -247,6 +279,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
   );
   const tapped = () => {
     if (popup) setPopup(null);
+    else if (deep) setExit((shown) => !shown);
     else if (panel) setPanel(null);
     else setControls((shown) => !shown);
   };
@@ -287,9 +320,9 @@ export function ReaderView({ bookId }: { bookId: number }) {
   const sounds = useRef<Soundscape | null>(null);
   useEffect(() => {
     if (!engine) return;
-    if (focus.sound === 'none' && !sounds.current) return;
-    (sounds.current ??= new Soundscape()).play(focus.sound, focus.volume);
-  }, [engine, focus.sound, focus.volume]);
+    if (sound === 'none' && !sounds.current) return;
+    (sounds.current ??= new Soundscape()).play(sound, focus.volume);
+  }, [engine, sound, focus.volume]);
   useEffect(
     () => () => {
       sounds.current?.close();
@@ -374,6 +407,24 @@ export function ReaderView({ bookId }: { bookId: number }) {
   // A conversation belongs to its book, and nobody waits for its answer any more.
   useEffect(() => () => useAssistant.getState().reset(), [bookId]);
 
+  useEffect(() => leave, [bookId, leave]);
+  useEffect(() => {
+    if (!exit) return;
+    const timer = setTimeout(() => setExit(false), 5000);
+    return () => clearTimeout(timer);
+  }, [exit]);
+  // The end of the candle must not break into a sentence, so it is told at the next page.
+  const lastPage = useRef<string | undefined>(undefined);
+  const location = place?.location;
+  useEffect(() => {
+    if (!out) lastPage.current = undefined;
+    else if (lastPage.current === undefined) lastPage.current = location;
+    else if (location !== lastPage.current && !told) {
+      tell();
+      notify.say(t('deep.done', { count: candle!.minutes }));
+    }
+  }, [out, told, tell, location, candle]);
+
   const aloud = useAloud((state) => state.status);
   useEffect(() => () => useAloud.getState().stop(), [bookId]);
   // Listening is reading too, though nothing is touched.
@@ -423,6 +474,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
           scene={scene}
           laid={desk.things}
           alive={desk.alive}
+          timed={deep}
           onTap={tapTable}
         />
       )}
@@ -443,25 +495,13 @@ export function ReaderView({ bookId }: { bookId: number }) {
         {engine && (
           <>
             <TimerBadge />
-            {TOOLS.filter(({ name }) => !hiddenTools.includes(name)).map(
-              ({ name, label, icon: Icon, panel: opens }) => {
-                const marked = name === 'bookmark' && bookmarks.length > 0;
-                return (
-                  <IconButton
-                    key={name}
-                    label={t(marked ? 'bookmark.remove' : label)}
-                    active={opens && panel === name}
-                    onClick={() => run(name)}
-                  >
-                    <Icon
-                      size={18}
-                      aria-hidden="true"
-                      className={marked ? 'fill-lamp text-lamp' : ''}
-                    />
-                  </IconButton>
-                );
-              },
-            )}
+            <Toolbar
+              open={panel}
+              marked={bookmarks.length > 0}
+              more={more}
+              onMore={setMore}
+              onTool={run}
+            />
           </>
         )}
       </header>
@@ -484,6 +524,15 @@ export function ReaderView({ bookId }: { bookId: number }) {
           />
           {engine && <ReadingGuide lineHeight={lineHeight} onReady={setMoveGuide} />}
         </BookOnDesk>
+        {deep && exit && (
+          <Button
+            variant="quiet"
+            className="absolute top-4 left-1/2 z-30 -translate-x-1/2 shadow-panel"
+            onClick={leave}
+          >
+            {t('deep.leave')}
+          </Button>
+        )}
         {pinching && (
           <p
             role="status"
@@ -517,7 +566,9 @@ export function ReaderView({ bookId }: { bookId: number }) {
         {panel === 'lightPanel' && (
           <LightPanel colors={colors} onClose={() => setPanel(null)} />
         )}
-        {panel === 'focus' && <FocusPanel onClose={() => setPanel(null)} />}
+        {panel === 'focus' && (
+          <FocusPanel onDeep={() => run('deep')} onClose={() => setPanel(null)} />
+        )}
         {engine && book && panel === 'assistant' && (
           <AssistantPanel engine={engine} book={book} onClose={() => setPanel(null)} />
         )}
@@ -615,7 +666,7 @@ export function ReaderView({ bookId }: { bookId: number }) {
           }}
           onDone={closePopup}
         >
-          {providers.length > 0 && (
+          {providers.length > 0 && !deep && (
             <AssistantActions
               onAction={(action) => {
                 useAssistant

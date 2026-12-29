@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0
+
+- Deep Focus: press Z, and only the book is left, by candlelight, with a quiet sound and the whole
+  screen. Esc brings everything back as it was
+- A candle that tells the time. It burns down while you read, and goes out when the time is up.
+  ANNN says so only once you turn the page
+- A shorter toolbar: five buttons, and a More menu with all the others. Which ones have a button can
+  be chosen in the Focus panel
+
 ## 0.1.1
 
 - Security: on Windows, a book could connect to a server just by being opened, through a frame that

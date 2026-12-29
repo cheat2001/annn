@@ -186,14 +186,16 @@ def lamp():
     s.save("lamp", shade=0)
 
 
-def candle():
-    s = Scene(4.2, 4.2, 150)
+def candle(top_only=False):
+    """In its dish, or only the wax, which the app raises to make a tall candle."""
+    s = Scene(4.2, 4.2, 150) if not top_only else Scene(1.2, 1.2, 150)
     r = np.hypot(s.x, s.y)
     turn = np.arctan2(s.y, s.x)
     brass, wax = rgb("#94652c"), rgb("#d9b67c")
     dish = 0.08 + 0.34 * smooth(0.8, 1.42, r) - 0.2 * smooth(1.42, 1.54, r)
-    s.add(r < 1.48, dish, brass, 0.26)
-    s.add(r < 0.66, 0.3 - 0.16 * smooth(0.54, 0.68, r), brass, 0.26)
+    if not top_only:
+        s.add(r < 1.48, dish, brass, 0.26)
+        s.add(r < 0.66, 0.3 - 0.16 * smooth(0.54, 0.68, r), brass, 0.26)
     # Soft wax: a pool around the wick, a rounded lip, and one place where it ran over.
     edge = 0.5 + 0.014 * np.sin(turn * 3 + 0.6) + 0.045 * np.exp(-(((turn - 0.9) / 0.28) ** 2))
     near = r / edge
@@ -206,7 +208,7 @@ def candle():
     wick = smooth(0.05, 0.032, np.hypot(s.x, (s.y + 0.02) * 0.6))[..., None]
     s.color = s.color * (1 - wick) + rgb("#2b1a10") * wick
     s.glow *= 1 - wick
-    s.save("candle", shade=0.5, flame=1.75)
+    s.save("wax" if top_only else "candle", shade=0 if top_only else 0.5, flame=1.75)
 
 
 def flame():
@@ -251,3 +253,4 @@ def steam():
 
 for draw in (cup, pencil, lamp, candle, flame, steam):
     draw()
+candle(top_only=True)

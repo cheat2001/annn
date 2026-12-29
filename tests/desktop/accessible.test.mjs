@@ -78,6 +78,9 @@ for (const theme of ['Light', 'Dark']) {
 
     await reader.openBook(NOVEL);
     await check('reader');
+    await click('button[aria-label="More"]');
+    await check('more menu');
+    await browser.keys('Escape');
     for (const [key, panel] of Object.entries({
       c: 'contents',
       '/': 'search',

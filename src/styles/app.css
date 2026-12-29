@@ -91,7 +91,8 @@
     transparent
   );
 }
-.desk-steam {
+.desk-steam,
+.desk-smoke {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -103,6 +104,9 @@
   }
   [data-alive='true'] .desk-shine {
     animation: flame-shine 2.9s ease-in-out var(--late) infinite;
+  }
+  [data-alive='true'] .desk-smoke {
+    animation: steam-rise 6s linear var(--late) 1;
   }
   [data-alive='true'] .desk-steam {
     animation: steam-rise 9.3s linear var(--late) infinite;
