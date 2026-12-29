@@ -66,7 +66,10 @@ test('pinching zooms a PDF around the fingers', async () => {
         if (!page) return null;
         const box = page.getBoundingClientRect();
         const part = [(x - box.left) / box.width, (y - box.top) / box.height];
-        return { width: box.width, part };
+        const { scrollLeft, scrollWidth, clientWidth } =
+          document.querySelector('.pdf-scroller');
+        const scroller = `${scrollLeft} of ${scrollWidth} in ${clientWidth}`;
+        return { width: box.width, part, scroller };
       },
       x,
       y,
@@ -80,11 +83,11 @@ test('pinching zooms a PDF around the fingers', async () => {
     async () => Math.abs((await under(x, y)).width / before.width - 1.4) < 0.02,
     'the page did not grow',
   );
-  const { part } = await under(x, y);
+  const { part, scroller } = await under(x, y);
   part.forEach((value, i) =>
     assert.ok(
       Math.abs(value - before.part[i]) < 0.01,
-      `moved: ${before.part} to ${part}`,
+      `moved: ${before.part} to ${part}, scrolled ${scroller}`,
     ),
   );
 });

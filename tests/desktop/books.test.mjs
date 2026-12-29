@@ -125,12 +125,15 @@ test('a hostile EPUB can neither run scripts nor reach the network', async () =>
     () => inChapter((doc) => doc.body.textContent.includes('Visible text')),
     'the hostile book did not open',
   );
+  await browser.pause(500);
+  assert.equal(connections, 0, 'opening the book reached the server');
   await inChapter((doc) => {
     doc.querySelector('#js').click();
     doc.querySelector('#submit').click();
     return true;
   });
   await browser.pause(500);
+  assert.equal(connections, 0, 'clicking in the book reached the server');
   await browser.$('button[aria-label="Contents"]').click();
   await browser.$('aside').$('button=Redirect').click();
   await wait(
@@ -140,7 +143,7 @@ test('a hostile EPUB can neither run scripts nor reach the network', async () =>
   await browser.pause(700);
   assert.deepEqual(await browser.execute(() => window.__hostile ?? []), []);
   assert.deepEqual(requests, []);
-  assert.equal(connections, 0);
+  assert.equal(connections, 0, 'the redirect reached the server');
 });
 
 test('reads, searches and navigates a PDF', async () => {

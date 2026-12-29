@@ -41,18 +41,29 @@ export class Reader {
 
   cleanUp = () => rmSync(this.#root, { recursive: true, force: true });
 
+  /** On other systems nobody can look at the window, so a failure says what was on it. */
+  #explain = async (error) => {
+    const shown = await this.browser
+      .execute(() => document.body.innerText.slice(0, 700))
+      .catch(() => 'nothing: the window did not answer');
+    error.message += `\nOn screen: ${shown.replace(/\s+/g, ' ')}`;
+    throw error;
+  };
+
   wait = (check, message) =>
-    this.browser.waitUntil(check, {
-      timeout: 15_000,
-      interval: 150,
-      timeoutMsg: message,
-    });
+    this.browser
+      .waitUntil(check, {
+        timeout: 15_000,
+        interval: 150,
+        timeoutMsg: message,
+      })
+      .catch(this.#explain);
 
   text = (selector) => this.browser.$(selector).getText();
 
   click = async (selector) => {
     const element = this.browser.$(selector);
-    await element.waitForExist({ timeout: 10_000 });
+    await element.waitForExist({ timeout: 10_000 }).catch(this.#explain);
     await element.click();
   };
 
@@ -67,7 +78,8 @@ export class Reader {
       menu.dispatchEvent(new Event('change', { bubbles: true }));
     }, option);
 
-  sees = (selector) => this.browser.$(selector).waitForExist({ timeout: 15_000 });
+  sees = (selector) =>
+    this.browser.$(selector).waitForExist({ timeout: 15_000 }).catch(this.#explain);
 
   /** Waits for some words to appear anywhere on screen. */
   reads = (words) =>
