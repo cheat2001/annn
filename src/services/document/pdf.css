@@ -37,6 +37,19 @@
   filter: invert(0.92) hue-rotate(180deg);
   mix-blend-mode: screen;
 }
+/* The small pages in the panel are the same paper. White ones would glare beside a lit page. */
+.pdf-thumbnail {
+  isolation: isolate;
+  background: var(--sheet);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+}
+[data-theme='light'] .pdf-thumbnail > canvas {
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .pdf-thumbnail > canvas {
+  filter: invert(0.92) hue-rotate(180deg);
+  mix-blend-mode: screen;
+}
 .pdf-marks,
 .pdf-links {
   position: absolute;

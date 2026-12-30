@@ -90,7 +90,7 @@ function Thumbnail({ engine, page, current, onGo }: ThumbnailProps) {
     >
       <span
         ref={picture}
-        className="mb-1 block aspect-[0.77] overflow-hidden rounded-[2px] bg-white outline-offset-2 group-aria-[current]:outline-2 group-aria-[current]:outline-lamp"
+        className="pdf-thumbnail mb-1 block aspect-[0.77] overflow-hidden rounded-[2px] outline-offset-2 group-aria-[current]:outline-2 group-aria-[current]:outline-lamp"
       />
       {page}
     </button>

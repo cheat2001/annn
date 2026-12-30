@@ -50,6 +50,8 @@ export function pageTheme(colors: PageColors, scene: LightScene | null) {
 
   return {
     '--surface': toHex(surface),
+    // Small pages in a panel: the same paper, set off a little from what they lie on.
+    '--sheet': toHex(colors.dark ? mix(surface, BLACK, 0.18) : mix(surface, WHITE, 0.2)),
     '--ink': toHex(ink),
     '--ink-soft': toHex(soft()),
     '--line': toHex(mix(surface, ink, 0.17)),

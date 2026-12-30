@@ -35,3 +35,12 @@ test('panels take the color of the page and of its light', () => {
   expect(blueness(sepia)).toBeLessThan(blueness(plain));
   expect(blueness(candle)).toBeLessThan(blueness(sepia));
 });
+
+test('small pages in a panel never glare beside the page', () => {
+  for (const colors of pages)
+    for (const scene of scenes) {
+      const theme = pageTheme(colors, scene);
+      const apart = contrast(theme['--sheet'], theme['--surface']);
+      expect(apart, `${theme['--sheet']} on ${theme['--surface']}`).toBeLessThan(1.4);
+    }
+});

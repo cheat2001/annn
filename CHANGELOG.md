@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- The small pages in the contents of a PDF are the same paper as the page itself, instead of bright white
+
 ## 0.2.2 (30 December 2026)
 
 - In Deep Focus with light from several directions, candles no longer stand on each other. There is

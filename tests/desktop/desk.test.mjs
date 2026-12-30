@@ -198,6 +198,28 @@ test('lays the pages of a PDF on the table as whole sheets', async () => {
   assert.deepEqual(withBars.edges, [false, false]);
   assert.deepEqual(withBars.tops, without.tops);
 
+  // The small pages in the panel are the same paper as the big one, never bright white.
+  await browser.keys('c');
+  await sees('aside');
+  await browser.execute(() =>
+    [...document.querySelectorAll('aside label')]
+      .find((label) => label.textContent.trim() === 'Pages')
+      ?.click(),
+  );
+  await sees('button[aria-label="Page 1"] .pdf-thumbnail');
+  const paper = await browser.execute(() => {
+    const small = document.querySelector('.pdf-thumbnail');
+    const probe = document.createElement('i');
+    probe.style.background = 'var(--sheet)';
+    small.parentElement.append(probe);
+    const colors = [small, probe].map((e) => getComputedStyle(e).backgroundColor);
+    probe.remove();
+    return colors;
+  });
+  assert.equal(paper[0], paper[1]);
+  assert.notEqual(paper[0], 'rgb(255, 255, 255)');
+  await browser.keys('Escape');
+
   await browser.keys('L');
   await click('label*=Walnut');
   await sees('[data-desk="walnut"]');
