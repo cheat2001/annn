@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5 (30 December 2026)
+
+- The small pages of a PDF can be read again when the app is dark and the page is light. Their writing
+  had turned white on light paper
+- The menu behind the three dots opens over the panel beside the page, not under it
+
 ## 0.2.4 (30 December 2026)
 
 - The small pages in the contents of a PDF are the same paper as the page itself, instead of bright white

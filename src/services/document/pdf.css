@@ -43,12 +43,10 @@
   background: var(--sheet);
   box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
 }
-[data-theme='light'] .pdf-thumbnail > canvas {
-  mix-blend-mode: multiply;
-}
-[data-theme='dark'] .pdf-thumbnail > canvas {
-  filter: invert(0.92) hue-rotate(180deg);
-  mix-blend-mode: screen;
+/* Set with the page's colours. The theme of the app says nothing about the page. */
+.pdf-thumbnail > canvas {
+  filter: var(--sheet-filter);
+  mix-blend-mode: var(--sheet-blend);
 }
 .pdf-marks,
 .pdf-links {

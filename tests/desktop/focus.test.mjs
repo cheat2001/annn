@@ -87,6 +87,31 @@ test('keeps a few buttons, and the others in a menu', async () => {
   await reader.addFirstBooks('novel.epub');
   await reader.openBook(NOVEL);
   assert.equal(await browser.$$('header button').length, 7);
+  // The menu lies over an open panel, and a click beside it closes only the menu.
+  await browser.keys('c');
+  await sees('aside');
+  await click('button[aria-label="More"]');
+  const covered = await browser.execute(() =>
+    [...document.querySelectorAll('[role=group][aria-label="More"] button')]
+      .filter((button) => {
+        const { left, top, width, height } = button.getBoundingClientRect();
+        return !button.contains(
+          document.elementFromPoint(left + width / 2, top + height / 2),
+        );
+      })
+      .map((button) => button.textContent),
+  );
+  assert.deepEqual(covered, []);
+  await browser.execute(() => {
+    const { left, bottom } = document.querySelector('aside').getBoundingClientRect();
+    document.elementFromPoint(left + 20, bottom - 20).click();
+  });
+  await wait(
+    () =>
+      browser.execute(() => !document.querySelector('[role=group][aria-label="More"]')),
+    'the menu did not close',
+  );
+  await sees('aside');
   await click('button[aria-label="More"]');
   await click('button*=Search');
   await sees('aside input');

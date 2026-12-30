@@ -63,14 +63,14 @@ export function Toolbar({ open, marked, more, onMore, onTool }: Props) {
             <>
               <span
                 aria-hidden="true"
-                className="fixed inset-0 z-30"
+                className="fixed inset-0 z-40"
                 onClick={() => onMore(false)}
               />
               <div
                 ref={menu}
                 role="group"
                 aria-label={t('toolbar.more')}
-                className="absolute top-full right-0 z-30 mt-1 w-64 rounded-panel bg-surface p-1.5 text-ink shadow-panel"
+                className="absolute top-full right-0 z-40 mt-1 w-64 rounded-panel border border-line bg-surface p-1.5 text-ink shadow-panel"
               >
                 {rest.map((tool) => (
                   <button

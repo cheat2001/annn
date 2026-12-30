@@ -52,6 +52,9 @@ export function pageTheme(colors: PageColors, scene: LightScene | null) {
     '--surface': toHex(surface),
     // Small pages in a panel: the same paper, set off a little from what they lie on.
     '--sheet': toHex(colors.dark ? mix(surface, BLACK, 0.18) : mix(surface, WHITE, 0.2)),
+    // What pdf.css does to a whole page of the same colour.
+    '--sheet-filter': colors.dark ? 'invert(0.92) hue-rotate(180deg)' : 'none',
+    '--sheet-blend': colors.dark ? 'screen' : 'multiply',
     '--ink': toHex(ink),
     '--ink-soft': toHex(soft()),
     '--line': toHex(mix(surface, ink, 0.17)),

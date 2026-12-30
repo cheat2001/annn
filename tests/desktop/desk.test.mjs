@@ -318,3 +318,36 @@ test('panels keep the color of the page and its light', async () => {
     'the page color followed the reader into the library',
   );
 });
+
+test('small pages can be read on every page color, whatever the theme of the app', async () => {
+  const browser = await reader.start('small');
+  await click('label*=Dark');
+  await reader.addFirstBooks('atlas.pdf');
+  await reader.openBook(ATLAS);
+  const ink = async (color) => {
+    await browser.keys('t');
+    await click(`label*=${color}`);
+    await browser.keys('Escape');
+    await browser.keys('c');
+    await sees('aside');
+    await browser.execute(() =>
+      [...document.querySelectorAll('aside label')]
+        .find((label) => label.textContent.trim() === 'Pages')
+        ?.click(),
+    );
+    await sees('button[aria-label="Page 1"] .pdf-thumbnail canvas');
+    const styles = await browser.execute(() =>
+      ['.pdf-thumbnail > canvas', '.pdf-page > canvas'].map((selector) => {
+        const { filter, mixBlendMode } = getComputedStyle(
+          document.querySelector(selector),
+        );
+        return `${filter} ${mixBlendMode}`;
+      }),
+    );
+    await browser.keys('Escape');
+    assert.equal(styles[0], styles[1], color);
+    return styles[0];
+  };
+  assert.equal(await ink('Sepia'), 'none multiply');
+  assert.match(await ink('Night'), /^invert.* screen$/);
+});
