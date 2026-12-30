@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.3
+## 0.2.3 (30 December 2026)
 
 - The small pages in the contents of a PDF are the same paper as the page itself, instead of bright white
 
