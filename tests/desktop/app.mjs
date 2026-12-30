@@ -38,6 +38,8 @@ async function untilRendered(browser) {
         .catch(() => false),
     { timeout: 30_000, interval: 100, timeoutMsg: 'ANNN never appeared in its window' },
   );
+  // From here on nothing is lost, and a busy computer may take a while to answer.
+  await browser.setTimeout({ script: 15_000 });
 }
 
 async function quit(child) {
