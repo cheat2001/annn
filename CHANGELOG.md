@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.2.3 (30 December 2026)
+## 0.2.4 (30 December 2026)
 
 - The small pages in the contents of a PDF are the same paper as the page itself, instead of bright white
+- The end of an AI answer can no longer go missing. On a slow computer, an answer could stop partway
+  and look finished
 
 ## 0.2.2 (30 December 2026)
 

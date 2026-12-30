@@ -53,10 +53,10 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 81    |
+| Unit (Vitest)                       | 82    |
 | Real app window, with real restarts | 40    |
 
-The same tests ran on GitHub's machines for version 0.2.3, where an installed copy also updated itself
+The same tests ran on GitHub's machines for version 0.2.4, where an installed copy also updated itself
 to a newer version on each system:
 
 | System       | App window tests                                                         |

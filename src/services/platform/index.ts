@@ -122,19 +122,27 @@ export const platform = {
   /** Asks for a program in the system's file dialog. Null when cancelled. */
   chooseProgram: () => call<string | null>('choose_program'),
   checkTool: (id: number) => call<FoundTool>('check_tool', { id }),
-  askAssistant(
+  async askAssistant(
     provider: number,
     question: number,
     request: AssistantRequest,
     onText: (text: string) => void,
   ) {
-    const channel = new Channel<string>(onText);
-    return call<AnswerEnding>('ask_assistant', {
+    // The text and the result travel separately, and the result can arrive first. A null
+    // ends the text, so that the last words of an answer are never lost.
+    let end = () => {};
+    const ended = new Promise<void>((resolve) => (end = resolve));
+    const channel = new Channel<string | null>((piece) =>
+      piece === null ? end() : onText(piece),
+    );
+    const ending = await call<AnswerEnding>('ask_assistant', {
       provider,
       question,
       request,
       onText: channel,
     });
+    await ended;
+    return ending;
   },
   stopAnswer: (question: number) => call<void>('stop_answer', { question }),
   listConversations: (bookId: number) =>

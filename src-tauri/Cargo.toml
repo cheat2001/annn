@@ -1,6 +1,6 @@
 [package]
 name = "annn"
-version = "0.2.3"
+version = "0.2.4"
 description = "A peaceful world of reading."
 license = "MIT"
 edition = "2024"

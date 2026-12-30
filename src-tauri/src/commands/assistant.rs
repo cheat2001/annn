@@ -158,7 +158,8 @@ pub async fn list_models(database: Db<'_>, keys: State<'_, Keys>, id: i64) -> Re
     ai::models(&provider, key.as_deref()).await
 }
 
-/// Asks about a book. The answer arrives in pieces through `on_text`.
+/// Asks about a book. The answer arrives in pieces through `on_text`, and `None` after the
+/// last one: the result of a command can overtake what was sent through a channel.
 #[tauri::command]
 pub async fn ask_assistant(
     database: Db<'_>,
@@ -167,17 +168,18 @@ pub async fn ask_assistant(
     provider: i64,
     question: u32,
     request: Request,
-    on_text: Channel<String>,
+    on_text: Channel<Option<String>>,
 ) -> Result<Ending> {
     let provider = database.with(|conn| providers::get(conn, provider))?;
     provider.check_allowed()?;
     let key = keys.read(&provider)?;
-    let send = move |text: &str| {
+    let send = |text: &str| {
         // The window may be gone; then nobody is waiting for the text.
-        let _ = on_text.send(text.to_owned());
+        let _ = on_text.send(Some(text.to_owned()));
     };
     let work = ai::ask(&provider, key.as_deref(), &request, &send);
     let result = running.run(question, work).await;
+    let _ = on_text.send(None);
     if let Err(AppError::NotAllowed(host)) = &result {
         database.with(|conn| providers::set_remote_host(conn, provider.id, host))?;
     }
