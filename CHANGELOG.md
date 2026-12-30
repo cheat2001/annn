@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.2
+## 0.2.2 (30 December 2026)
 
 - In Deep Focus with light from several directions, candles no longer stand on each other. There is
   one on each side, and nothing else on the table overlaps either

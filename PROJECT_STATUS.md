@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 29 December 2026
+Last updated: 30 December 2026
 
 **All eleven phases are built, and work on macOS.** On Windows and Linux the automated tests pass, but
 nobody has used ANNN there by hand, so those downloads are early test versions.
@@ -53,7 +53,7 @@ Run on macOS 27.3, Apple silicon, on 29 December 2026. All passed.
 | Suite                               | Tests |
 | ----------------------------------- | ----- |
 | Rust                                | 55    |
-| Unit (Vitest)                       | 79    |
+| Unit (Vitest)                       | 80    |
 | Real app window, with real restarts | 40    |
 
 The same tests ran on GitHub's machines for version 0.2.1, where an installed copy also updated itself
